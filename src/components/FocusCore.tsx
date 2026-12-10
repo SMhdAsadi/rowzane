@@ -2,14 +2,28 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { FA } from '../copy/fa';
 import { formatCountdown } from '../domain/persian';
+import { TimerPhase } from '../domain/timer';
 import { COLORS, FONTS, RADII, SPACING } from '../theme/tokens';
 
 interface FocusCoreProps {
+  phase: TimerPhase;
   remainingSeconds: number;
-  onStartPress: () => void;
+  onPrimaryPress: () => void;
 }
 
-export function FocusCore({ remainingSeconds, onStartPress }: FocusCoreProps) {
+export function FocusCore({
+  phase,
+  remainingSeconds,
+  onPrimaryPress,
+}: FocusCoreProps) {
+  const isRunning = phase === 'running';
+  const buttonLabel =
+    phase === 'running'
+      ? FA.actions.pause
+      : phase === 'paused'
+        ? FA.actions.resume
+        : FA.actions.start;
+
   return (
     <View style={styles.container}>
       <Text style={styles.countdown} testID="countdown-display">
@@ -17,14 +31,21 @@ export function FocusCore({ remainingSeconds, onStartPress }: FocusCoreProps) {
       </Text>
 
       <Pressable
-        onPress={onStartPress}
+        onPress={onPrimaryPress}
         style={({ pressed }) => [
           styles.primaryButton,
-          pressed && styles.primaryButtonPressed,
+          isRunning ? styles.outlinedButton : styles.filledButton,
+          pressed && styles.buttonPressed,
         ]}
         accessibilityRole="button"
         testID="primary-action-button">
-        <Text style={styles.primaryButtonText}>{FA.actions.start}</Text>
+        <Text
+          style={[
+            styles.primaryButtonText,
+            isRunning ? styles.outlinedButtonText : styles.filledButtonText,
+          ]}>
+          {buttonLabel}
+        </Text>
       </Pressable>
     </View>
   );
@@ -49,17 +70,29 @@ const styles = StyleSheet.create({
     minWidth: 168,
     height: 52,
     borderRadius: RADII.button,
-    backgroundColor: COLORS.accent,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: SPACING.xl,
   },
-  primaryButtonPressed: {
-    opacity: 0.88,
+  filledButton: {
+    backgroundColor: COLORS.accent,
+  },
+  outlinedButton: {
+    backgroundColor: 'transparent',
+    borderWidth: 1.5,
+    borderColor: COLORS.border,
+  },
+  buttonPressed: {
+    opacity: 0.84,
   },
   primaryButtonText: {
-    color: COLORS.textOnAccent,
     fontFamily: FONTS.semiBold,
     fontSize: 18,
+  },
+  filledButtonText: {
+    color: COLORS.textOnAccent,
+  },
+  outlinedButtonText: {
+    color: COLORS.textPrimary,
   },
 });
