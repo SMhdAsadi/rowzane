@@ -1,0 +1,18 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Subtle dark-room framing surface -->
+    <path
+        android:fillColor="#181B22"
+        android:pathData="M26,26h56v56h-56z" />
+    <!-- Soft outer amber aura -->
+    <path
+        android:fillColor="#33F2A93B"
+        android:pathData="M30,49h48a5,5 0,0 1,5 5v0a5,5 0,0 1,-5 5h-48a5,5 0,0 1,-5 -5v0a5,5 0,0 1,5 -5z" />
+    <!-- Warm amber light slit (روزنه) -->
+    <path
+        android:fillColor="#F2A93B"
+        android:pathData="M34,52h40a2,2 0,0 1,2 2v0a2,2 0,0 1,-2 2h-40a2,2 0,0 1,-2 -2v0a2,2 0,0 1,2 -2z" />
+</vector>

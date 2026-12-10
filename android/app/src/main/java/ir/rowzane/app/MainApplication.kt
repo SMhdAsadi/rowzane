@@ -6,6 +6,7 @@ import com.facebook.react.ReactApplication
 import com.facebook.react.ReactHost
 import com.facebook.react.ReactNativeApplicationEntryPoint.loadReactNative
 import com.facebook.react.defaults.DefaultReactHost.getDefaultReactHost
+import com.facebook.react.modules.i18nmanager.I18nUtil
 
 class MainApplication : Application(), ReactApplication {
 
@@ -14,14 +15,18 @@ class MainApplication : Application(), ReactApplication {
       context = applicationContext,
       packageList =
         PackageList(this).packages.apply {
-          // Packages that cannot be autolinked yet can be added manually here, for example:
-          // add(MyReactNativePackage())
+          // Custom native packages (e.g. RowzaneTimerPackage) will be registered here.
         },
     )
   }
 
   override fun onCreate() {
     super.onCreate()
+    // Enforce RTL from Frame 1 on first install without requiring an app restart.
+    I18nUtil.getInstance().apply {
+      allowRTL(this@MainApplication, true)
+      forceRTL(this@MainApplication, true)
+    }
     loadReactNative(this)
   }
 }

@@ -1,0 +1,49 @@
+# Rowzaneh (روزنه)
+
+Rowzaneh is an offline-only Persian Android app that helps people with repetitive day jobs dedicate one personal hour every day to their own side project.
+
+## Language
+
+### Time & Daily Goal
+
+**Logical Day** (`روز روزنه`):
+A 24-hour calendar window running from 04:00 to 03:59 local time the next morning, so late-night work counts toward that evening.
+_Avoid_: Calendar day, date, day, `روز تقویمی`
+
+**Daily Hour** (`یک ساعت خودت`):
+The fixed 60-minute focus goal for a Logical Day, strictly binary (either completed or incomplete) with no overtime or partial credit.
+_Avoid_: Target, session, goal, quota, `هدف روزانه`
+
+**Sitting** (`نشست`):
+A single uninterrupted start-to-pause or start-to-complete interval of the timer; a Daily Hour can span multiple Sittings, and an active Sitting remains anchored to the Logical Day in which it began even if it crosses 04:00.
+_Avoid_: Session, run, interval, `جلسه`
+
+**Completed Day** (`روز روشن`):
+A Logical Day whose Daily Hour reached 60 minutes, locking further timer activity until the next Logical Day starts at 04:00.
+_Avoid_: Done day, finished day, logged day, `روز ثبت‌شده`
+
+**Focus Mode** (`هنگام نشست`):
+The quiet, dimmed state while a Sitting is actively running.
+_Avoid_: Active state, running mode, `حالت تمرکز`
+
+### Progress & Metrics
+
+**Streak** (`پیوستگی`):
+The count of consecutive Completed Days ending on today or yesterday; it stays alive while today is still open and resets strictly to zero when a Logical Day is missed.
+_Avoid_: Chain, run, count, `تداوم`
+
+**Best Streak** (`بهترین`):
+The user's highest historical Streak, shown muted beneath the current Streak only when strictly greater than the current Streak.
+_Avoid_: High score, record, `بهترین رکورد`
+
+**Calibration Period** (`سنجش روند`):
+The first 7 elapsed Logical Days starting from the user's first Completed Day, during which progress is shown as `X از ۷ روز` instead of a yearly projection.
+_Avoid_: Warmup, onboarding period, trial, `دوره آزمایشی`
+
+**Annualized Pace** (`روند سالانه`):
+The projected yearly focus hours calculated after the Calibration Period from a trailing rolling window of up to 30 closed Logical Days (including today once completed, excluding today while incomplete).
+_Avoid_: Yearly rate, velocity, projection, `نرخ سالانه`
+
+**Heatmap** (`روزنگار`):
+The right-to-left, Saturday-first Shamsi grid of past Logical Days showing completed and missed days across weeks.
+_Avoid_: Calendar, contribution graph, `تقویم`
