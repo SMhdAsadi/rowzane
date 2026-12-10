@@ -8,18 +8,23 @@ import { AmberSlit } from './AmberSlit';
 
 interface FocusCoreProps {
   phase: TimerPhase;
+  elapsedSeconds: number;
   remainingSeconds: number;
   progress: number;
   onPrimaryPress: () => void;
+  onResetPress: () => void;
 }
 
 export function FocusCore({
   phase,
+  elapsedSeconds,
   remainingSeconds,
   progress,
   onPrimaryPress,
+  onResetPress,
 }: FocusCoreProps) {
   const isRunning = phase === 'running';
+  const showReset = phase === 'paused' && elapsedSeconds > 0;
   const buttonLabel =
     phase === 'running'
       ? FA.actions.pause
@@ -52,6 +57,21 @@ export function FocusCore({
           {buttonLabel}
         </Text>
       </Pressable>
+
+      <View style={styles.resetSlot}>
+        {showReset && (
+          <Pressable
+            onPress={onResetPress}
+            style={({ pressed }) => [
+              styles.resetButton,
+              pressed && styles.buttonPressed,
+            ]}
+            accessibilityRole="button"
+            testID="reset-action-button">
+            <Text style={styles.resetButtonText}>{FA.actions.reset}</Text>
+          </Pressable>
+        )}
+      </View>
     </View>
   );
 }
@@ -99,5 +119,20 @@ const styles = StyleSheet.create({
   },
   outlinedButtonText: {
     color: COLORS.textPrimary,
+  },
+  resetSlot: {
+    height: 44,
+    marginTop: SPACING.md,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  resetButton: {
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.sm,
+  },
+  resetButtonText: {
+    color: COLORS.textMuted,
+    fontFamily: FONTS.regular,
+    fontSize: 15,
   },
 });

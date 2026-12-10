@@ -1,17 +1,20 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { FA } from '../copy/fa';
 import { formatShamsiShortDate } from '../domain/shamsi';
 import {
   deriveTimerView,
   pauseSitting,
   reconcileState,
+  resetActiveDay,
   startOrResumeSitting,
 } from '../domain/timer';
 import { PlatformEnv } from '../native/env';
 import { loadPersistedState, savePersistedState } from '../storage/mmkv';
 import { PersistedState } from '../storage/schema';
 import { COLORS } from '../theme/tokens';
+import { CalmDialog } from './CalmDialog';
 import { FocusCore } from './FocusCore';
 import { QuietHeader } from './QuietHeader';
 
@@ -21,9 +24,11 @@ interface RowzaneScreenProps {
 
 const FOCUS_DIM_OPACITY = 0.3;
 const FULL_OPACITY = 1.0;
+const RESET_CONFIRM_THRESHOLD_SECONDS = 60;
 
 export function RowzaneScreen({ env }: RowzaneScreenProps) {
   const [nowMs, setNowMs] = useState<number>(() => env.clock.nowMs());
+  const [resetDialogVisible, setResetDialogVisible] = useState(false);
   const [persistedState, setPersistedState] = useState<PersistedState>(() => {
     const loaded = loadPersistedState(env.storage);
     const reconciled = reconcileState(loaded, env.clock.nowMs());
@@ -91,6 +96,23 @@ export function RowzaneScreen({ env }: RowzaneScreenProps) {
     });
   }, [env, timerView.phase]);
 
+  const performReset = useCallback(() => {
+    setResetDialogVisible(false);
+    setPersistedState(prev => {
+      const next = resetActiveDay(prev);
+      savePersistedState(env.storage, next);
+      return next;
+    });
+  }, [env]);
+
+  const handleResetPress = useCallback(() => {
+    if (timerView.elapsedSeconds < RESET_CONFIRM_THRESHOLD_SECONDS) {
+      performReset();
+    } else {
+      setResetDialogVisible(true);
+    }
+  }, [performReset, timerView.elapsedSeconds]);
+
   return (
     <SafeAreaView style={styles.safeArea} testID="rowzane-screen">
       <Animated.View
@@ -103,9 +125,11 @@ export function RowzaneScreen({ env }: RowzaneScreenProps) {
       <View style={styles.middleZone}>
         <FocusCore
           phase={timerView.phase}
+          elapsedSeconds={timerView.elapsedSeconds}
           remainingSeconds={timerView.remainingSeconds}
           progress={timerView.progress}
           onPrimaryPress={handlePrimaryPress}
+          onResetPress={handleResetPress}
         />
       </View>
 
@@ -113,6 +137,17 @@ export function RowzaneScreen({ env }: RowzaneScreenProps) {
         style={[styles.bottomZone, { opacity: dimOpacity }]}
         testID="focus-dim-bottom"
         accessibilityState={{ disabled: isFocusMode }}
+      />
+
+      <CalmDialog
+        visible={resetDialogVisible}
+        title={FA.resetDialog.title}
+        body={FA.resetDialog.body}
+        confirmLabel={FA.resetDialog.confirm}
+        cancelLabel={FA.resetDialog.cancel}
+        onConfirm={performReset}
+        onCancel={() => setResetDialogVisible(false)}
+        testID="reset-confirm-dialog"
       />
     </SafeAreaView>
   );
