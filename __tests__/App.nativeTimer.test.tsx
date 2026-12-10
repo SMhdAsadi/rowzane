@@ -1,0 +1,61 @@
+import React from 'react';
+import ReactTestRenderer from 'react-test-renderer';
+import App from '../App';
+import {
+  createTestEnv,
+  pressTestId,
+} from './helpers/createTestEnv';
+
+describe('Slice 11: Native Timer Foreground Service Calls', () => {
+  test('invokes startTimer(endTimestampMs) on start/resume and stopTimer() on pause, reset, and completion', async () => {
+    const t0 = new Date(2025, 11, 10, 19, 0, 0).getTime();
+    const testEnv = createTestEnv({ initialNowMs: t0 });
+
+    let renderer!: ReactTestRenderer.ReactTestRenderer;
+    await ReactTestRenderer.act(async () => {
+      renderer = ReactTestRenderer.create(<App env={testEnv.env} />);
+    });
+
+    // Start -> startTimer(t0 + 3600s)
+    await pressTestId(renderer.root, 'primary-action-button');
+    expect(testEnv.startTimerCalls).toEqual([t0 + 3600 * 1000]);
+    expect(testEnv.stopTimerCount()).toBe(0);
+
+    // Advance 10s and pause -> stopTimer()
+    await ReactTestRenderer.act(async () => {
+      testEnv.advanceMs(10 * 1000);
+    });
+    await pressTestId(renderer.root, 'primary-action-button');
+    expect(testEnv.stopTimerCount()).toBe(1);
+
+    // Advance 20s while paused, then resume -> startTimer(now + 3590s)
+    await ReactTestRenderer.act(async () => {
+      testEnv.advanceMs(20 * 1000);
+    });
+    const tResume = testEnv.env.clock.nowMs();
+    await pressTestId(renderer.root, 'primary-action-button');
+    expect(testEnv.startTimerCalls).toEqual([
+      t0 + 3600 * 1000,
+      tResume + 3590 * 1000,
+    ]);
+
+    // Pause and reset (< 60s) -> stopTimer()
+    await pressTestId(renderer.root, 'primary-action-button'); // pause (stop #2)
+    await pressTestId(renderer.root, 'reset-action-button'); // reset (stop #3)
+    expect(testEnv.stopTimerCount()).toBe(3);
+
+    // Start fresh and run to completion -> stopTimer() on completion
+    const tFresh = testEnv.env.clock.nowMs();
+    await pressTestId(renderer.root, 'primary-action-button');
+    expect(testEnv.startTimerCalls[2]).toBe(tFresh + 3600 * 1000);
+
+    await ReactTestRenderer.act(async () => {
+      testEnv.advanceMs(3600 * 1000);
+    });
+    expect(testEnv.stopTimerCount()).toBe(4);
+
+    await ReactTestRenderer.act(async () => {
+      renderer.unmount();
+    });
+  });
+});

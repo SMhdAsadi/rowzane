@@ -27,5 +27,18 @@
             <category android:name="android.intent.category.LAUNCHER" />
         </intent-filter>
       </activity>
+
+      <service
+        android:name=".TimerForegroundService"
+        android:exported="false"
+        android:foregroundServiceType="specialUse">
+        <property
+          android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+          android:value="60-minute focus countdown timer" />
+      </service>
+
+      <receiver
+        android:name=".TimerCompletionReceiver"
+        android:exported="false" />
     </application>
 </manifest>

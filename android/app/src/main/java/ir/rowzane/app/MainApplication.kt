@@ -15,7 +15,7 @@ class MainApplication : Application(), ReactApplication {
       context = applicationContext,
       packageList =
         PackageList(this).packages.apply {
-          // Custom native packages (e.g. RowzaneTimerPackage) will be registered here.
+          add(RowzaneTimerPackage())
         },
     )
   }

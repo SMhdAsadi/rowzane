@@ -9,6 +9,7 @@ import {
 } from '../domain/metrics';
 import { formatShamsiShortDate } from '../domain/shamsi';
 import {
+  computeEndTimestampMs,
   deriveTimerView,
   pauseSitting,
   reconcileState,
@@ -46,17 +47,32 @@ export function RowzaneScreen({ env }: RowzaneScreenProps) {
     return reconciled.state;
   });
 
+  const persistedStateRef = useRef(persistedState);
+  persistedStateRef.current = persistedState;
+
+  useEffect(() => {
+    const endMs = computeEndTimestampMs(
+      persistedStateRef.current,
+      env.clock.nowMs(),
+    );
+    if (endMs !== null) {
+      env.nativeTimer.startTimer(endMs);
+    }
+  }, [env]);
+
   const syncWithClock = useCallback(() => {
     const currentNow = env.clock.nowMs();
     setNowMs(currentNow);
-    setPersistedState(prev => {
-      const reconciled = reconcileState(prev, currentNow);
-      if (reconciled.changed) {
-        savePersistedState(env.storage, reconciled.state);
-        return reconciled.state;
+    const prev = persistedStateRef.current;
+    const reconciled = reconcileState(prev, currentNow);
+    if (reconciled.changed) {
+      savePersistedState(env.storage, reconciled.state);
+      persistedStateRef.current = reconciled.state;
+      setPersistedState(reconciled.state);
+      if (reconciled.justCompletedDayKey !== null || reconciled.state.activeDay === null) {
+        env.nativeTimer.stopTimer();
       }
-      return prev;
-    });
+    }
   }, [env]);
 
   useEffect(() => {
@@ -122,14 +138,19 @@ export function RowzaneScreen({ env }: RowzaneScreenProps) {
     (markPrePromptShown = false) => {
       const currentNow = env.clock.nowMs();
       setNowMs(currentNow);
-      setPersistedState(prev => {
-        const withFlag = markPrePromptShown
-          ? { ...prev, notificationPrePromptShown: true }
-          : prev;
-        const next = startOrResumeSitting(withFlag, currentNow);
-        savePersistedState(env.storage, next);
-        return next;
-      });
+      const prev = persistedStateRef.current;
+      const withFlag = markPrePromptShown
+        ? { ...prev, notificationPrePromptShown: true }
+        : prev;
+      const next = startOrResumeSitting(withFlag, currentNow);
+      savePersistedState(env.storage, next);
+      persistedStateRef.current = next;
+      setPersistedState(next);
+
+      const endMs = computeEndTimestampMs(next, currentNow);
+      if (endMs !== null) {
+        env.nativeTimer.startTimer(endMs);
+      }
     },
     [env],
   );
@@ -138,17 +159,17 @@ export function RowzaneScreen({ env }: RowzaneScreenProps) {
     if (timerView.phase === 'running') {
       const currentNow = env.clock.nowMs();
       setNowMs(currentNow);
-      setPersistedState(prev => {
-        const next = pauseSitting(prev, currentNow);
-        savePersistedState(env.storage, next);
-        return next;
-      });
+      const next = pauseSitting(persistedStateRef.current, currentNow);
+      savePersistedState(env.storage, next);
+      persistedStateRef.current = next;
+      setPersistedState(next);
+      env.nativeTimer.stopTimer();
       return;
     }
 
     if (
       env.permissions.getAndroidApiLevel() >= 33 &&
-      !persistedState.notificationPrePromptShown
+      !persistedStateRef.current.notificationPrePromptShown
     ) {
       const alreadyGranted = await env.permissions.hasNotificationPermission();
       if (!alreadyGranted) {
@@ -158,20 +179,17 @@ export function RowzaneScreen({ env }: RowzaneScreenProps) {
     }
 
     commitStartOrResume(false);
-  }, [
-    commitStartOrResume,
-    env,
-    persistedState.notificationPrePromptShown,
-    timerView.phase,
-  ]);
+  }, [commitStartOrResume, env, timerView.phase]);
 
   const handlePrePromptConfirm = useCallback(async () => {
     setPrePromptVisible(false);
-    setPersistedState(prev => {
-      const next = { ...prev, notificationPrePromptShown: true };
-      savePersistedState(env.storage, next);
-      return next;
-    });
+    const updated = {
+      ...persistedStateRef.current,
+      notificationPrePromptShown: true,
+    };
+    savePersistedState(env.storage, updated);
+    persistedStateRef.current = updated;
+    setPersistedState(updated);
     await env.permissions.requestNotificationPermission();
     commitStartOrResume(true);
   }, [commitStartOrResume, env]);
@@ -183,11 +201,11 @@ export function RowzaneScreen({ env }: RowzaneScreenProps) {
 
   const performReset = useCallback(() => {
     setResetDialogVisible(false);
-    setPersistedState(prev => {
-      const next = resetActiveDay(prev);
-      savePersistedState(env.storage, next);
-      return next;
-    });
+    const next = resetActiveDay(persistedStateRef.current);
+    savePersistedState(env.storage, next);
+    persistedStateRef.current = next;
+    setPersistedState(next);
+    env.nativeTimer.stopTimer();
   }, [env]);
 
   const handleResetPress = useCallback(() => {
