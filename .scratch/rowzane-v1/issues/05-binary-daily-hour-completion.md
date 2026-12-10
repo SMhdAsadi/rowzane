@@ -4,11 +4,11 @@
 
 **Blocked by:** 02: Sitting Start, Pause, Resume, and Timestamp Persistence
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] When elapsed time reaches `3600` seconds live during an active Sitting, the Logical Day's local ISO Gregorian key (`timestamp - 4 hours`) is appended (sorted and deduplicated) to `completedDays` in MMKV and `activeDay` is cleared.
-- [ ] When the app resumes from background or cold-launches with a running Sitting whose computed elapsed time is `>= 3600` seconds, the Logical Day auto-completes immediately on the honor system without any confirmation dialog.
-- [ ] On a Completed Day (`روز روشن`), the Focus Core displays the calm badge `روزنهٔ امروزت روشن شد` (with `۰۰:۰۰` and full amber slit if visible) and hides `آغاز`, `درنگ`, `ادامه`, and `از نو` — strictly binary completion with no overtime or second Sitting allowed.
-- [ ] Reopening the app later during the same Logical Day preserves the completed locked state directly from `completedDays`.
-- [ ] Root-seam Jest tests verify live completion at `60:00`, unattended background/cold-launch completion at `> 60:00`, deduplication in `completedDays`, and locked UI across restarts.
-- [ ] `bunx tsc --noEmit` and `bun run test` pass cleanly.
+- [x] When elapsed time reaches `3600` seconds live during an active Sitting, the Logical Day's local ISO Gregorian key (`timestamp - 4 hours`) is appended (sorted and deduplicated) to `completedDays` in MMKV and `activeDay` is cleared.
+- [x] When the app resumes from background or cold-launches with a running Sitting whose computed elapsed time is `>= 3600` seconds, the Logical Day auto-completes immediately on the honor system without any confirmation dialog.
+- [x] On a Completed Day (`روز روشن`), the Focus Core displays the calm badge `روزنهٔ امروزت روشن شد` (with `۰۰:۰۰` and full amber slit if visible) and hides `آغاز`, `درنگ`, `ادامه`, and `از نو` — strictly binary completion with no overtime or second Sitting allowed.
+- [x] Reopening the app later during the same Logical Day preserves the completed locked state directly from `completedDays`.
+- [x] Root-seam Jest tests verify live completion at `60:00`, unattended background/cold-launch completion at `> 60:00`, deduplication in `completedDays`, and locked UI across restarts.
+- [x] `bunx tsc --noEmit` and `bun run test` pass cleanly.

@@ -24,6 +24,7 @@ export function FocusCore({
   onResetPress,
 }: FocusCoreProps) {
   const isRunning = phase === 'running';
+  const isCompleted = phase === 'completed';
   const showReset = phase === 'paused' && elapsedSeconds > 0;
   const buttonLabel =
     phase === 'running'
@@ -40,23 +41,29 @@ export function FocusCore({
         {formatCountdown(remainingSeconds)}
       </Text>
 
-      <Pressable
-        onPress={onPrimaryPress}
-        style={({ pressed }) => [
-          styles.primaryButton,
-          isRunning ? styles.outlinedButton : styles.filledButton,
-          pressed && styles.buttonPressed,
-        ]}
-        accessibilityRole="button"
-        testID="primary-action-button">
-        <Text
-          style={[
-            styles.primaryButtonText,
-            isRunning ? styles.outlinedButtonText : styles.filledButtonText,
-          ]}>
-          {buttonLabel}
-        </Text>
-      </Pressable>
+      {isCompleted ? (
+        <View style={styles.completedBadge} testID="completed-badge">
+          <Text style={styles.completedBadgeText}>{FA.completion.badge}</Text>
+        </View>
+      ) : (
+        <Pressable
+          onPress={onPrimaryPress}
+          style={({ pressed }) => [
+            styles.primaryButton,
+            isRunning ? styles.outlinedButton : styles.filledButton,
+            pressed && styles.buttonPressed,
+          ]}
+          accessibilityRole="button"
+          testID="primary-action-button">
+          <Text
+            style={[
+              styles.primaryButtonText,
+              isRunning ? styles.outlinedButtonText : styles.filledButtonText,
+            ]}>
+            {buttonLabel}
+          </Text>
+        </Pressable>
+      )}
 
       <View style={styles.resetSlot}>
         {showReset && (
@@ -134,5 +141,22 @@ const styles = StyleSheet.create({
     color: COLORS.textMuted,
     fontFamily: FONTS.regular,
     fontSize: 15,
+  },
+  completedBadge: {
+    minWidth: 200,
+    height: 52,
+    borderRadius: RADII.button,
+    backgroundColor: COLORS.surface,
+    borderWidth: 1,
+    borderColor: COLORS.accent,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: SPACING.lg,
+  },
+  completedBadgeText: {
+    color: COLORS.accent,
+    fontFamily: FONTS.semiBold,
+    fontSize: 16,
+    writingDirection: 'rtl',
   },
 });

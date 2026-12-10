@@ -1,0 +1,108 @@
+import React from 'react';
+import ReactTestRenderer from 'react-test-renderer';
+import App from '../App';
+import { loadPersistedState, savePersistedState } from '../src/storage/mmkv';
+import {
+  createInMemoryStorage,
+  createTestEnv,
+  findByTestId,
+  getTextContent,
+  pressTestId,
+  queryByTestId,
+} from './helpers/createTestEnv';
+
+describe('Slice 05: Binary Daily Hour Completion', () => {
+  test('completes live at 60:00, records completedDays, lifts Focus Mode, and locks until next Logical Day', async () => {
+    const storage = createInMemoryStorage();
+    const t0 = new Date(2025, 11, 10, 19, 0, 0).getTime();
+    const env1 = createTestEnv({ initialNowMs: t0, storage });
+
+    let renderer!: ReactTestRenderer.ReactTestRenderer;
+    await ReactTestRenderer.act(async () => {
+      renderer = ReactTestRenderer.create(<App env={env1.env} />);
+    });
+
+    await pressTestId(renderer.root, 'primary-action-button');
+
+    // Advance exactly 3600 seconds
+    await ReactTestRenderer.act(async () => {
+      env1.advanceMs(3600 * 1000);
+    });
+
+    expect(getTextContent(findByTestId(renderer.root, 'countdown-display'))).toBe(
+      '۰۰:۰۰',
+    );
+    expect(findByTestId(renderer.root, 'amber-slit').props.accessibilityValue.now).toBe(
+      100,
+    );
+    expect(getTextContent(findByTestId(renderer.root, 'completed-badge'))).toBe(
+      'روزنهٔ امروزت روشن شد',
+    );
+    expect(queryByTestId(renderer.root, 'primary-action-button')).toBeNull();
+    expect(queryByTestId(renderer.root, 'reset-action-button')).toBeNull();
+    expect(
+      findByTestId(renderer.root, 'focus-dim-top').props.accessibilityState.disabled,
+    ).toBe(false);
+
+    const persisted = loadPersistedState(storage);
+    expect(persisted.completedDays).toEqual(['2025-12-10']);
+    expect(persisted.activeDay).toBeNull();
+
+    // Cold restart later same Logical Day preserves locked completed state
+    await ReactTestRenderer.act(async () => {
+      renderer.unmount();
+    });
+    const env2 = createTestEnv({
+      initialNowMs: new Date(2025, 11, 10, 23, 45, 0).getTime(),
+      storage,
+    });
+    await ReactTestRenderer.act(async () => {
+      renderer = ReactTestRenderer.create(<App env={env2.env} />);
+    });
+
+    expect(getTextContent(findByTestId(renderer.root, 'completed-badge'))).toBe(
+      'روزنهٔ امروزت روشن شد',
+    );
+    expect(queryByTestId(renderer.root, 'primary-action-button')).toBeNull();
+
+    await ReactTestRenderer.act(async () => {
+      renderer.unmount();
+    });
+  });
+
+  test('auto-completes unattended on cold launch when > 60 minutes elapsed and deduplicates completedDays', async () => {
+    const storage = createInMemoryStorage();
+    savePersistedState(storage, {
+      schemaVersion: 1,
+      completedDays: ['2025-12-09', '2025-12-10'],
+      activeDay: {
+        logicalDayKey: '2025-12-10',
+        accumulatedSeconds: 600,
+        activeSittingStartMs: new Date(2025, 11, 10, 18, 0, 0).getTime(),
+      },
+      notificationPrePromptShown: true,
+    });
+
+    // Cold launch 90 minutes later
+    const testEnv = createTestEnv({
+      initialNowMs: new Date(2025, 11, 10, 19, 30, 0).getTime(),
+      storage,
+    });
+
+    let renderer!: ReactTestRenderer.ReactTestRenderer;
+    await ReactTestRenderer.act(async () => {
+      renderer = ReactTestRenderer.create(<App env={testEnv.env} />);
+    });
+
+    expect(getTextContent(findByTestId(renderer.root, 'completed-badge'))).toBe(
+      'روزنهٔ امروزت روشن شد',
+    );
+    const persisted = loadPersistedState(storage);
+    expect(persisted.completedDays).toEqual(['2025-12-09', '2025-12-10']);
+    expect(persisted.activeDay).toBeNull();
+
+    await ReactTestRenderer.act(async () => {
+      renderer.unmount();
+    });
+  });
+});
