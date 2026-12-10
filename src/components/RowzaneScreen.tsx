@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Animated, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FA } from '../copy/fa';
+import { buildHeatmapWeeks } from '../domain/heatmap';
 import {
   computePaceMetrics,
   computeStreakMetrics,
@@ -22,6 +23,7 @@ import { CalmDialog } from './CalmDialog';
 import { FocusCore } from './FocusCore';
 import { MetricCards } from './MetricCards';
 import { QuietHeader } from './QuietHeader';
+import { ShamsiHeatmap } from './ShamsiHeatmap';
 
 interface RowzaneScreenProps {
   env: PlatformEnv;
@@ -106,6 +108,15 @@ export function RowzaneScreen({ env }: RowzaneScreenProps) {
     [persistedState.completedDays, timerView.displayLogicalDayKey],
   );
 
+  const heatmapWeeks = useMemo(
+    () =>
+      buildHeatmapWeeks(
+        persistedState.completedDays,
+        timerView.displayLogicalDayKey,
+      ),
+    [persistedState.completedDays, timerView.displayLogicalDayKey],
+  );
+
   const handlePrimaryPress = useCallback(() => {
     const currentNow = env.clock.nowMs();
     setNowMs(currentNow);
@@ -161,6 +172,7 @@ export function RowzaneScreen({ env }: RowzaneScreenProps) {
         testID="focus-dim-bottom"
         accessibilityState={{ disabled: isFocusMode }}>
         <MetricCards streak={streakMetrics} pace={paceMetrics} />
+        <ShamsiHeatmap weeks={heatmapWeeks} />
       </Animated.View>
 
       <CalmDialog
