@@ -8,8 +8,8 @@ interface ShamsiHeatmapProps {
   weeks: HeatmapWeekColumn[];
 }
 
-const TILE_SIZE = 14;
-const TILE_GAP = 4;
+const TILE_SIZE = 16;
+const TILE_GAP = 5;
 const COLUMN_WIDTH = TILE_SIZE + TILE_GAP;
 
 function getTileStyle(state: HeatmapTileState) {
@@ -84,7 +84,7 @@ const styles = StyleSheet.create({
     color: COLORS.textMuted,
     fontFamily: FONTS.regular,
     fontSize: 13,
-    textAlign: 'right',
+    alignSelf: 'flex-start',
     writingDirection: 'rtl',
     marginBottom: SPACING.sm,
   },

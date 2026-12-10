@@ -37,6 +37,8 @@ export function MetricCards({ streak, pace }: MetricCardsProps) {
           style={
             pace.mode === 'calibration' ? styles.calibrationValue : styles.value
           }
+          numberOfLines={1}
+          adjustsFontSizeToFit
           testID="pace-value">
           {paceText}
         </Text>
@@ -61,12 +63,12 @@ const styles = StyleSheet.create({
     paddingVertical: SPACING.md,
     minHeight: 92,
     justifyContent: 'center',
+    alignItems: 'flex-start',
   },
   label: {
     color: COLORS.textMuted,
     fontFamily: FONTS.regular,
     fontSize: 13,
-    textAlign: 'right',
     writingDirection: 'rtl',
     marginBottom: SPACING.xs,
   },
@@ -74,21 +76,18 @@ const styles = StyleSheet.create({
     color: COLORS.textPrimary,
     fontFamily: FONTS.semiBold,
     fontSize: 18,
-    textAlign: 'right',
     writingDirection: 'rtl',
   },
   calibrationValue: {
     color: COLORS.textPrimary,
     fontFamily: FONTS.semiBold,
-    fontSize: 14,
-    textAlign: 'right',
+    fontSize: 13,
     writingDirection: 'rtl',
   },
   subValue: {
     color: COLORS.textMuted,
     fontFamily: FONTS.regular,
     fontSize: 12,
-    textAlign: 'right',
     writingDirection: 'rtl',
     marginTop: SPACING.xs,
   },

@@ -23,7 +23,7 @@ export interface HeatmapWeekColumn {
   cells: HeatmapCell[];
 }
 
-export const DEFAULT_HEATMAP_WEEKS = 15;
+export const DEFAULT_HEATMAP_WEEKS = 16;
 
 /**
  * Builds Saturday-first weekly columns ordered newest-first (index 0 = current week)

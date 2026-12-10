@@ -1,10 +1,10 @@
 import { buildHeatmapWeeks } from '../../src/domain/heatmap';
 
 describe('buildHeatmapWeeks', () => {
-  test('generates Saturday-first columns with newest week first and 15 default weeks', () => {
+  test('generates Saturday-first columns with newest week first and 16 default weeks', () => {
     // 2025-12-10 is Wednesday (weekday 4). Saturday of that week is 2025-12-06.
     const weeks = buildHeatmapWeeks([], '2025-12-10');
-    expect(weeks).toHaveLength(15);
+    expect(weeks).toHaveLength(16);
     expect(weeks[0].weekStartKey).toBe('2025-12-06');
     expect(weeks[0].cells).toHaveLength(7);
 
