@@ -34,10 +34,14 @@ const FOCUS_DIM_OPACITY = 0.3;
 const FULL_OPACITY = 1.0;
 const RESET_CONFIRM_THRESHOLD_SECONDS = 60;
 
+type InfoDialogKind = 'about' | 'streak' | 'pace' | null;
+
 export function RowzaneScreen({ env }: RowzaneScreenProps) {
   const [nowMs, setNowMs] = useState<number>(() => env.clock.nowMs());
   const [resetDialogVisible, setResetDialogVisible] = useState(false);
   const [prePromptVisible, setPrePromptVisible] = useState(false);
+  const [activeInfoDialog, setActiveInfoDialog] =
+    useState<InfoDialogKind>(null);
   const [persistedState, setPersistedState] = useState<PersistedState>(() => {
     const loaded = loadPersistedState(env.storage);
     const reconciled = reconcileState(loaded, env.clock.nowMs());
@@ -222,13 +226,34 @@ export function RowzaneScreen({ env }: RowzaneScreenProps) {
     }
   }, [performReset, timerView.elapsedSeconds]);
 
+  const infoDialogContent = useMemo(() => {
+    if (activeInfoDialog === 'about') {
+      return FA.infoDialogs.about;
+    }
+    if (activeInfoDialog === 'streak') {
+      return FA.infoDialogs.streak;
+    }
+    if (activeInfoDialog === 'pace') {
+      return paceMetrics.mode === 'calibration'
+        ? FA.infoDialogs.paceCalibration
+        : FA.infoDialogs.paceAnnualized;
+    }
+    return null;
+  }, [activeInfoDialog, paceMetrics.mode]);
+
   return (
     <SafeAreaView style={styles.safeArea} testID="rowzane-screen">
       <Animated.View
         style={[styles.topZone, { opacity: dimOpacity }]}
         testID="focus-dim-top"
         accessibilityState={{ disabled: isFocusMode }}>
-        <QuietHeader shamsiDate={shamsiDate} />
+        <QuietHeader
+          shamsiDate={shamsiDate}
+          onBrandPress={() => {
+            if (!isFocusMode) setActiveInfoDialog('about');
+          }}
+          disabled={isFocusMode}
+        />
       </Animated.View>
 
       <View style={styles.middleZone}>
@@ -246,7 +271,17 @@ export function RowzaneScreen({ env }: RowzaneScreenProps) {
         style={[styles.bottomZone, { opacity: dimOpacity }]}
         testID="focus-dim-bottom"
         accessibilityState={{ disabled: isFocusMode }}>
-        <MetricCards streak={streakMetrics} pace={paceMetrics} />
+        <MetricCards
+          streak={streakMetrics}
+          pace={paceMetrics}
+          onStreakPress={() => {
+            if (!isFocusMode) setActiveInfoDialog('streak');
+          }}
+          onPacePress={() => {
+            if (!isFocusMode) setActiveInfoDialog('pace');
+          }}
+          disabled={isFocusMode}
+        />
         <ShamsiHeatmap weeks={heatmapWeeks} />
       </Animated.View>
 
@@ -270,6 +305,15 @@ export function RowzaneScreen({ env }: RowzaneScreenProps) {
         onConfirm={handlePrePromptConfirm}
         onCancel={handlePrePromptCancel}
         testID="notification-preprompt-dialog"
+      />
+
+      <CalmDialog
+        visible={infoDialogContent !== null}
+        title={infoDialogContent?.title ?? ''}
+        body={infoDialogContent?.body ?? ''}
+        confirmLabel={FA.infoDialogs.dismiss}
+        onConfirm={() => setActiveInfoDialog(null)}
+        testID="info-dialog"
       />
     </SafeAreaView>
   );

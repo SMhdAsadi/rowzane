@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { FA } from '../copy/fa';
 import { PaceMetrics, StreakMetrics } from '../domain/metrics';
 import { COLORS, FONTS, RADII, SPACING } from '../theme/tokens';
@@ -7,9 +7,18 @@ import { COLORS, FONTS, RADII, SPACING } from '../theme/tokens';
 interface MetricCardsProps {
   streak: StreakMetrics;
   pace: PaceMetrics;
+  onStreakPress?: () => void;
+  onPacePress?: () => void;
+  disabled?: boolean;
 }
 
-export function MetricCards({ streak, pace }: MetricCardsProps) {
+export function MetricCards({
+  streak,
+  pace,
+  onStreakPress,
+  onPacePress,
+  disabled = false,
+}: MetricCardsProps) {
   const paceText =
     pace.mode === 'calibration'
       ? FA.metrics.calibrationProgress(pace.elapsedDays)
@@ -18,7 +27,15 @@ export function MetricCards({ streak, pace }: MetricCardsProps) {
   return (
     <View style={styles.row}>
       {/* RTL start (right): Streak */}
-      <View style={styles.card} testID="streak-card">
+      <Pressable
+        onPress={onStreakPress}
+        disabled={disabled}
+        style={({ pressed }) => [
+          styles.card,
+          pressed && !disabled && styles.cardPressed,
+        ]}
+        accessibilityRole="button"
+        testID="streak-card">
         <Text style={styles.label}>{FA.metrics.streakLabel}</Text>
         <Text style={styles.value} testID="streak-value">
           {FA.metrics.daysCount(streak.currentStreak)}
@@ -28,10 +45,18 @@ export function MetricCards({ streak, pace }: MetricCardsProps) {
             {FA.metrics.bestStreak(streak.bestStreak)}
           </Text>
         )}
-      </View>
+      </Pressable>
 
       {/* RTL end (left): Annualized Pace / Calibration */}
-      <View style={styles.card} testID="pace-card">
+      <Pressable
+        onPress={onPacePress}
+        disabled={disabled}
+        style={({ pressed }) => [
+          styles.card,
+          pressed && !disabled && styles.cardPressed,
+        ]}
+        accessibilityRole="button"
+        testID="pace-card">
         <Text style={styles.label}>{FA.metrics.paceLabel}</Text>
         <Text
           style={
@@ -42,7 +67,7 @@ export function MetricCards({ streak, pace }: MetricCardsProps) {
           testID="pace-value">
           {paceText}
         </Text>
-      </View>
+      </Pressable>
     </View>
   );
 }
@@ -64,6 +89,9 @@ const styles = StyleSheet.create({
     minHeight: 92,
     justifyContent: 'center',
     alignItems: 'flex-start',
+  },
+  cardPressed: {
+    opacity: 0.86,
   },
   label: {
     color: COLORS.textMuted,

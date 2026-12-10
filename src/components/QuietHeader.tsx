@@ -1,18 +1,31 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { FA } from '../copy/fa';
 import { COLORS, FONTS, SPACING } from '../theme/tokens';
 
 interface QuietHeaderProps {
   shamsiDate: string;
+  onBrandPress?: () => void;
+  disabled?: boolean;
 }
 
-export function QuietHeader({ shamsiDate }: QuietHeaderProps) {
+export function QuietHeader({
+  shamsiDate,
+  onBrandPress,
+  disabled = false,
+}: QuietHeaderProps) {
   return (
     <View style={styles.container}>
-      <Text style={styles.brand} testID="header-brand">
-        {FA.appName}
-      </Text>
+      <Pressable
+        onPress={onBrandPress}
+        disabled={disabled}
+        hitSlop={8}
+        accessibilityRole="button"
+        testID="header-brand-button">
+        <Text style={styles.brand} testID="header-brand">
+          {FA.appName}
+        </Text>
+      </Pressable>
       <Text style={styles.date} testID="header-shamsi-date">
         {shamsiDate}
       </Text>

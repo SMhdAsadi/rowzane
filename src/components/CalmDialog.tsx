@@ -7,9 +7,9 @@ interface CalmDialogProps {
   title: string;
   body: string;
   confirmLabel: string;
-  cancelLabel: string;
+  cancelLabel?: string;
   onConfirm: () => void;
-  onCancel: () => void;
+  onCancel?: () => void;
   testID?: string;
 }
 
@@ -32,7 +32,7 @@ export function CalmDialog({
       visible={visible}
       transparent
       animationType="fade"
-      onRequestClose={onCancel}
+      onRequestClose={onCancel ?? onConfirm}
       statusBarTranslucent>
       <View style={styles.backdrop} testID={testID}>
         <View style={styles.card}>
@@ -55,16 +55,18 @@ export function CalmDialog({
               <Text style={styles.confirmText}>{confirmLabel}</Text>
             </Pressable>
 
-            <Pressable
-              onPress={onCancel}
-              style={({ pressed }) => [
-                styles.cancelButton,
-                pressed && styles.pressed,
-              ]}
-              accessibilityRole="button"
-              testID="dialog-cancel-button">
-              <Text style={styles.cancelText}>{cancelLabel}</Text>
-            </Pressable>
+            {cancelLabel && onCancel && (
+              <Pressable
+                onPress={onCancel}
+                style={({ pressed }) => [
+                  styles.cancelButton,
+                  pressed && styles.pressed,
+                ]}
+                accessibilityRole="button"
+                testID="dialog-cancel-button">
+                <Text style={styles.cancelText}>{cancelLabel}</Text>
+              </Pressable>
+            )}
           </View>
         </View>
       </View>
