@@ -4,11 +4,11 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] App renders a single non-scrolling dark-room screen (`#0E1014` background, `#F3F4F6` primary text, `#8A909E` muted text, `#F2A93B` accent) using bundled `Vazirmatn-FD-NL` font weights with zero app bar, menu, or settings icon.
-- [ ] Quiet Header displays `روزنه` at the RTL start and today's Shamsi date formatted in Persian digits and month name (e.g. `۱۹ آذر`) computed from the `04:00` Logical Day (`روز روزنه`) boundary.
-- [ ] Focus Core displays `۶۰:۰۰` in Persian digits with `tabular-nums` enabled and a single primary `آغاز` button (amber fill, dark text), with no reset action visible in idle state.
-- [ ] Zero-dependency Gregorian↔Jalaali converter accurately formats Shamsi dates across standard and leap years (`1399`, `1403`, `1404`) and maps weekdays with Saturday (`شنبه`) as day `0`.
-- [ ] Root `PlatformEnv` boundary wraps clock, MMKV storage, native timer/haptics, and permission hooks with production defaults; root-seam Jest tests verify the idle screen and Shamsi date rendering using an in-memory `PlatformEnv`.
-- [ ] `bunx tsc --noEmit` and `bun run test` pass cleanly.
+- [x] App renders a single non-scrolling dark-room screen (`#0E1014` background, `#F3F4F6` primary text, `#8A909E` muted text, `#F2A93B` accent) using bundled `Vazirmatn-FD-NL` font weights with zero app bar, menu, or settings icon.
+- [x] Quiet Header displays `روزنه` at the RTL start and today's Shamsi date formatted in Persian digits and month name (e.g. `۱۹ آذر`) computed from the `04:00` Logical Day (`روز روزنه`) boundary.
+- [x] Focus Core displays `۶۰:۰۰` in Persian digits with `tabular-nums` enabled and a single primary `آغاز` button (amber fill, dark text), with no reset action visible in idle state.
+- [x] Zero-dependency Gregorian↔Jalaali converter accurately formats Shamsi dates across standard and leap years (`1399`, `1403`, `1404`) and maps weekdays with Saturday (`شنبه`) as day `0`.
+- [x] Root `PlatformEnv` boundary wraps clock, MMKV storage, native timer/haptics, and permission hooks with production defaults; root-seam Jest tests verify the idle screen and Shamsi date rendering using an in-memory `PlatformEnv`.
+- [x] `bunx tsc --noEmit` and `bun run test` pass cleanly.

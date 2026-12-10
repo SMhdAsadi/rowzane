@@ -1,0 +1,181 @@
+import ReactTestRenderer, { ReactTestInstance } from 'react-test-renderer';
+import { HapticKind } from '../../src/native/timerModule';
+import { PlatformEnv } from '../../src/native/env';
+import { KeyValueStorage } from '../../src/storage/mmkv';
+
+export interface InMemoryStorage extends KeyValueStorage {
+  snapshot(): Record<string, string>;
+}
+
+export function createInMemoryStorage(
+  initial: Record<string, string> = {},
+): InMemoryStorage {
+  const map = new Map<string, string>(Object.entries(initial));
+  return {
+    getString: key => map.get(key),
+    setString: (key, value) => {
+      map.set(key, value);
+    },
+    remove: key => {
+      map.delete(key);
+    },
+    snapshot: () => Object.fromEntries(map.entries()),
+  };
+}
+
+export interface TestEnvControls {
+  env: PlatformEnv;
+  storage: InMemoryStorage;
+  setNowMs: (ms: number) => void;
+  advanceMs: (deltaMs: number) => void;
+  triggerForeground: () => void;
+  startTimerCalls: number[];
+  stopTimerCount: () => number;
+  hapticCalls: HapticKind[];
+  requestPermissionCalls: () => number;
+  setPermissionGranted: (granted: boolean) => void;
+  setPermissionRequestResult: (granted: boolean) => void;
+  setAndroidApiLevel: (apiLevel: number) => void;
+}
+
+export interface CreateTestEnvOptions {
+  initialNowMs?: number;
+  storage?: InMemoryStorage;
+  androidApiLevel?: number;
+  notificationPermissionGranted?: boolean;
+  permissionRequestResult?: boolean;
+}
+
+export function createTestEnv(
+  options: CreateTestEnvOptions = {},
+): TestEnvControls {
+  let currentNowMs =
+    options.initialNowMs ?? new Date(2025, 11, 10, 19, 30, 0).getTime(); // 19 Azar 1404
+  const storage = options.storage ?? createInMemoryStorage();
+  let apiLevel = options.androidApiLevel ?? 34;
+  let permissionGranted = options.notificationPermissionGranted ?? true;
+  let permissionRequestResult = options.permissionRequestResult ?? true;
+
+  const tickListeners = new Set<() => void>();
+  const foregroundListeners = new Set<() => void>();
+
+  const startTimerCalls: number[] = [];
+  let stopTimerCalls = 0;
+  const hapticCalls: HapticKind[] = [];
+  let permissionRequests = 0;
+
+  const notifyTicks = () => {
+    for (const cb of Array.from(tickListeners)) {
+      cb();
+    }
+  };
+
+  const env: PlatformEnv = {
+    clock: {
+      nowMs: () => currentNowMs,
+      subscribeTick: cb => {
+        tickListeners.add(cb);
+        return () => {
+          tickListeners.delete(cb);
+        };
+      },
+      subscribeForeground: cb => {
+        foregroundListeners.add(cb);
+        return () => {
+          foregroundListeners.delete(cb);
+        };
+      },
+    },
+    storage,
+    nativeTimer: {
+      startTimer: endTimestampMs => {
+        startTimerCalls.push(endTimestampMs);
+      },
+      stopTimer: () => {
+        stopTimerCalls += 1;
+      },
+      triggerSubtleHaptic: kind => {
+        hapticCalls.push(kind);
+      },
+    },
+    permissions: {
+      getAndroidApiLevel: () => apiLevel,
+      hasNotificationPermission: async () => permissionGranted,
+      requestNotificationPermission: async () => {
+        permissionRequests += 1;
+        permissionGranted = permissionRequestResult;
+        return permissionRequestResult;
+      },
+    },
+  };
+
+  return {
+    env,
+    storage,
+    setNowMs: ms => {
+      currentNowMs = ms;
+      notifyTicks();
+    },
+    advanceMs: deltaMs => {
+      currentNowMs += deltaMs;
+      notifyTicks();
+    },
+    triggerForeground: () => {
+      for (const cb of Array.from(foregroundListeners)) {
+        cb();
+      }
+    },
+    startTimerCalls,
+    stopTimerCount: () => stopTimerCalls,
+    hapticCalls,
+    requestPermissionCalls: () => permissionRequests,
+    setPermissionGranted: granted => {
+      permissionGranted = granted;
+    },
+    setPermissionRequestResult: granted => {
+      permissionRequestResult = granted;
+    },
+    setAndroidApiLevel: level => {
+      apiLevel = level;
+    },
+  };
+}
+
+export function getTextContent(instance: ReactTestInstance): string {
+  return instance.children
+    .map(child => (typeof child === 'string' ? child : getTextContent(child)))
+    .join('');
+}
+
+export function findByTestId(
+  root: ReactTestInstance,
+  testID: string,
+): ReactTestInstance {
+  return root.find(
+    node => node.props?.testID === testID && typeof node.type === 'string',
+  );
+}
+
+export function queryByTestId(
+  root: ReactTestInstance,
+  testID: string,
+): ReactTestInstance | null {
+  const matches = root.findAll(
+    node => node.props?.testID === testID && typeof node.type === 'string',
+  );
+  return matches.length > 0 ? matches[0] : null;
+}
+
+export async function pressTestId(
+  root: ReactTestInstance,
+  testID: string,
+): Promise<void> {
+  const target = root.findAll(node => node.props?.testID === testID)[0];
+  if (!target) {
+    throw new Error(`Could not find node with testID="${testID}"`);
+  }
+  await ReactTestRenderer.act(async () => {
+    target.props.onPress?.();
+    await Promise.resolve();
+  });
+}
