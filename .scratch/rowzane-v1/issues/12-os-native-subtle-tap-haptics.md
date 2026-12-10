@@ -4,9 +4,9 @@
 
 **Blocked by:** 11: Kotlin TimerForegroundService, Background Completion Alert, and Release Manifest Check
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] `RowzaneTimerModule` exposes `triggerSubtleHaptic(kind)` executing on the current Android `Activity` root view via `View.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)` (or `CONTEXT_CLICK`) **without** `FLAG_IGNORE_GLOBAL_SETTING`, so system touch-feedback preferences and silent/haptics-off settings are always respected.
-- [ ] Tapping `آغاز`, `درنگ`, and `ادامه` triggers subtle haptic feedback through the `PlatformEnv` native timer seam (never harsh manual vibration pulses).
-- [ ] Calls degrade safely to a no-op if no active Android `Activity` is attached.
-- [ ] Root-seam Jest tests verify haptic triggers on `آغاز`, `درنگ`, and `ادامه` taps; `./gradlew assembleDebug`, `bunx tsc --noEmit`, and `bun run test` all pass cleanly.
+- [x] `RowzaneTimerModule` exposes `triggerSubtleHaptic(kind)` executing on the current Android `Activity` root view via `View.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)` (or `CONTEXT_CLICK`) **without** `FLAG_IGNORE_GLOBAL_SETTING`, so system touch-feedback preferences and silent/haptics-off settings are always respected.
+- [x] Tapping `آغاز`, `درنگ`, and `ادامه` triggers subtle haptic feedback through the `PlatformEnv` native timer seam (never harsh manual vibration pulses).
+- [x] Calls degrade safely to a no-op if no active Android `Activity` is attached.
+- [x] Root-seam Jest tests verify haptic triggers on `آغاز`, `درنگ`, and `ادامه` taps; `./gradlew assembleDebug`, `bunx tsc --noEmit`, and `bun run test` all pass cleanly.

@@ -135,7 +135,10 @@ export function RowzaneScreen({ env }: RowzaneScreenProps) {
   );
 
   const commitStartOrResume = useCallback(
-    (markPrePromptShown = false) => {
+    (markPrePromptShown = false, hapticKind?: 'start' | 'resume') => {
+      if (hapticKind) {
+        env.nativeTimer.triggerSubtleHaptic(hapticKind);
+      }
       const currentNow = env.clock.nowMs();
       setNowMs(currentNow);
       const prev = persistedStateRef.current;
@@ -157,6 +160,7 @@ export function RowzaneScreen({ env }: RowzaneScreenProps) {
 
   const handlePrimaryPress = useCallback(async () => {
     if (timerView.phase === 'running') {
+      env.nativeTimer.triggerSubtleHaptic('pause');
       const currentNow = env.clock.nowMs();
       setNowMs(currentNow);
       const next = pauseSitting(persistedStateRef.current, currentNow);
@@ -166,6 +170,8 @@ export function RowzaneScreen({ env }: RowzaneScreenProps) {
       env.nativeTimer.stopTimer();
       return;
     }
+
+    const hapticKind = timerView.phase === 'paused' ? 'resume' : 'start';
 
     if (
       env.permissions.getAndroidApiLevel() >= 33 &&
@@ -178,7 +184,7 @@ export function RowzaneScreen({ env }: RowzaneScreenProps) {
       }
     }
 
-    commitStartOrResume(false);
+    commitStartOrResume(false, hapticKind);
   }, [commitStartOrResume, env, timerView.phase]);
 
   const handlePrePromptConfirm = useCallback(async () => {
@@ -191,12 +197,12 @@ export function RowzaneScreen({ env }: RowzaneScreenProps) {
     persistedStateRef.current = updated;
     setPersistedState(updated);
     await env.permissions.requestNotificationPermission();
-    commitStartOrResume(true);
+    commitStartOrResume(true, 'start');
   }, [commitStartOrResume, env]);
 
   const handlePrePromptCancel = useCallback(() => {
     setPrePromptVisible(false);
-    commitStartOrResume(true);
+    commitStartOrResume(true, 'start');
   }, [commitStartOrResume]);
 
   const performReset = useCallback(() => {

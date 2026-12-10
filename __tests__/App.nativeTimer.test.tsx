@@ -58,4 +58,26 @@ describe('Slice 11: Native Timer Foreground Service Calls', () => {
       renderer.unmount();
     });
   });
+
+  test('triggers subtle haptic feedback on آغاز, درنگ, and ادامه taps', async () => {
+    const testEnv = createTestEnv();
+
+    let renderer!: ReactTestRenderer.ReactTestRenderer;
+    await ReactTestRenderer.act(async () => {
+      renderer = ReactTestRenderer.create(<App env={testEnv.env} />);
+    });
+
+    await pressTestId(renderer.root, 'primary-action-button'); // آغاز
+    await ReactTestRenderer.act(async () => {
+      testEnv.advanceMs(2000);
+    });
+    await pressTestId(renderer.root, 'primary-action-button'); // درنگ
+    await pressTestId(renderer.root, 'primary-action-button'); // ادامه
+
+    expect(testEnv.hapticCalls).toEqual(['start', 'pause', 'resume']);
+
+    await ReactTestRenderer.act(async () => {
+      renderer.unmount();
+    });
+  });
 });

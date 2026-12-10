@@ -1,6 +1,8 @@
 package ir.rowzane.app
 
 import android.content.Intent
+import android.os.Build
+import android.view.HapticFeedbackConstants
 import androidx.core.content.ContextCompat
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.ReactContextBaseJavaModule
@@ -40,6 +42,26 @@ class RowzaneTimerModule(
       } catch (_: Exception) {
         // Ignore if service is not running.
       }
+    }
+  }
+
+  @ReactMethod
+  fun triggerSubtleHaptic(kind: String) {
+    val activity = reactApplicationContext.currentActivity ?: return
+    val feedbackConstant = when (kind) {
+      "pause" -> {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+          HapticFeedbackConstants.CONTEXT_CLICK
+        } else {
+          HapticFeedbackConstants.CLOCK_TICK
+        }
+      }
+      else -> HapticFeedbackConstants.CLOCK_TICK
+    }
+
+    activity.runOnUiThread {
+      // Omit FLAG_IGNORE_GLOBAL_SETTING so system touch-feedback preferences are honored.
+      activity.window?.decorView?.performHapticFeedback(feedbackConstant)
     }
   }
 }
