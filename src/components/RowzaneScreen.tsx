@@ -36,6 +36,7 @@ const RESET_CONFIRM_THRESHOLD_SECONDS = 60;
 export function RowzaneScreen({ env }: RowzaneScreenProps) {
   const [nowMs, setNowMs] = useState<number>(() => env.clock.nowMs());
   const [resetDialogVisible, setResetDialogVisible] = useState(false);
+  const [prePromptVisible, setPrePromptVisible] = useState(false);
   const [persistedState, setPersistedState] = useState<PersistedState>(() => {
     const loaded = loadPersistedState(env.storage);
     const reconciled = reconcileState(loaded, env.clock.nowMs());
@@ -117,18 +118,68 @@ export function RowzaneScreen({ env }: RowzaneScreenProps) {
     [persistedState.completedDays, timerView.displayLogicalDayKey],
   );
 
-  const handlePrimaryPress = useCallback(() => {
-    const currentNow = env.clock.nowMs();
-    setNowMs(currentNow);
+  const commitStartOrResume = useCallback(
+    (markPrePromptShown = false) => {
+      const currentNow = env.clock.nowMs();
+      setNowMs(currentNow);
+      setPersistedState(prev => {
+        const withFlag = markPrePromptShown
+          ? { ...prev, notificationPrePromptShown: true }
+          : prev;
+        const next = startOrResumeSitting(withFlag, currentNow);
+        savePersistedState(env.storage, next);
+        return next;
+      });
+    },
+    [env],
+  );
+
+  const handlePrimaryPress = useCallback(async () => {
+    if (timerView.phase === 'running') {
+      const currentNow = env.clock.nowMs();
+      setNowMs(currentNow);
+      setPersistedState(prev => {
+        const next = pauseSitting(prev, currentNow);
+        savePersistedState(env.storage, next);
+        return next;
+      });
+      return;
+    }
+
+    if (
+      env.permissions.getAndroidApiLevel() >= 33 &&
+      !persistedState.notificationPrePromptShown
+    ) {
+      const alreadyGranted = await env.permissions.hasNotificationPermission();
+      if (!alreadyGranted) {
+        setPrePromptVisible(true);
+        return;
+      }
+    }
+
+    commitStartOrResume(false);
+  }, [
+    commitStartOrResume,
+    env,
+    persistedState.notificationPrePromptShown,
+    timerView.phase,
+  ]);
+
+  const handlePrePromptConfirm = useCallback(async () => {
+    setPrePromptVisible(false);
     setPersistedState(prev => {
-      const next =
-        timerView.phase === 'running'
-          ? pauseSitting(prev, currentNow)
-          : startOrResumeSitting(prev, currentNow);
+      const next = { ...prev, notificationPrePromptShown: true };
       savePersistedState(env.storage, next);
       return next;
     });
-  }, [env, timerView.phase]);
+    await env.permissions.requestNotificationPermission();
+    commitStartOrResume(true);
+  }, [commitStartOrResume, env]);
+
+  const handlePrePromptCancel = useCallback(() => {
+    setPrePromptVisible(false);
+    commitStartOrResume(true);
+  }, [commitStartOrResume]);
 
   const performReset = useCallback(() => {
     setResetDialogVisible(false);
@@ -184,6 +235,17 @@ export function RowzaneScreen({ env }: RowzaneScreenProps) {
         onConfirm={performReset}
         onCancel={() => setResetDialogVisible(false)}
         testID="reset-confirm-dialog"
+      />
+
+      <CalmDialog
+        visible={prePromptVisible}
+        title={FA.notificationPrePrompt.title}
+        body={FA.notificationPrePrompt.body}
+        confirmLabel={FA.notificationPrePrompt.confirm}
+        cancelLabel={FA.notificationPrePrompt.cancel}
+        onConfirm={handlePrePromptConfirm}
+        onCancel={handlePrePromptCancel}
+        testID="notification-preprompt-dialog"
       />
     </SafeAreaView>
   );
