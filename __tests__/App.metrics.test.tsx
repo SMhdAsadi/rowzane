@@ -1,0 +1,104 @@
+import React from 'react';
+import ReactTestRenderer from 'react-test-renderer';
+import App from '../App';
+import { savePersistedState } from '../src/storage/mmkv';
+import {
+  createInMemoryStorage,
+  createTestEnv,
+  findByTestId,
+  getTextContent,
+  pressTestId,
+  queryByTestId,
+} from './helpers/createTestEnv';
+
+describe('Slice 07: Streak and Best Streak Metric Card', () => {
+  test('shows ۰ روز and hides بهترین on fresh install', async () => {
+    const testEnv = createTestEnv({
+      initialNowMs: new Date(2025, 11, 10, 19, 0, 0).getTime(),
+    });
+
+    let renderer!: ReactTestRenderer.ReactTestRenderer;
+    await ReactTestRenderer.act(async () => {
+      renderer = ReactTestRenderer.create(<App env={testEnv.env} />);
+    });
+
+    expect(getTextContent(findByTestId(renderer.root, 'streak-value'))).toBe(
+      '۰ روز',
+    );
+    expect(queryByTestId(renderer.root, 'best-streak-value')).toBeNull();
+
+    await ReactTestRenderer.act(async () => {
+      renderer.unmount();
+    });
+  });
+
+  test('preserves streak while today is open and increments live on completion', async () => {
+    const storage = createInMemoryStorage();
+    savePersistedState(storage, {
+      schemaVersion: 1,
+      completedDays: ['2025-12-08', '2025-12-09'],
+      activeDay: null,
+      notificationPrePromptShown: true,
+    });
+
+    const testEnv = createTestEnv({
+      initialNowMs: new Date(2025, 11, 10, 19, 0, 0).getTime(),
+      storage,
+    });
+
+    let renderer!: ReactTestRenderer.ReactTestRenderer;
+    await ReactTestRenderer.act(async () => {
+      renderer = ReactTestRenderer.create(<App env={testEnv.env} />);
+    });
+
+    expect(getTextContent(findByTestId(renderer.root, 'streak-value'))).toBe(
+      '۲ روز',
+    );
+    expect(queryByTestId(renderer.root, 'best-streak-value')).toBeNull();
+
+    // Complete today's hour -> increments immediately to ۳ روز
+    await pressTestId(renderer.root, 'primary-action-button');
+    await ReactTestRenderer.act(async () => {
+      testEnv.advanceMs(3600 * 1000);
+    });
+
+    expect(getTextContent(findByTestId(renderer.root, 'streak-value'))).toBe(
+      '۳ روز',
+    );
+
+    await ReactTestRenderer.act(async () => {
+      renderer.unmount();
+    });
+  });
+
+  test('shows muted بهترین: X روز only when bestStreak > currentStreak', async () => {
+    const storage = createInMemoryStorage();
+    savePersistedState(storage, {
+      schemaVersion: 1,
+      completedDays: ['2025-12-01', '2025-12-02', '2025-12-03', '2025-12-10'],
+      activeDay: null,
+      notificationPrePromptShown: true,
+    });
+
+    const testEnv = createTestEnv({
+      initialNowMs: new Date(2025, 11, 10, 19, 0, 0).getTime(),
+      storage,
+    });
+
+    let renderer!: ReactTestRenderer.ReactTestRenderer;
+    await ReactTestRenderer.act(async () => {
+      renderer = ReactTestRenderer.create(<App env={testEnv.env} />);
+    });
+
+    expect(getTextContent(findByTestId(renderer.root, 'streak-value'))).toBe(
+      '۱ روز',
+    );
+    expect(
+      getTextContent(findByTestId(renderer.root, 'best-streak-value')),
+    ).toBe('بهترین: ۳ روز');
+
+    await ReactTestRenderer.act(async () => {
+      renderer.unmount();
+    });
+  });
+});

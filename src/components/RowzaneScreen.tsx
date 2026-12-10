@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Animated, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FA } from '../copy/fa';
+import { computeStreakMetrics } from '../domain/metrics';
 import { formatShamsiShortDate } from '../domain/shamsi';
 import {
   deriveTimerView,
@@ -16,6 +17,7 @@ import { PersistedState } from '../storage/schema';
 import { COLORS } from '../theme/tokens';
 import { CalmDialog } from './CalmDialog';
 import { FocusCore } from './FocusCore';
+import { MetricCards } from './MetricCards';
 import { QuietHeader } from './QuietHeader';
 
 interface RowzaneScreenProps {
@@ -83,6 +85,15 @@ export function RowzaneScreen({ env }: RowzaneScreenProps) {
     [timerView.displayLogicalDayKey],
   );
 
+  const streakMetrics = useMemo(
+    () =>
+      computeStreakMetrics(
+        persistedState.completedDays,
+        timerView.displayLogicalDayKey,
+      ),
+    [persistedState.completedDays, timerView.displayLogicalDayKey],
+  );
+
   const handlePrimaryPress = useCallback(() => {
     const currentNow = env.clock.nowMs();
     setNowMs(currentNow);
@@ -136,8 +147,9 @@ export function RowzaneScreen({ env }: RowzaneScreenProps) {
       <Animated.View
         style={[styles.bottomZone, { opacity: dimOpacity }]}
         testID="focus-dim-bottom"
-        accessibilityState={{ disabled: isFocusMode }}
-      />
+        accessibilityState={{ disabled: isFocusMode }}>
+        <MetricCards streak={streakMetrics} />
+      </Animated.View>
 
       <CalmDialog
         visible={resetDialogVisible}
