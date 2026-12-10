@@ -26,6 +26,9 @@ describe('Slice 07: Streak and Best Streak Metric Card', () => {
       '۰ روز',
     );
     expect(queryByTestId(renderer.root, 'best-streak-value')).toBeNull();
+    expect(getTextContent(findByTestId(renderer.root, 'pace-value'))).toBe(
+      'سنجش روند (۰ از ۷ روز)',
+    );
 
     await ReactTestRenderer.act(async () => {
       renderer.unmount();
@@ -96,6 +99,59 @@ describe('Slice 07: Streak and Best Streak Metric Card', () => {
     expect(
       getTextContent(findByTestId(renderer.root, 'best-streak-value')),
     ).toBe('بهترین: ۳ روز');
+
+    await ReactTestRenderer.act(async () => {
+      renderer.unmount();
+    });
+  });
+
+  test('updates pace card live on first completion (۰ از ۷ -> ۱ از ۷) and shows annualized pace after day 7', async () => {
+    const storage = createInMemoryStorage();
+    const testEnv1 = createTestEnv({
+      initialNowMs: new Date(2025, 11, 10, 19, 0, 0).getTime(),
+      storage,
+    });
+
+    let renderer!: ReactTestRenderer.ReactTestRenderer;
+    await ReactTestRenderer.act(async () => {
+      renderer = ReactTestRenderer.create(<App env={testEnv1.env} />);
+    });
+
+    expect(getTextContent(findByTestId(renderer.root, 'pace-value'))).toBe(
+      'سنجش روند (۰ از ۷ روز)',
+    );
+
+    await pressTestId(renderer.root, 'primary-action-button');
+    await ReactTestRenderer.act(async () => {
+      testEnv1.advanceMs(3600 * 1000);
+    });
+
+    expect(getTextContent(findByTestId(renderer.root, 'pace-value'))).toBe(
+      'سنجش روند (۱ از ۷ روز)',
+    );
+
+    await ReactTestRenderer.act(async () => {
+      renderer.unmount();
+    });
+
+    // Day 8 with 4 completions in first 7 days -> round((4/7)*365) = 209 ساعت در سال
+    savePersistedState(storage, {
+      schemaVersion: 1,
+      completedDays: ['2025-12-01', '2025-12-02', '2025-12-04', '2025-12-06'],
+      activeDay: null,
+      notificationPrePromptShown: true,
+    });
+    const testEnv2 = createTestEnv({
+      initialNowMs: new Date(2025, 11, 8, 10, 0, 0).getTime(),
+      storage,
+    });
+    await ReactTestRenderer.act(async () => {
+      renderer = ReactTestRenderer.create(<App env={testEnv2.env} />);
+    });
+
+    expect(getTextContent(findByTestId(renderer.root, 'pace-value'))).toBe(
+      '۲۰۹ ساعت در سال',
+    );
 
     await ReactTestRenderer.act(async () => {
       renderer.unmount();

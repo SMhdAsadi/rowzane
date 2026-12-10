@@ -56,3 +56,60 @@ export function computeStreakMetrics(
     showBestStreak: bestStreak > currentStreak && bestStreak > 0,
   };
 }
+
+export type PaceMetrics =
+  | {
+      mode: 'calibration';
+      elapsedDays: number;
+    }
+  | {
+      mode: 'annualized';
+      hoursPerYear: number;
+      windowDays: number;
+      completedInWindow: number;
+    };
+
+export function computePaceMetrics(
+  completedDays: readonly LogicalDayKey[],
+  todayKey: LogicalDayKey,
+): PaceMetrics {
+  const sorted = sortAndDedupeDays(completedDays);
+  if (sorted.length === 0) {
+    return { mode: 'calibration', elapsedDays: 0 };
+  }
+
+  const firstDay = sorted[0];
+  const elapsedSinceFirst = Math.max(1, diffLogicalDays(firstDay, todayKey) + 1);
+
+  if (elapsedSinceFirst <= 7) {
+    return { mode: 'calibration', elapsedDays: elapsedSinceFirst };
+  }
+
+  const completedSet = new Set(sorted);
+  const windowEnd = completedSet.has(todayKey)
+    ? todayKey
+    : addDaysToLogicalDayKey(todayKey, -1);
+
+  const daysFromFirstToWindowEnd = Math.max(
+    1,
+    diffLogicalDays(firstDay, windowEnd) + 1,
+  );
+  const windowDays = Math.min(daysFromFirstToWindowEnd, 30);
+  const windowStart = addDaysToLogicalDayKey(windowEnd, -(windowDays - 1));
+
+  let completedInWindow = 0;
+  for (const key of sorted) {
+    if (key >= windowStart && key <= windowEnd) {
+      completedInWindow += 1;
+    }
+  }
+
+  const hoursPerYear = Math.round((completedInWindow / windowDays) * 365);
+
+  return {
+    mode: 'annualized',
+    hoursPerYear,
+    windowDays,
+    completedInWindow,
+  };
+}

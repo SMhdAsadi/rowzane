@@ -2,7 +2,10 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Animated, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FA } from '../copy/fa';
-import { computeStreakMetrics } from '../domain/metrics';
+import {
+  computePaceMetrics,
+  computeStreakMetrics,
+} from '../domain/metrics';
 import { formatShamsiShortDate } from '../domain/shamsi';
 import {
   deriveTimerView,
@@ -94,6 +97,15 @@ export function RowzaneScreen({ env }: RowzaneScreenProps) {
     [persistedState.completedDays, timerView.displayLogicalDayKey],
   );
 
+  const paceMetrics = useMemo(
+    () =>
+      computePaceMetrics(
+        persistedState.completedDays,
+        timerView.displayLogicalDayKey,
+      ),
+    [persistedState.completedDays, timerView.displayLogicalDayKey],
+  );
+
   const handlePrimaryPress = useCallback(() => {
     const currentNow = env.clock.nowMs();
     setNowMs(currentNow);
@@ -148,7 +160,7 @@ export function RowzaneScreen({ env }: RowzaneScreenProps) {
         style={[styles.bottomZone, { opacity: dimOpacity }]}
         testID="focus-dim-bottom"
         accessibilityState={{ disabled: isFocusMode }}>
-        <MetricCards streak={streakMetrics} />
+        <MetricCards streak={streakMetrics} pace={paceMetrics} />
       </Animated.View>
 
       <CalmDialog
