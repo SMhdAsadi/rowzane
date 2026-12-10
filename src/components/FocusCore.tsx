@@ -4,16 +4,19 @@ import { FA } from '../copy/fa';
 import { formatCountdown } from '../domain/persian';
 import { TimerPhase } from '../domain/timer';
 import { COLORS, FONTS, RADII, SPACING } from '../theme/tokens';
+import { AmberSlit } from './AmberSlit';
 
 interface FocusCoreProps {
   phase: TimerPhase;
   remainingSeconds: number;
+  progress: number;
   onPrimaryPress: () => void;
 }
 
 export function FocusCore({
   phase,
   remainingSeconds,
+  progress,
   onPrimaryPress,
 }: FocusCoreProps) {
   const isRunning = phase === 'running';
@@ -25,7 +28,9 @@ export function FocusCore({
         : FA.actions.start;
 
   return (
-    <View style={styles.container}>
+    <View style={styles.container} testID="focus-core">
+      <AmberSlit progress={progress} />
+
       <Text style={styles.countdown} testID="countdown-display">
         {formatCountdown(remainingSeconds)}
       </Text>

@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Animated, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { formatShamsiShortDate } from '../domain/shamsi';
 import {
@@ -18,6 +18,9 @@ import { QuietHeader } from './QuietHeader';
 interface RowzaneScreenProps {
   env: PlatformEnv;
 }
+
+const FOCUS_DIM_OPACITY = 0.3;
+const FULL_OPACITY = 1.0;
 
 export function RowzaneScreen({ env }: RowzaneScreenProps) {
   const [nowMs, setNowMs] = useState<number>(() => env.clock.nowMs());
@@ -57,6 +60,19 @@ export function RowzaneScreen({ env }: RowzaneScreenProps) {
     [persistedState, nowMs],
   );
 
+  const isFocusMode = timerView.phase === 'running';
+  const dimOpacity = useRef(
+    new Animated.Value(isFocusMode ? FOCUS_DIM_OPACITY : FULL_OPACITY),
+  ).current;
+
+  useEffect(() => {
+    Animated.timing(dimOpacity, {
+      toValue: isFocusMode ? FOCUS_DIM_OPACITY : FULL_OPACITY,
+      duration: 320,
+      useNativeDriver: true,
+    }).start();
+  }, [dimOpacity, isFocusMode]);
+
   const shamsiDate = useMemo(
     () => formatShamsiShortDate(timerView.displayLogicalDayKey),
     [timerView.displayLogicalDayKey],
@@ -77,17 +93,27 @@ export function RowzaneScreen({ env }: RowzaneScreenProps) {
 
   return (
     <SafeAreaView style={styles.safeArea} testID="rowzane-screen">
-      <View style={styles.topZone}>
+      <Animated.View
+        style={[styles.topZone, { opacity: dimOpacity }]}
+        testID="focus-dim-top"
+        accessibilityState={{ disabled: isFocusMode }}>
         <QuietHeader shamsiDate={shamsiDate} />
-      </View>
+      </Animated.View>
+
       <View style={styles.middleZone}>
         <FocusCore
           phase={timerView.phase}
           remainingSeconds={timerView.remainingSeconds}
+          progress={timerView.progress}
           onPrimaryPress={handlePrimaryPress}
         />
       </View>
-      <View style={styles.bottomZone} />
+
+      <Animated.View
+        style={[styles.bottomZone, { opacity: dimOpacity }]}
+        testID="focus-dim-bottom"
+        accessibilityState={{ disabled: isFocusMode }}
+      />
     </SafeAreaView>
   );
 }
