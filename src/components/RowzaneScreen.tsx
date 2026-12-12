@@ -55,10 +55,7 @@ export function RowzaneScreen({ env }: RowzaneScreenProps) {
   persistedStateRef.current = persistedState;
 
   useEffect(() => {
-    const endMs = computeEndTimestampMs(
-      persistedStateRef.current,
-      env.clock.nowMs(),
-    );
+    const endMs = computeEndTimestampMs(persistedStateRef.current);
     if (endMs !== null) {
       env.nativeTimer.startTimer(endMs);
     }
@@ -154,7 +151,7 @@ export function RowzaneScreen({ env }: RowzaneScreenProps) {
       persistedStateRef.current = next;
       setPersistedState(next);
 
-      const endMs = computeEndTimestampMs(next, currentNow);
+      const endMs = computeEndTimestampMs(next);
       if (endMs !== null) {
         env.nativeTimer.startTimer(endMs);
       }

@@ -3,7 +3,6 @@ import { StatusBar } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { RowzaneScreen } from './src/components/RowzaneScreen';
 import { PlatformEnv, createProductionPlatformEnv } from './src/native/env';
-import { COLORS } from './src/theme/tokens';
 
 export interface AppProps {
   env?: PlatformEnv;

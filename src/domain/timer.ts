@@ -232,10 +232,7 @@ export function resetActiveDay(state: PersistedState): PersistedState {
   };
 }
 
-export function computeEndTimestampMs(
-  state: PersistedState,
-  nowMs: number,
-): number | null {
+export function computeEndTimestampMs(state: PersistedState): number | null {
   const { activeDay } = state;
   if (!activeDay || activeDay.activeSittingStartMs === null) {
     return null;
