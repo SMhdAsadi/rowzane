@@ -1,113 +1,62 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# Rowzane (روزنه)
 
-# Getting Started
+**«یک ساعت برای خودت»** — A 100% offline, single-screen, Persian-only RTL Android app that helps you dedicate one honest personal hour every day to your own side project.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+No accounts, no cloud sync, no settings, no customizable timers, and zero network permissions.
 
-## Step 1: Start Metro
+## Features
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+- **Daily Hour (`یک ساعت خودت`)**: A fixed 60-minute daily focus goal, strictly binary (completed or incomplete).
+- **Focus Mode (`هنگام نشست`)**: Dimmed dark-room UI with a warm glowing amber slit (`روزنه`) that fills right-to-left as your hour progresses.
+- **Pause & Resume Across Sittings (`نشست`)**: Pause (`درنگ`) and resume (`ادامه`) throughout the day, or reset (`از نو`) if you tapped by mistake.
+- **04:00 AM Logical Day (`روز روزنه`)**: Each logical day runs from `04:00` to `03:59` local time, and an active sitting stays anchored to the day it started even past `04:00`.
+- **Reliable Background Timer**: Native Kotlin Foreground Service (`TimerForegroundService`) with an ongoing countdown notification and completion alert when your hour finishes.
+- **Honest Metrics & Shamsi Heatmap (`روزنگار`)**:
+  - **Streak (`پیوستگی`)** & **Best Streak (`بهترین`)**
+  - **7-day Calibration Period (`سنجش روند`)** transitioning into **Annualized Pace (`روند سالانه`)**
+  - **Shamsi Heatmap (`روزنگار`)**: Right-to-left, Saturday-first Shamsi calendar grid
+- **Offline & Private**: Local persistence via `react-native-mmkv` and zero network permissions (`INTERNET` and `ACCESS_NETWORK_STATE` are absent from the release APK).
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+## Tech Stack
 
-```sh
-# Using npm
-npm start
+- **React Native** (`0.89.0`, TypeScript, Hermes, New Architecture)
+- **Local Storage**: `react-native-mmkv`
+- **Vector Graphics**: `react-native-svg`
+- **Native Android**: Kotlin Foreground Service & subtle OS-native tap haptics (`RowzaneTimerModule`)
+- **Typography**: Bundled `Vazirmatn-FD-NL`
 
-# OR using Yarn
-yarn start
-```
+## Getting Started
 
-## Step 2: Build and run your app
+### Prerequisites
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
+- Node.js `>= 22.11.0` (or Bun)
+- Android Studio / Android SDK (`minSdk 24`, `targetSdk 37`)
 
-### Android
-
-```sh
-# Using npm
-npm run android
-
-# OR using Yarn
-yarn android
-```
-
-### iOS
-
-New apps use Swift Package Manager (SPM) for iOS dependencies. `init` sets this up for you, so you do not need CocoaPods or `pod install`.
+### Install & Run
 
 ```sh
-# Using npm
-npm run ios
-
-# OR using Yarn
-yarn ios
+bun install
+bun run android
 ```
 
-When you add or remove a native library, the next iOS build picks up the change. To refresh the Swift Package Manager setup by hand, run:
+### Run Tests & Checks
 
 ```sh
-npx react-native spm update
+bun run test
+bun run typecheck
 ```
 
-If `init` printed a warning that the Swift Package Manager setup failed, run this command in the project folder, then try again:
+### Build Release APKs
+
+To sign release builds with your own keystore, copy `android/keystore.properties.example` to `android/keystore.properties` and configure your signing credentials:
 
 ```sh
-npx react-native spm add --deintegrate
+cp android/keystore.properties.example android/keystore.properties
+bun run android:apk
 ```
 
-#### Using CocoaPods instead
+Per-ABI release APKs (`arm64-v8a` and `armeabi-v7a`) will be generated under `android/app/build/outputs/apk/release/`.
 
-To create a new app with CocoaPods, add `--skip-spm` to the `init` command:
+## License
 
-```sh
-npx @react-native-community/cli@latest init MyApp --skip-spm
-```
-
-To switch an existing app from Swift Package Manager to CocoaPods, run:
-
-```sh
-npx react-native spm deinit
-bundle install
-cd ios && bundle exec pod install
-```
-
-With CocoaPods, run `bundle exec pod install` again each time you update your native dependencies. For more information, see the [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
-
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
-
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
-
-## Step 3: Modify your app
-
-Now that you have successfully run the app, let's make changes!
-
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
-
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
-
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
-
-## Congratulations! :tada:
-
-You've successfully run and modified your React Native App. :partying_face:
-
-### Now what?
-
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+This project is licensed under the [MIT License](LICENSE).
