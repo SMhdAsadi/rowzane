@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#0E1014" />
+  <meta name="description" content="سیاست حفظ حریم خصوصی برنامهٔ روزنه — کاملاً آفلاین، بدون جمع‌آوری داده و بدون دسترسی به اینترنت." />
+  <title>حریم خصوصی روزنه | Foko Studio</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230E1014'/%3E%3Crect x='13' y='6' width='6' height='20' rx='3' fill='%23F2A93B'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #0E1014;
+      --surface: #151820;
+      --border: rgba(243, 244, 246, 0.09);
+      --text: #F3F4F6;
+      --muted: #8A909E;
+      --accent: #F2A93B;
+      --accent-bg: rgba(242, 169, 59, 0.08);
+      --accent-border: rgba(242, 169, 59, 0.28);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      background-color: var(--bg);
+      color: var(--text);
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: "Vazirmatn", "Vazir", "IRANSansX", "IRANSans", "Sahel", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif;
+      font-size: 16px;
+      line-height: 1.9;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 48px 20px 64px;
+    }
+
+    header {
+      margin-bottom: 32px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    .eyebrow::before {
+      content: "";
+      display: inline-block;
+      width: 6px;
+      height: 16px;
+      border-radius: 999px;
+      background-color: var(--accent);
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 2rem;
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--text);
+    }
+
+    .subtitle {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.84em;
+      color: var(--text);
+      background-color: rgba(243, 244, 246, 0.06);
+      padding: 2px 6px;
+      border-radius: 5px;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    .summary {
+      background-color: var(--accent-bg);
+      border: 1px solid var(--accent-border);
+      border-inline-start: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 32px;
+      font-size: 1rem;
+      color: var(--text);
+    }
+
+    .summary p {
+      margin: 0;
+    }
+
+    section {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 22px;
+      margin-bottom: 18px;
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    p {
+      margin: 0 0 12px;
+      color: var(--text);
+    }
+
+    p:last-child {
+      margin-bottom: 0;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    ul {
+      margin: 0;
+      padding-inline-start: 20px;
+    }
+
+    li {
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+
+    li:last-child {
+      margin-bottom: 0;
+    }
+
+    .perm-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .perm-list li {
+      padding: 12px 14px;
+      border-radius: 10px;
+      background-color: rgba(14, 16, 20, 0.55);
+      border: 1px solid var(--border);
+    }
+
+    .perm-title {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .perm-desc {
+      margin: 0;
+      font-size: 0.94rem;
+      color: var(--muted);
+    }
+
+    .contact-box {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      background-color: rgba(14, 16, 20, 0.55);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .contact-label {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .contact-link {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.92rem;
+      color: var(--accent);
+      text-decoration: none;
+      direction: ltr;
+      unicode-bidi: isolate;
+      word-break: break-all;
+    }
+
+    .contact-link:hover,
+    .contact-link:focus-visible {
+      text-decoration: underline;
+    }
+
+    footer {
+      margin-top: 32px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding: 32px 16px 48px;
+      }
+
+      h1 {
+        font-size: 1.65rem;
+      }
+
+      section {
+        padding: 18px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <div class="eyebrow">سیاست حفظ حریم خصوصی</div>
+      <h1>روزنه</h1>
+      <p class="subtitle">تایمر تمرکز آفلاین — ساختهٔ فوکو استودیو</p>
+      <div class="meta-row">
+        <span class="badge">توسعه‌دهنده: <span dir="ltr">Foko Studio</span></span>
+        <span class="badge">شناسه: <code>ir.rowzane.app</code></span>
+      </div>
+    </header>
+
+    <div class="summary">
+      <p>روزنه هیچ داده‌ای جمع‌آوری نمی‌کند، به اینترنت وصل نمی‌شود و همهٔ اطلاعات شما فقط روی دستگاه خودتان می‌ماند.</p>
+    </div>
+
+    <section>
+      <h2>بدون دسترسی به اینترنت</h2>
+      <p>روزنه یک برنامهٔ کاملاً آفلاین است. مجوزهای <code>INTERNET</code> و <code>ACCESS_NETWORK_STATE</code> اصلاً در کد برنامه وجود ندارند؛ یعنی برنامه از پایه هیچ راهی برای فرستادن یا گرفتن داده از شبکه ندارد.</p>
+      <p class="muted">همین صفحهٔ وب هم بدون فونت خارجی، اسکریپت یا ردیاب ساخته شده است و هیچ درخواستی به سرورهای بیرونی نمی‌فرستد.</p>
+    </section>
+
+    <section>
+      <h2>چه چیزهایی جمع‌آوری نمی‌شود</h2>
+      <ul>
+        <li>حساب کاربری، ثبت‌نام یا همگام‌سازی ابری نداریم و هیچ نام، ایمیل یا شماره‌ای از شما نمی‌خواهیم.</li>
+        <li>ابزار آمارگیری، گزارش‌گیر آنلاین خطا و ردیاب در برنامه وجود ندارد.</li>
+        <li>تبلیغات و کدهای تبلیغاتی شخص ثالث در برنامه نیست.</li>
+        <li>موقعیت مکانی، مخاطبان، فایل‌ها، دوربین و میکروفون شما خوانده نمی‌شوند.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>داده‌های شما کجا می‌ماند؟</h2>
+      <p>تاریخچهٔ «یک ساعت خودت»، نشست‌ها، روزنگار، پیوستگی و تنظیمات برنامه فقط در حافظهٔ محلی گوشی شما ذخیره می‌شوند.</p>
+      <p>پشتیبان‌گیری خودکار ابری اندروید با تنظیم <code>allowBackup="false"</code> خاموش است تا این داده‌ها خودکار به فضای ابری منتقل نشوند.</p>
+      <p class="muted">اگر دادهٔ برنامه را از تنظیمات گوشی پاک کنید یا روزنه را حذف کنید، همهٔ این اطلاعات برای همیشه پاک می‌شوند.</p>
+    </section>
+
+    <section>
+      <h2>مجوزهایی که برنامه استفاده می‌کند</h2>
+      <p class="muted" style="margin-bottom: 14px;">روزنه فقط مجوزهای محلی زیر را برای کارکرد تایمر ۶۰ دقیقه‌ای روی دستگاه شما دارد:</p>
+      <ul class="perm-list">
+        <li>
+          <div class="perm-title">
+            <span>اعلان و سرویس پیش‌زمینه</span>
+            <code>POST_NOTIFICATIONS</code>
+            <code>FOREGROUND_SERVICE</code>
+          </div>
+          <p class="perm-desc">برای نمایش شمارش معکوس زنده در نوار اعلان و خبر دادن در پایان یک ساعت تمرکز.</p>
+        </li>
+        <li>
+          <div class="perm-title">
+            <span>لرزش دستگاه</span>
+            <code>VIBRATE</code>
+          </div>
+          <p class="perm-desc">برای بازخورد لرزشی کوتاه هنگام شروع، توقف یا پایان نشست.</p>
+        </li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>تماس و پشتیبانی</h2>
+      <p>اگر پرسشی دربارهٔ حریم خصوصی یا کارکرد روزنه دارید، به تیم فوکو استودیو پیام بدهید:</p>
+      <div class="contact-box">
+        <span class="contact-label">ایمیل پشتیبانی فوکو استودیو</span>
+        <a class="contact-link" href="mailto:fokostudio.support@gmail.com">fokostudio.support@gmail.com</a>
+      </div>
+    </section>
+
+    <footer>
+      <span>روزنه — یک ساعت خودت</span>
+      <span dir="ltr">Foko Studio</span>
+    </footer>
+  </main>
+</body>
+</html>
