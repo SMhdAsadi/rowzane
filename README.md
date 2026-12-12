@@ -1,62 +1,61 @@
-# Rowzane (روزنه)
+# روزنه
 
-**«یک ساعت برای خودت»** — A 100% offline, single-screen, Persian-only RTL Android app that helps you dedicate one honest personal hour every day to your own side project.
+**«یک ساعت برای خودت»** — یک برنامهٔ اندرویدی کاملاً آفلاین، تک‌صفحه و راست‌به‌چپ که به تو کمک می‌کند هر روز یک ساعت واقعی برای پروژهٔ شخصی خودت کنار بگذاری.
 
-No accounts, no cloud sync, no settings, no customizable timers, and zero network permissions.
+بدون حساب کاربری، بدون همگام‌سازی ابری، بدون تنظیمات پیچیده و بدون هیچ دسترسی اینترنتی.
 
-## Features
+## ویژگی‌ها
 
-- **Daily Hour (`یک ساعت خودت`)**: A fixed 60-minute daily focus goal, strictly binary (completed or incomplete).
-- **Focus Mode (`هنگام نشست`)**: Dimmed dark-room UI with a warm glowing amber slit (`روزنه`) that fills right-to-left as your hour progresses.
-- **Pause & Resume Across Sittings (`نشست`)**: Pause (`درنگ`) and resume (`ادامه`) throughout the day, or reset (`از نو`) if you tapped by mistake.
-- **04:00 AM Logical Day (`روز روزنه`)**: Each logical day runs from `04:00` to `03:59` local time, and an active sitting stays anchored to the day it started even past `04:00`.
-- **Reliable Background Timer**: Native Kotlin Foreground Service (`TimerForegroundService`) with an ongoing countdown notification and completion alert when your hour finishes.
-- **Honest Metrics & Shamsi Heatmap (`روزنگار`)**:
-  - **Streak (`پیوستگی`)** & **Best Streak (`بهترین`)**
-  - **7-day Calibration Period (`سنجش روند`)** transitioning into **Annualized Pace (`روند سالانه`)**
-  - **Shamsi Heatmap (`روزنگار`)**: Right-to-left, Saturday-first Shamsi calendar grid
-- **Offline & Private**: Local persistence via `react-native-mmkv` and zero network permissions (`INTERNET` and `ACCESS_NETWORK_STATE` are absent from the release APK).
+- **یک ساعت خودت و هنگام نشست**: هدف روزانه همیشه ۶۰ دقیقهٔ کامل است و فقط دو حالت دارد: روشن یا ناتمام. با زدن «آغاز»، بخش‌های دیگر صفحه کمرنگ می‌شوند و روزنهٔ کهربایی در طول یک ساعت پر می‌شود.
+- **نشست‌های چندتکه**: هر وقت کاری پیش آمد می‌توانی با «درنگ» زمان را نگه داری، بعد با «ادامه» پی بگیری، یا در صورت نیاز با «از نو» دوباره از ۶۰ دقیقه شروع کنی.
+- **روز روزنه از ۴ بامداد**: هر روز از ساعت ۰۴:۰۰ تا ۰۳:۵۹ بامداد روز بعد حساب می‌شود تا کارهای نیمه‌شب به همان شب ثبت شود. اگر در حال نشست از ساعت ۴ بگذری، همان نشست به روز شروعش متصل می‌ماند.
+- **شمارش مطمئن در پس‌زمینه**: سرویس پیش‌زمینهٔ اندروید (`TimerForegroundService`) شمارش را با اعلان زنده نگه می‌دارد و در پایان یک ساعت با اعلان «یک ساعتت پر شد» خبر می‌دهد.
+- **آمار صادقانه و روزنگار شمسی**:
+  - **پیوستگی** و **بهترین** پیوستگی ثبت‌شده
+  - **سنجش روند** در ۷ روز نخست و پس از آن **روند سالانه**
+  - **روزنگار**: جدول هفتگی شمسی راست‌به‌چپ با شروع از شنبه
+- **آفلاین و خصوصی**: تمام داده‌ها فقط روی دستگاه خودت ذخیره می‌شود و فایل نصبی هیچ دسترسی شبکه‌ای (`INTERNET` و `ACCESS_NETWORK_STATE`) نمی‌خواهد.
 
-## Tech Stack
+## ساختار فنی
 
-- **React Native** (`0.89.0`, TypeScript, Hermes, New Architecture)
-- **Local Storage**: `react-native-mmkv`
-- **Vector Graphics**: `react-native-svg`
-- **Native Android**: Kotlin Foreground Service & subtle OS-native tap haptics (`RowzaneTimerModule`)
-- **Typography**: Bundled `Vazirmatn-FD-NL`
+- **React Native** (نسخهٔ `0.89.0`، TypeScript، Hermes، New Architecture)
+- **ذخیره‌سازی محلی**: `react-native-mmkv`
+- **گرافیک برداری**: `react-native-svg`
+- **ماژول بومی اندروید**: سرویس پیش‌زمینه و بازخورد لمسی ظریف به زبان Kotlin (`RowzaneTimerModule`)
+- **قلم**: `Vazirmatn-FD-NL`
 
-## Getting Started
+## اجرا و ساخت
 
-### Prerequisites
+### پیش‌نیازها
 
-- Node.js `>= 22.11.0` (or Bun)
-- Android Studio / Android SDK (`minSdk 24`, `targetSdk 37`)
+- Node.js نسخهٔ `22.11.0` یا بالاتر (یا Bun)
+- Android SDK (`minSdk 24`، `targetSdk 37`)
 
-### Install & Run
+### نصب و اجرا
 
 ```sh
 bun install
 bun run android
 ```
 
-### Run Tests & Checks
+### اجرای آزمون‌ها
 
 ```sh
 bun run test
 bun run typecheck
 ```
 
-### Build Release APKs
+### ساخت فایل نصبی (APK)
 
-To sign release builds with your own keystore, copy `android/keystore.properties.example` to `android/keystore.properties` and configure your signing credentials:
+برای امضای نسخهٔ نهایی، فایل `android/keystore.properties.example` را به `android/keystore.properties` کپی کن و اطلاعات کلید امضا را در آن قرار بده:
 
 ```sh
 cp android/keystore.properties.example android/keystore.properties
 bun run android:apk
 ```
 
-Per-ABI release APKs (`arm64-v8a` and `armeabi-v7a`) will be generated under `android/app/build/outputs/apk/release/`.
+فایل‌های `arm64-v8a` و `armeabi-v7a` در مسیر `android/app/build/outputs/apk/release/` ساخته می‌شوند.
 
-## License
+## مجوز
 
-This project is licensed under the [MIT License](LICENSE).
+این پروژه تحت مجوز [MIT](LICENSE) منتشر شده است.
