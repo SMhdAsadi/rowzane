@@ -1,18 +1,154 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Subtle dark-room framing surface -->
+
+    <!-- Soft drop shadow grounding the architectural dark-room monolith -->
     <path
-        android:fillColor="#181B22"
-        android:pathData="M26,26h56v56h-56z" />
-    <!-- Soft outer amber aura -->
+        android:fillColor="#80050608"
+        android:pathData="M39.9,29.1H68.1A11.5,11.5 0 0 1 79.6,40.6V68.8A11.5,11.5 0 0 1 68.1,80.3H39.9A11.5,11.5 0 0 1 28.4,68.8V40.6A11.5,11.5 0 0 1 39.9,29.1Z" />
     <path
-        android:fillColor="#33F2A93B"
-        android:pathData="M30,49h48a5,5 0,0 1,5 5v0a5,5 0,0 1,-5 5h-48a5,5 0,0 1,-5 -5v0a5,5 0,0 1,5 -5z" />
-    <!-- Warm amber light slit (روزنه) -->
+        android:fillColor="#B3040507"
+        android:pathData="M39.9,29.5H68.1A10.9,10.9 0 0 1 79.0,40.4V68.6A10.9,10.9 0 0 1 68.1,79.5H39.9A10.9,10.9 0 0 1 29.0,68.6V40.4A10.9,10.9 0 0 1 39.9,29.5Z" />
+
+    <!-- Precision top-lit architectural bevel rim (49x49 within 66dp safe zone) -->
+    <path android:pathData="M40.0,29.5H68.0A10.5,10.5 0 0 1 78.5,40.0V68.0A10.5,10.5 0 0 1 68.0,78.5H40.0A10.5,10.5 0 0 1 29.5,68.0V40.0A10.5,10.5 0 0 1 40.0,29.5Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="54"
+                android:startY="29.5"
+                android:endX="54"
+                android:endY="78.5">
+                <item android:offset="0.0" android:color="#B8485266" />
+                <item android:offset="0.25" android:color="#CC292F3B" />
+                <item android:offset="1.0" android:color="#BF161A22" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Architectural dark-room monolith interior surface -->
+    <path android:pathData="M40.0,30.1H68.0A9.9,9.9 0 0 1 77.9,40.0V68.0A9.9,9.9 0 0 1 68.0,77.9H40.0A9.9,9.9 0 0 1 30.1,68.0V40.0A9.9,9.9 0 0 1 40.0,30.1Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="54"
+                android:startY="29.5"
+                android:endX="54"
+                android:endY="78.5">
+                <item android:offset="0.0" android:color="#FF1D222B" />
+                <item android:offset="0.48" android:color="#FF151820" />
+                <item android:offset="1.0" android:color="#FF0E1116" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Smooth interior light diffusion clipped to monolith -->
+    <group>
+        <clip-path android:pathData="M40.0,29.5H68.0A10.5,10.5 0 0 1 78.5,40.0V68.0A10.5,10.5 0 0 1 68.0,78.5H40.0A10.5,10.5 0 0 1 29.5,68.0V40.0A10.5,10.5 0 0 1 40.0,29.5Z" />
+
+        <path android:pathData="M54,31A23,23 0 1 1 54,77A23,23 0 1 1 54,31Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:type="radial"
+                    android:centerX="54"
+                    android:centerY="54"
+                    android:gradientRadius="23">
+                    <item android:offset="0.0" android:color="#47F2A93B" />
+                    <item android:offset="0.46" android:color="#1CF2A93B" />
+                    <item android:offset="0.82" android:color="#05F2A93B" />
+                    <item android:offset="1.0" android:color="#00F2A93B" />
+                </gradient>
+            </aapt:attr>
+        </path>
+
+        <group
+            android:pivotX="54"
+            android:pivotY="54"
+            android:scaleX="1.60"
+            android:scaleY="0.56">
+            <path android:pathData="M54,37.5A16.5,16.5 0 1 1 54,70.5A16.5,16.5 0 1 1 54,37.5Z">
+                <aapt:attr name="android:fillColor">
+                    <gradient
+                        android:type="radial"
+                        android:centerX="54"
+                        android:centerY="54"
+                        android:gradientRadius="16.5">
+                        <item android:offset="0.0" android:color="#8AF5B349" />
+                        <item android:offset="0.44" android:color="#3DF2A93B" />
+                        <item android:offset="0.78" android:color="#0FF2A93B" />
+                        <item android:offset="1.0" android:color="#00F2A93B" />
+                    </gradient>
+                </aapt:attr>
+            </path>
+        </group>
+
+        <group
+            android:pivotX="54"
+            android:pivotY="54"
+            android:scaleX="1.62"
+            android:scaleY="0.40">
+            <path android:pathData="M54,40.5A13.5,13.5 0 1 1 54,67.5A13.5,13.5 0 1 1 54,40.5Z">
+                <aapt:attr name="android:fillColor">
+                    <gradient
+                        android:type="radial"
+                        android:centerX="54"
+                        android:centerY="54"
+                        android:gradientRadius="13.5">
+                        <item android:offset="0.0" android:color="#ADFFD07B" />
+                        <item android:offset="0.52" android:color="#47F2A93B" />
+                        <item android:offset="1.0" android:color="#00F2A93B" />
+                    </gradient>
+                </aapt:attr>
+            </path>
+        </group>
+    </group>
+
+    <!-- Recessed upper reveal behind the slit -->
     <path
-        android:fillColor="#F2A93B"
-        android:pathData="M34,52h40a2,2 0,0 1,2 2v0a2,2 0,0 1,-2 2h-40a2,2 0,0 1,-2 -2v0a2,2 0,0 1,2 -2z" />
+        android:fillColor="#7307090C"
+        android:pathData="M38.0,51.55H70.0A2.2,2.2 0 0 1 72.2,53.75A2.2,2.2 0 0 1 70.0,55.95H38.0A2.2,2.2 0 0 1 35.8,53.75A2.2,2.2 0 0 1 38.0,51.55Z" />
+
+    <!-- Main luminous amber light-slit (روزنه) -->
+    <path android:pathData="M38.1,51.9H69.9A2.1,2.1 0 0 1 72.0,54.0A2.1,2.1 0 0 1 69.9,56.1H38.1A2.1,2.1 0 0 1 36.0,54.0A2.1,2.1 0 0 1 38.1,51.9Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="54"
+                android:centerY="54"
+                android:gradientRadius="18.5">
+                <item android:offset="0.0" android:color="#FFFFCA66" />
+                <item android:offset="0.55" android:color="#FFF2A93B" />
+                <item android:offset="0.90" android:color="#FFDF8A1C" />
+                <item android:offset="1.0" android:color="#FFC97712" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Seamless elliptical incandescent highlight inside the slit -->
+    <group>
+        <clip-path android:pathData="M38.1,51.9H69.9A2.1,2.1 0 0 1 72.0,54.0A2.1,2.1 0 0 1 69.9,56.1H38.1A2.1,2.1 0 0 1 36.0,54.0A2.1,2.1 0 0 1 38.1,51.9Z" />
+        <group
+            android:pivotX="54"
+            android:pivotY="54"
+            android:scaleX="1.95"
+            android:scaleY="0.34">
+            <path android:pathData="M54,45.5A8.5,8.5 0 1 1 54,62.5A8.5,8.5 0 1 1 54,45.5Z">
+                <aapt:attr name="android:fillColor">
+                    <gradient
+                        android:type="radial"
+                        android:centerX="54"
+                        android:centerY="54"
+                        android:gradientRadius="8.5">
+                        <item android:offset="0.0" android:color="#F5FFF9EB" />
+                        <item android:offset="0.45" android:color="#B8FFE6AA" />
+                        <item android:offset="0.80" android:color="#38FFC766" />
+                        <item android:offset="1.0" android:color="#00F2A93B" />
+                    </gradient>
+                </aapt:attr>
+            </path>
+        </group>
+    </group>
 </vector>

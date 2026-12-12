@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="18 18 72 72">
+  <defs>
+    <!-- Deep obsidian room vignette -->
+    <radialGradient id="roomVignette" cx="54" cy="54" r="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#141820" />
+      <stop offset="0.65" stop-color="#0E1014" />
+      <stop offset="1" stop-color="#080A0D" />
+    </radialGradient>
+
+    <!-- Warm ambient spill into the dark room -->
+    <radialGradient id="roomAmbientGlow" cx="54" cy="54" r="44" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F2A93B" stop-opacity="0.22" />
+      <stop offset="0.45" stop-color="#F2A93B" stop-opacity="0.09" />
+      <stop offset="0.78" stop-color="#F2A93B" stop-opacity="0.02" />
+      <stop offset="1" stop-color="#F2A93B" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Architectural dark-room monolith surface -->
+    <linearGradient id="monolithSurface" x1="54" y1="29.5" x2="54" y2="78.5" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1D222B" />
+      <stop offset="0.48" stop-color="#151820" />
+      <stop offset="1" stop-color="#0E1116" />
+    </linearGradient>
+
+    <!-- Precision top-lit architectural rim -->
+    <linearGradient id="monolithBevel" x1="54" y1="29.5" x2="54" y2="78.5" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#485266" stop-opacity="0.72" />
+      <stop offset="0.25" stop-color="#292F3B" stop-opacity="0.80" />
+      <stop offset="1" stop-color="#161A22" stop-opacity="0.75" />
+    </linearGradient>
+
+    <!-- Soft interior wall light diffusion -->
+    <radialGradient id="chamberBloom" cx="54" cy="54" r="23" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F2A93B" stop-opacity="0.28" />
+      <stop offset="0.46" stop-color="#F2A93B" stop-opacity="0.11" />
+      <stop offset="0.82" stop-color="#F2A93B" stop-opacity="0.02" />
+      <stop offset="1" stop-color="#F2A93B" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Wide horizontal slit aura -->
+    <radialGradient id="slitAuraOuter" cx="54" cy="54" r="16.5" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F5B349" stop-opacity="0.54" />
+      <stop offset="0.44" stop-color="#F2A93B" stop-opacity="0.24" />
+      <stop offset="0.78" stop-color="#F2A93B" stop-opacity="0.06" />
+      <stop offset="1" stop-color="#F2A93B" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Tight inner golden corona -->
+    <radialGradient id="slitAuraInner" cx="54" cy="54" r="13.5" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFD07B" stop-opacity="0.68" />
+      <stop offset="0.52" stop-color="#F2A93B" stop-opacity="0.28" />
+      <stop offset="1" stop-color="#F2A93B" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Main luminous amber slit (روزنه) -->
+    <radialGradient id="slitCore" cx="54" cy="54" r="18.5" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFCA66" />
+      <stop offset="0.55" stop-color="#F2A93B" />
+      <stop offset="0.90" stop-color="#DF8A1C" />
+      <stop offset="1" stop-color="#C97712" />
+    </radialGradient>
+
+    <!-- Seamless elliptical incandescent highlight inside the slit -->
+    <radialGradient id="slitHotCore" cx="54" cy="54" r="8.5" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFF9EB" stop-opacity="0.96" />
+      <stop offset="0.45" stop-color="#FFE6AA" stop-opacity="0.72" />
+      <stop offset="0.80" stop-color="#FFC766" stop-opacity="0.22" />
+      <stop offset="1" stop-color="#F2A93B" stop-opacity="0" />
+    </radialGradient>
+
+    <clipPath id="monolithClip">
+      <rect x="29.5" y="29.5" width="49" height="49" rx="10.5" />
+    </clipPath>
+
+    <clipPath id="slitClip">
+      <rect x="36" y="51.9" width="36" height="4.2" rx="2.1" />
+    </clipPath>
+  </defs>
+
+  <!-- Layer 1: Dark-room background + ambient warm spill -->
+  <rect x="0" y="0" width="108" height="108" fill="url(#roomVignette)" />
+  <rect x="0" y="0" width="108" height="108" fill="url(#roomAmbientGlow)" />
+
+  <!-- Layer 2: Soft drop shadow grounding the architectural monolith -->
+  <rect x="28.4" y="29.1" width="51.2" height="51.2" rx="11.5" fill="#050608" fill-opacity="0.50" />
+  <rect x="29.0" y="29.5" width="50.0" height="50.0" rx="10.9" fill="#040507" fill-opacity="0.70" />
+
+  <!-- Layer 3: Architectural dark-room monolith (inside 66dp safe zone) -->
+  <rect x="29.5" y="29.5" width="49" height="49" rx="10.5" fill="url(#monolithSurface)" />
+  <rect x="29.8" y="29.8" width="48.4" height="48.4" rx="10.2" fill="none" stroke="url(#monolithBevel)" stroke-width="0.6" />
+
+  <!-- Layer 4: Smooth interior light diffusion clipped cleanly to monolith -->
+  <g clip-path="url(#monolithClip)">
+    <circle cx="54" cy="54" r="23" fill="url(#chamberBloom)" />
+    <g transform="translate(54 54) scale(1.60 0.56) translate(-54 -54)">
+      <circle cx="54" cy="54" r="16.5" fill="url(#slitAuraOuter)" />
+    </g>
+    <g transform="translate(54 54) scale(1.62 0.40) translate(-54 -54)">
+      <circle cx="54" cy="54" r="13.5" fill="url(#slitAuraInner)" />
+    </g>
+  </g>
+
+  <!-- Layer 5: Recessed upper reveal + luminous warm amber light-slit (روزنه) -->
+  <rect x="35.8" y="51.55" width="36.4" height="4.4" rx="2.2" fill="#07090C" fill-opacity="0.45" />
+  <rect x="36" y="51.9" width="36" height="4.2" rx="2.1" fill="url(#slitCore)" />
+  <g clip-path="url(#slitClip)">
+    <g transform="translate(54 54) scale(1.95 0.34) translate(-54 -54)">
+      <circle cx="54" cy="54" r="8.5" fill="url(#slitHotCore)" />
+    </g>
+  </g>
+</svg>
