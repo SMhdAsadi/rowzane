@@ -13,9 +13,6 @@ react {
 }
 
 def enableProguardInReleaseBuilds = true
-def isReleaseTaskRequested = gradle.startParameter.taskNames.any {
-    it.toLowerCase().contains("release")
-}
 
 def keystorePropertiesFile = rootProject.file("keystore.properties")
 def keystoreProperties = new Properties()
@@ -39,14 +36,8 @@ android {
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
         versionName "1.0.0"
-    }
-
-    splits {
-        abi {
-            reset()
-            enable isReleaseTaskRequested
-            universalApk false
-            include "armeabi-v7a", "arm64-v8a"
+        ndk {
+            abiFilters "armeabi-v7a", "arm64-v8a"
         }
     }
 
@@ -70,6 +61,8 @@ android {
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
+            applicationIdSuffix ".debug"
+            versionNameSuffix "-debug"
         }
         release {
             signingConfig keystorePropertiesFile.exists()
@@ -78,18 +71,6 @@ android {
             minifyEnabled enableProguardInReleaseBuilds
             shrinkResources enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
-        }
-    }
-
-    // Distinct versionCode per ABI for local store multi-APK uploads (Cafe Bazaar / Myket)
-    applicationVariants.all { variant ->
-        variant.outputs.each { output ->
-            def versionCodes = ["armeabi-v7a": 1, "arm64-v8a": 2]
-            def abi = output.getFilter(com.android.build.OutputFile.ABI)
-            if (abi != null && versionCodes.containsKey(abi)) {
-                output.versionCodeOverride =
-                    defaultConfig.versionCode * 10 + versionCodes.get(abi)
-            }
         }
     }
 }

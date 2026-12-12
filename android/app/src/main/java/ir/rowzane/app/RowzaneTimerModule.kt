@@ -18,7 +18,7 @@ class RowzaneTimerModule(
   fun startTimer(endTimestampMs: Double) {
     val context = reactApplicationContext
     val intent = Intent(context, TimerForegroundService::class.java).apply {
-      action = TimerForegroundService.ACTION_START
+      action = TimerForegroundService.actionStart(context)
       putExtra(TimerForegroundService.EXTRA_END_TIMESTAMP_MS, endTimestampMs.toLong())
     }
     try {
@@ -32,7 +32,7 @@ class RowzaneTimerModule(
   fun stopTimer() {
     val context = reactApplicationContext
     val intent = Intent(context, TimerForegroundService::class.java).apply {
-      action = TimerForegroundService.ACTION_STOP
+      action = TimerForegroundService.actionStop(context)
     }
     try {
       context.startService(intent)

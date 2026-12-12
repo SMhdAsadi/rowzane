@@ -15,12 +15,14 @@ import kotlin.math.max
 class TimerForegroundService : Service() {
 
   companion object {
-    const val ACTION_START = "ir.rowzane.app.action.START_TIMER"
-    const val ACTION_STOP = "ir.rowzane.app.action.STOP_TIMER"
     const val EXTRA_END_TIMESTAMP_MS = "end_timestamp_ms"
     const val PREFS_NAME = "rowzane_timer_prefs"
     const val KEY_END_TIMESTAMP_MS = "end_timestamp_ms"
     private const val ALARM_REQUEST_CODE = 2001
+
+    fun actionStart(context: Context): String = "${context.packageName}.action.START_TIMER"
+
+    fun actionStop(context: Context): String = "${context.packageName}.action.STOP_TIMER"
   }
 
   private val handler = Handler(Looper.getMainLooper())
@@ -30,11 +32,11 @@ class TimerForegroundService : Service() {
 
   override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
     when (intent?.action) {
-      ACTION_STOP -> {
+      actionStop(this) -> {
         stopTimerInternal()
         return START_NOT_STICKY
       }
-      ACTION_START -> {
+      actionStart(this) -> {
         val endTimestampMs = intent.getLongExtra(EXTRA_END_TIMESTAMP_MS, -1L)
         if (endTimestampMs > 0L) {
           startTimerInternal(endTimestampMs)

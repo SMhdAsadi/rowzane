@@ -3,9 +3,10 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "android": "react-native run-android",
+    "android": "react-native run-android --appIdSuffix debug",
     "android:aab": "cd android && ./gradlew bundleRelease",
     "android:apk": "cd android && ./gradlew assembleRelease",
+    "android:bazaar-bin": "bash scripts/bazaar-sign-aab.sh",
     "android:clean": "cd android && ./gradlew clean",
     "android:logs": "adb logcat *:S ReactNative:V ReactNativeJS:V",
     "android:release": "react-native run-android --mode=release",
@@ -26,7 +27,6 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@react-native/new-app-screen": "0.89.0",
     "react": "19.3.0",
     "react-native": "0.89.0",
     "react-native-mmkv": "^4.3.2",

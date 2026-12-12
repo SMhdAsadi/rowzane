@@ -5,7 +5,6 @@
     "": {
       "name": "ir.rowzane.app",
       "dependencies": {
-        "@react-native/new-app-screen": "0.89.0",
         "react": "19.3.0",
         "react-native": "0.89.0",
         "react-native-mmkv": "^4.3.2",
@@ -407,8 +406,6 @@
     "@react-native/metro-babel-transformer": ["@react-native/metro-babel-transformer@0.89.0", "", { "dependencies": { "@babel/core": "^7.25.2", "@react-native/babel-preset": "0.89.0", "flow-parser": "0.336.0", "nullthrows": "^1.1.1" } }, "sha512-fwOSX+COOr1YJiKY6UjsM3iOLhez1WEKEMDpm/hI/CoHWI7b1nodVdd9DtykEzrXRFyjFw6o89NfrZCE0L9AiQ=="],
 
     "@react-native/metro-config": ["@react-native/metro-config@0.89.0", "", { "dependencies": { "@react-native/js-polyfills": "0.89.0", "@react-native/metro-babel-transformer": "0.89.0", "metro-config": "^0.88.0" } }, "sha512-uzxCMVYKb0FWpatwxAWB7XDvIl82qW2gwoH+xRQUmCOHqpJHsR321j1NjlmXMqiAUAaDOQ2Zko1Y4AR0bliT+A=="],
-
-    "@react-native/new-app-screen": ["@react-native/new-app-screen@0.89.0", "", { "peerDependencies": { "@types/react": "^19.1.0", "react": "*", "react-native": "0.89.0" }, "optionalPeers": ["@types/react"] }, "sha512-g4Vyo7MxogHDT9bx5YJVp2X1L3zUrodeeQpQO4DjSQK0kkf3eWNJdH0goO2T9ln4y55NEY0Za7zm7YULi/YaPw=="],
 
     "@react-native/normalize-colors": ["@react-native/normalize-colors@0.89.0", "", {}, "sha512-BWBABqwzrsIcWK3VUW+AkGSFF7QTbQe3YdjJb9TxuWKmhP9GATFm/M0IorPCl8SzvCp1anT9i6fJfV/d0BjGYw=="],
 

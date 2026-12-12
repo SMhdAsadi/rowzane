@@ -8,3 +8,9 @@
 #   http://developer.android.com/guide/developing/tools/proguard.html
 
 # Add any project specific keep options here:
+# Rowzaneh native timer module and Android components
+-keep class ir.rowzane.app.RowzaneTimerPackage { *; }
+-keep class ir.rowzane.app.RowzaneTimerModule { *; }
+-keep class ir.rowzane.app.TimerForegroundService { *; }
+-keep class ir.rowzane.app.TimerCompletionReceiver { *; }
+
