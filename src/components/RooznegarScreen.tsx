@@ -38,6 +38,8 @@ const TILE_GAP = 5;
 const MONTH_HEADER_HEIGHT = 24;
 const MONTH_GAP = 14;
 const WEEKDAY_ANCHOR_ROWS = new Set([0, 2, 4, 6]);
+const TILE_HIT_SLOP = 2;
+const TILE_PRESS_RETENTION_OFFSET = 8;
 
 type VisibleTileState = Exclude<SplitHeatmapTileState, 'empty'>;
 
@@ -165,19 +167,56 @@ function HeatmapPeekBar({
   );
 }
 
-function FullShamsiHeatmap({
+const HeatmapTile = React.memo(function HeatmapTile({
+  logicalDayKey,
+  state,
+  selected,
+  onPress,
+}: {
+  logicalDayKey: LogicalDayKey;
+  state: VisibleTileState;
+  selected: boolean;
+  onPress: (dayKey: LogicalDayKey) => void;
+}) {
+  const label = useMemo(
+    () => formatShamsiShortDate(logicalDayKey),
+    [logicalDayKey],
+  );
+  const handlePress = useCallback(() => {
+    onPress(logicalDayKey);
+  }, [logicalDayKey, onPress]);
+
+  return (
+    <Pressable
+      onPress={handlePress}
+      hitSlop={TILE_HIT_SLOP}
+      pressRetentionOffset={TILE_PRESS_RETENTION_OFFSET}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityHint={PEEK_STATUS_LABELS[state]}
+      accessibilityState={{ selected }}
+      style={[
+        styles.tile,
+        TILE_STATE_STYLES[state],
+        selected && styles.tileSelected,
+      ]}
+      testID={`rooznegar-heatmap-cell-${logicalDayKey}`}
+    />
+  );
+});
+
+const FullShamsiHeatmap = React.memo(function FullShamsiHeatmap({
   months,
-  peekDayKey,
-  peekStatus,
-  selectedDayKey,
-  onTilePress,
+  completedSet,
+  todayKey,
 }: {
   months: ShamsiHeatmapMonth[];
-  peekDayKey: LogicalDayKey;
-  peekStatus: VisibleTileState;
-  selectedDayKey: LogicalDayKey | null;
-  onTilePress: (dayKey: LogicalDayKey) => void;
+  completedSet: Set<LogicalDayKey>;
+  todayKey: LogicalDayKey;
 }) {
+  const [selectedDayKey, setSelectedDayKey] = useState<LogicalDayKey | null>(
+    null,
+  );
   const scrollViewRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const hasAnchoredScrollRef = useRef(false);
 
@@ -187,6 +226,21 @@ function FullShamsiHeatmap({
       scrollViewRef.current?.scrollToEnd({ animated: false });
     }
   }, []);
+
+  const handleTilePress = useCallback((dayKey: LogicalDayKey) => {
+    setSelectedDayKey(prev => (prev === dayKey ? null : dayKey));
+  }, []);
+
+  const peekDayKey =
+    selectedDayKey !== null && selectedDayKey <= todayKey
+      ? selectedDayKey
+      : todayKey;
+
+  const peekStatus: VisibleTileState = completedSet.has(peekDayKey)
+    ? 'completed'
+    : peekDayKey === todayKey
+      ? 'today-incomplete'
+      : 'missed';
 
   return (
     <View style={styles.card} testID="rooznegar-heatmap-card">
@@ -210,6 +264,8 @@ function FullShamsiHeatmap({
         <ScrollView
           ref={scrollViewRef}
           horizontal
+          nestedScrollEnabled
+          keyboardShouldPersistTaps="handled"
           showsHorizontalScrollIndicator={false}
           onContentSizeChange={handleHeatmapContentSizeChange}
           contentContainerStyle={styles.monthsScrollContent}
@@ -238,24 +294,12 @@ function FullShamsiHeatmap({
                           testID={`rooznegar-heatmap-empty-${cell.logicalDayKey}`}
                         />
                       ) : (
-                        <Pressable
+                        <HeatmapTile
                           key={cell.logicalDayKey}
-                          onPress={() => onTilePress(cell.logicalDayKey)}
-                          accessibilityRole="button"
-                          accessibilityLabel={formatShamsiShortDate(
-                            cell.logicalDayKey,
-                          )}
-                          accessibilityHint={PEEK_STATUS_LABELS[cell.state]}
-                          accessibilityState={{
-                            selected: selectedDayKey === cell.logicalDayKey,
-                          }}
-                          style={[
-                            styles.tile,
-                            TILE_STATE_STYLES[cell.state],
-                            selectedDayKey === cell.logicalDayKey &&
-                              styles.tileSelected,
-                          ]}
-                          testID={`rooznegar-heatmap-cell-${cell.logicalDayKey}`}
+                          logicalDayKey={cell.logicalDayKey}
+                          state={cell.state}
+                          selected={selectedDayKey === cell.logicalDayKey}
+                          onPress={handleTilePress}
                         />
                       ),
                     )}
@@ -288,7 +332,7 @@ function FullShamsiHeatmap({
       </View>
     </View>
   );
-}
+});
 
 function LogicalDayNote() {
   return (
@@ -306,9 +350,6 @@ export function RooznegarScreen({
 }: NativeStackScreenProps<AppStackParamList, 'Rooznegar'>) {
   const { persistedState, timerView } = useRowzaneState();
   const todayKey = timerView.displayLogicalDayKey;
-  const [selectedDayKey, setSelectedDayKey] = useState<LogicalDayKey | null>(
-    null,
-  );
 
   const streakMetrics = useMemo(
     () => computeStreakMetrics(persistedState.completedDays, todayKey),
@@ -335,21 +376,6 @@ export function RooznegarScreen({
     [persistedState.completedDays],
   );
 
-  const peekDayKey =
-    selectedDayKey !== null && selectedDayKey <= todayKey
-      ? selectedDayKey
-      : todayKey;
-
-  const peekStatus: VisibleTileState = completedSet.has(peekDayKey)
-    ? 'completed'
-    : peekDayKey === todayKey
-      ? 'today-incomplete'
-      : 'missed';
-
-  const handleTilePress = useCallback((dayKey: LogicalDayKey) => {
-    setSelectedDayKey(prev => (prev === dayKey ? null : dayKey));
-  }, []);
-
   return (
     <ScreenShell
       title={FA.metrics.heatmapLabel}
@@ -359,6 +385,7 @@ export function RooznegarScreen({
       <ScrollView
         style={styles.scrollView}
         contentContainerStyle={styles.scrollContent}
+        keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         testID="rooznegar-screen"
       >
@@ -369,10 +396,8 @@ export function RooznegarScreen({
         <PaceCard paceMetrics={paceMetrics} />
         <FullShamsiHeatmap
           months={months}
-          peekDayKey={peekDayKey}
-          peekStatus={peekStatus}
-          selectedDayKey={selectedDayKey}
-          onTilePress={handleTilePress}
+          completedSet={completedSet}
+          todayKey={todayKey}
         />
         <LogicalDayNote />
       </ScrollView>
