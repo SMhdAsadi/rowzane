@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import { FA } from '../copy/fa';
 import { COLORS, FONTS, SPACING } from '../theme/tokens';
@@ -11,14 +11,23 @@ type ScreenShellProps = React.PropsWithChildren<{
   onBack?: () => void;
 }>;
 
+const ZERO_INSETS = { top: 0, right: 0, bottom: 0, left: 0 };
+
 export function ScreenShell({
   title,
   titleTestID,
   onBack,
   children,
 }: ScreenShellProps) {
+  const insets = useContext(SafeAreaInsetsContext) ?? ZERO_INSETS;
+
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <View
+      style={[
+        styles.safeArea,
+        { paddingTop: insets.top, paddingBottom: insets.bottom },
+      ]}
+    >
       <View style={styles.header}>
         {onBack && (
           <Pressable
@@ -49,7 +58,7 @@ export function ScreenShell({
         </Text>
       </View>
       {children}
-    </SafeAreaView>
+    </View>
   );
 }
 

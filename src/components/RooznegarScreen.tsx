@@ -254,13 +254,15 @@ const FullShamsiHeatmap = React.memo(function FullShamsiHeatmapImpl({
           testID="rooznegar-weekday-anchors"
         >
           <View style={styles.monthHeaderSpacer} />
-          {FA.metrics.weekdayShort.map((letter, rowIndex) => (
-            <View key={letter} style={styles.weekdayAnchorBox}>
-              {WEEKDAY_ANCHOR_ROWS.has(rowIndex) && (
-                <Text style={styles.weekdayAnchorText}>{letter}</Text>
-              )}
-            </View>
-          ))}
+          <View style={styles.weekCol}>
+            {FA.metrics.weekdayShort.map((letter, rowIndex) => (
+              <View key={letter} style={styles.weekdayAnchorBox}>
+                {WEEKDAY_ANCHOR_ROWS.has(rowIndex) && (
+                  <Text style={styles.weekdayAnchorText}>{letter}</Text>
+                )}
+              </View>
+            ))}
+          </View>
         </View>
 
         {gridReady ? (
@@ -578,7 +580,6 @@ const styles = StyleSheet.create({
     height: HEATMAP_GRID_HEIGHT,
   },
   weekdayAnchorsCol: {
-    gap: TILE_GAP,
     alignItems: 'center',
   },
   monthHeaderSpacer: {
