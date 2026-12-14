@@ -252,7 +252,7 @@ export function RowzaneScreen({
       />
 
       <CalmDialog
-        visible={undoDialogVisible}
+        visible={undoDialogVisible && timerView.phase === 'completed'}
         title={FA.undoDialog.title}
         body={FA.undoDialog.body}
         confirmLabel={FA.undoDialog.confirm}

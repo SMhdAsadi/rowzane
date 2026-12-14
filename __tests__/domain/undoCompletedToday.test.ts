@@ -90,34 +90,7 @@ describe('undoCompletedToday (domain)', () => {
   });
 
   test('updates Annualized Pace immediately when today is undone', () => {
-    // 10 days ago through today completed -> annualized mode
     const tToday = new Date(2025, 11, 10, 20, 0, 0).getTime();
-    const completedDays = [
-      '2025-12-01',
-      '2025-12-02',
-      '2025-12-03',
-      '2025-12-04',
-      '2025-12-05',
-      '2025-12-06',
-      '2025-12-07',
-      '2025-12-08',
-      '2025-12-09',
-      '2025-12-10',
-    ];
-    const initial = {
-      ...createEmptyPersistedState(),
-      completedDays,
-    };
-
-    const beforePace = computePaceMetrics(initial.completedDays, '2025-12-10');
-    expect(beforePace.mode).toBe('annualized');
-
-    const next = undoCompletedToday(initial, tToday);
-    expect(next.completedDays).not.toContain('2025-12-10');
-    const afterPace = computePaceMetrics(next.completedDays, '2025-12-10');
-    expect(afterPace.mode).toBe('annualized');
-    // 10/10 * 365 = 365 vs 9/9 * 365 = 365 (today open is excluded).
-    // With a missed day in the window, removing today lowers the ratio:
     const withGap = {
       ...createEmptyPersistedState(),
       completedDays: [
@@ -131,6 +104,7 @@ describe('undoCompletedToday (domain)', () => {
     };
     const gapBefore = computePaceMetrics(withGap.completedDays, '2025-12-10');
     const gapUndone = undoCompletedToday(withGap, tToday);
+    expect(gapUndone.completedDays).not.toContain('2025-12-10');
     const gapAfter = computePaceMetrics(gapUndone.completedDays, '2025-12-10');
     expect(gapBefore).toEqual({
       mode: 'annualized',

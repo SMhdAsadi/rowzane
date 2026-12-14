@@ -39,6 +39,20 @@ export function FocusCore({
         ? FA.actions.resume
         : FA.actions.start;
 
+  const secondaryAction = showReset
+    ? {
+        label: FA.actions.reset,
+        testID: 'reset-action-button',
+        onPress: onResetPress,
+      }
+    : isCompleted
+      ? {
+          label: FA.actions.undoToday,
+          testID: 'undo-today-button',
+          onPress: onUndoPress,
+        }
+      : null;
+
   return (
     <View style={styles.container} testID="focus-core">
       <Animated.Text
@@ -81,28 +95,16 @@ export function FocusCore({
       )}
 
       <View style={styles.resetSlot}>
-        {showReset && (
+        {secondaryAction && (
           <Pressable
-            onPress={onResetPress}
+            onPress={secondaryAction.onPress}
             style={({ pressed }) => [
               styles.resetButton,
               pressed && styles.buttonPressed,
             ]}
             accessibilityRole="button"
-            testID="reset-action-button">
-            <Text style={styles.resetButtonText}>{FA.actions.reset}</Text>
-          </Pressable>
-        )}
-        {isCompleted && (
-          <Pressable
-            onPress={onUndoPress}
-            style={({ pressed }) => [
-              styles.resetButton,
-              pressed && styles.buttonPressed,
-            ]}
-            accessibilityRole="button"
-            testID="undo-today-button">
-            <Text style={styles.resetButtonText}>{FA.actions.undoToday}</Text>
+            testID={secondaryAction.testID}>
+            <Text style={styles.resetButtonText}>{secondaryAction.label}</Text>
           </Pressable>
         )}
       </View>
