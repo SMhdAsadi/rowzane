@@ -18,7 +18,7 @@
 - **Dynamic Bottom Proof Anchor** (tappable to open `روزنگار`):
   - Starts as the **7-day current-week strip** (`ش ی د س چ پ ج`) during the 7-day Calibration Period (`سنجش روند`) so first-time users immediately recognize the daily habit ritual.
   - Automatically graduates to a **cohesive 1-month mini-`روزنگار` view** once Annualized Pace (`روند سالانه`) unlocks, matching the full `روزنگار` screen's Saturday-first weekday labels and month gaps, paired beside Streak and Annualized Pace.
-- **Same-Day Undo on Home**: Undoing an accidental Completed Day (`روز روشن`) lives quietly on the Home screen directly beneath the completion badge—not buried inside Settings.
+- **Same-Day Undo on Home**: Undoing an accidental Completed Day (`روز روشن`) lives quietly on the Home screen directly beneath the completion badge (`شمارش از نو`)—not buried inside Settings.
 
 ### `روزنگار` & `تنظیمات` Direction
 
@@ -51,7 +51,7 @@
 6. As a user in my first 7 days (Calibration Period / `سنجش روند`), I want the bottom proof card to show this week's 7 days (`ش ی د س چ پ ج`) with today clearly highlighted alongside my Streak and calibration progress, so the daily ritual is unmistakable from Day 1.
 7. As a user past the 7-day Calibration Period (`سنجش روند`), I want the bottom proof card to graduate automatically to a cohesive 1-month mini-`روزنگار` using the same Saturday-first weekday labels and month gaps as the full `روزنگار` screen, paired with my Streak and Annualized Pace (`روند سالانه`), so my recent momentum stays visible right on Home.
 8. As a user viewing the bottom proof card on Home, I want a clear cue (`روزنگار ‹`) that tapping the card opens my full `روزنگار` screen.
-9. As a user who forgot to pause during an interruption and accidentally auto-completed today's Daily Hour, I want a quiet undo option (`لغو امروز و شمارش از نو`) directly beneath `روزنهٔ امروزت روشن شد` on the Home screen—protected by a calm confirmation—so I can discard a false Completed Day and keep my record honest.
+9. As a user who forgot to pause during an interruption and accidentally auto-completed today's Daily Hour, I want a quiet undo option (`شمارش از نو`) directly beneath `روزنهٔ امروزت روشن شد` on the Home screen—protected by a calm confirmation (`امروز را از نو بشماریم؟` with `از نو بشمار` / `بماند`)—so I can discard a false Completed Day and keep my record honest.
 10. As a user looking at past Completed Days, I want the undo option to apply only to today's Logical Day so historical proof remains trustworthy and uneditable.
 
 ### 3. `روزنگار` Screen (Proof & Horizon)
@@ -75,6 +75,6 @@
 21. As a user interrupted while my phone is locked or I am in another app, I want a direct `درنگ` (Pause) action on the ongoing notification so I can pause my Sitting in one tap without unlocking and opening Rowzaneh.
 22. As a user glancing at my phone's status bar during a Sitting, I want Rowzaneh's notification icon to look clean and legible as a proper monochrome mark rather than a blank square, and I want my ongoing timer alert to stay reliable through background power saving and unexpected restarts.
 
-### 6. Passive Home-Screen Presence
+### 6. Deferred to `1.2.0` (Out of `1.1.0` Scope)
 
-23. As a busy user who can easily forget to open a quiet offline app during a hectic week, I want an optional minimal home-screen widget showing today's amber slit (unlit vs. glowing) and my current Streak as a calm, non-nagging daily cue and one-tap launcher.
+- Minimal Android home-screen widget showing today's amber slit and current Streak (deferred to keep `1.1.0` focused).
