@@ -204,7 +204,6 @@ export function RowzaneScreen({
         <FocusCore
           hint={spokenHint}
           hintOpacity={dimOpacity}
-          isFocusMode={isFocusMode}
           phase={timerView.phase}
           elapsedSeconds={timerView.elapsedSeconds}
           remainingSeconds={timerView.remainingSeconds}

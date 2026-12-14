@@ -9,7 +9,6 @@ import { AmberSlit } from './AmberSlit';
 interface FocusCoreProps {
   hint: string;
   hintOpacity?: Animated.Value | number;
-  isFocusMode?: boolean;
   phase: TimerPhase;
   elapsedSeconds: number;
   remainingSeconds: number;
@@ -21,7 +20,6 @@ interface FocusCoreProps {
 export function FocusCore({
   hint,
   hintOpacity = 1,
-  isFocusMode = false,
   phase,
   elapsedSeconds,
   remainingSeconds,
@@ -45,7 +43,7 @@ export function FocusCore({
         style={[styles.hint, { opacity: hintOpacity }]}
         numberOfLines={1}
         adjustsFontSizeToFit
-        accessibilityState={{ disabled: isFocusMode }}
+        accessibilityState={{ disabled: isRunning }}
         testID="spoken-hint">
         {hint}
       </Animated.Text>
