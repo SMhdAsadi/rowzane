@@ -28,6 +28,7 @@ async function renderWithCompletedDays(
     completedDays,
     activeDay: null,
     notificationPrePromptShown: true,
+    welcomeShown: true,
   });
   const testEnv = createTestEnv({
     initialNowMs: INITIAL_NOW_MS,

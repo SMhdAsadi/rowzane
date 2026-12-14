@@ -69,6 +69,7 @@ describe('Ticket 04: Same-Day Undo on Completed Home Screen', () => {
       ],
       activeDay: null,
       notificationPrePromptShown: true,
+      welcomeShown: true,
     });
 
     const t0 = new Date(2025, 11, 10, 20, 0, 0).getTime(); // 2025-12-10
