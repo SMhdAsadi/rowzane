@@ -68,6 +68,7 @@ function useRowzaneStateValue(env: PlatformEnv) {
 
   useEffect(() => {
     let cancelled = false;
+    let initialSyncDone = false;
     const syncWithClock = () => reconcileAt(env.clock.nowMs());
 
     const syncWithNativePause = async (isInitialMount: boolean) => {
@@ -78,6 +79,7 @@ function useRowzaneStateValue(env: PlatformEnv) {
       if (pendingPauseMs !== null) {
         applyNativePause(pendingPauseMs);
       }
+      initialSyncDone = true;
       syncWithClock();
       if (isInitialMount) {
         const endMs = computeEndTimestampMs(persistedStateRef.current);
@@ -94,7 +96,11 @@ function useRowzaneStateValue(env: PlatformEnv) {
       setNowMs(env.clock.nowMs());
       env.nativeTimer.consumePendingNativePause().catch(() => {});
     });
-    const unsubTick = env.clock.subscribeTick(syncWithClock, 500);
+    const unsubTick = env.clock.subscribeTick(() => {
+      if (initialSyncDone) {
+        syncWithClock();
+      }
+    }, 500);
     const unsubFg = env.clock.subscribeForeground(() => {
       syncWithNativePause(false).catch(() => {});
     });
