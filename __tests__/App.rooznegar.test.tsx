@@ -28,6 +28,9 @@ describe('Ticket 07: Dedicated Rooznegar Screen', () => {
       expect(queryByTestId(renderer.root, 'info-dialog')).toBeNull();
 
       await pressTestId(renderer.root, 'home-proof-card');
+      await ReactTestRenderer.act(async () => {
+        await new Promise<void>(resolve => setTimeout(() => resolve(), 25));
+      });
       expect(queryByTestId(renderer.root, 'rooznegar-screen')).not.toBeNull();
       expect(
         getTextContent(findByTestId(renderer.root, 'rooznegar-title')),
@@ -56,6 +59,9 @@ describe('Ticket 07: Dedicated Rooznegar Screen', () => {
 
     try {
       await pressTestId(renderer.root, 'home-proof-card');
+      await ReactTestRenderer.act(async () => {
+        await new Promise<void>(resolve => setTimeout(() => resolve(), 25));
+      });
 
       expect(
         getTextContent(findByTestId(renderer.root, 'rooznegar-streak-value')),
@@ -136,6 +142,9 @@ describe('Ticket 07: Dedicated Rooznegar Screen', () => {
 
     try {
       await pressTestId(renderer.root, 'home-proof-card');
+      await ReactTestRenderer.act(async () => {
+        await new Promise<void>(resolve => setTimeout(() => resolve(), 25));
+      });
 
       expect(
         getTextContent(findByTestId(renderer.root, 'rooznegar-streak-value')),

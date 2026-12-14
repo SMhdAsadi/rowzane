@@ -1,5 +1,5 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   I18nManager,
   Pressable,
@@ -40,6 +40,7 @@ const MONTH_GAP = 14;
 const WEEKDAY_ANCHOR_ROWS = new Set([0, 2, 4, 6]);
 const TILE_HIT_SLOP = 2;
 const TILE_PRESS_RETENTION_OFFSET = 8;
+const HEATMAP_GRID_HEIGHT = MONTH_HEADER_HEIGHT + 7 * TILE_SIZE + 6 * TILE_GAP;
 
 type VisibleTileState = Exclude<SplitHeatmapTileState, 'empty'>;
 
@@ -167,7 +168,7 @@ function HeatmapPeekBar({
   );
 }
 
-const HeatmapTile = React.memo(function HeatmapTile({
+const HeatmapTile = React.memo(function HeatmapTileImpl({
   logicalDayKey,
   state,
   selected,
@@ -178,34 +179,25 @@ const HeatmapTile = React.memo(function HeatmapTile({
   selected: boolean;
   onPress: (dayKey: LogicalDayKey) => void;
 }) {
-  const label = useMemo(
-    () => formatShamsiShortDate(logicalDayKey),
-    [logicalDayKey],
-  );
-  const handlePress = useCallback(() => {
-    onPress(logicalDayKey);
-  }, [logicalDayKey, onPress]);
-
   return (
     <Pressable
-      onPress={handlePress}
+      onPress={() => onPress(logicalDayKey)}
       hitSlop={TILE_HIT_SLOP}
       pressRetentionOffset={TILE_PRESS_RETENTION_OFFSET}
       accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityHint={PEEK_STATUS_LABELS[state]}
+      accessibilityLabel={PEEK_STATUS_LABELS[state]}
       accessibilityState={{ selected }}
-      style={[
-        styles.tile,
-        TILE_STATE_STYLES[state],
-        selected && styles.tileSelected,
-      ]}
+      style={
+        selected
+          ? [styles.tile, TILE_STATE_STYLES[state], styles.tileSelected]
+          : [styles.tile, TILE_STATE_STYLES[state]]
+      }
       testID={`rooznegar-heatmap-cell-${logicalDayKey}`}
     />
   );
 });
 
-const FullShamsiHeatmap = React.memo(function FullShamsiHeatmap({
+const FullShamsiHeatmap = React.memo(function FullShamsiHeatmapImpl({
   months,
   completedSet,
   todayKey,
@@ -217,8 +209,18 @@ const FullShamsiHeatmap = React.memo(function FullShamsiHeatmap({
   const [selectedDayKey, setSelectedDayKey] = useState<LogicalDayKey | null>(
     null,
   );
+  const [gridReady, setGridReady] = useState(false);
   const scrollViewRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const hasAnchoredScrollRef = useRef(false);
+
+  useEffect(() => {
+    const rafId = requestAnimationFrame(() => {
+      setGridReady(true);
+    });
+    return () => {
+      cancelAnimationFrame(rafId);
+    };
+  }, []);
 
   const handleHeatmapContentSizeChange = useCallback(() => {
     if (!I18nManager.isRTL && !hasAnchoredScrollRef.current) {
@@ -261,54 +263,58 @@ const FullShamsiHeatmap = React.memo(function FullShamsiHeatmap({
           ))}
         </View>
 
-        <ScrollView
-          ref={scrollViewRef}
-          horizontal
-          nestedScrollEnabled
-          keyboardShouldPersistTaps="handled"
-          showsHorizontalScrollIndicator={false}
-          onContentSizeChange={handleHeatmapContentSizeChange}
-          contentContainerStyle={styles.monthsScrollContent}
-          testID="rooznegar-heatmap-scroll"
-        >
-          {months.map(month => (
-            <View
-              key={`${month.year}-${month.month}`}
-              style={styles.monthBlock}
-              testID={`rooznegar-heatmap-month-${month.year}-${month.month}`}
-            >
-              <Text
-                style={styles.monthHeader}
-                testID={`rooznegar-month-header-${month.year}-${month.month}`}
+        {gridReady ? (
+          <ScrollView
+            ref={scrollViewRef}
+            horizontal
+            nestedScrollEnabled
+            keyboardShouldPersistTaps="handled"
+            showsHorizontalScrollIndicator={false}
+            onContentSizeChange={handleHeatmapContentSizeChange}
+            contentContainerStyle={styles.monthsScrollContent}
+            testID="rooznegar-heatmap-scroll"
+          >
+            {months.map(month => (
+              <View
+                key={`${month.year}-${month.month}`}
+                style={styles.monthBlock}
+                testID={`rooznegar-heatmap-month-${month.year}-${month.month}`}
               >
-                {month.label}
-              </Text>
-              <View style={styles.weeksRow}>
-                {month.weeks.map(week => (
-                  <View key={week.weekStartKey} style={styles.weekCol}>
-                    {week.cells.map(cell =>
-                      cell.state === 'empty' ? (
-                        <View
-                          key={cell.logicalDayKey}
-                          style={[styles.tile, styles.tileEmpty]}
-                          testID={`rooznegar-heatmap-empty-${cell.logicalDayKey}`}
-                        />
-                      ) : (
-                        <HeatmapTile
-                          key={cell.logicalDayKey}
-                          logicalDayKey={cell.logicalDayKey}
-                          state={cell.state}
-                          selected={selectedDayKey === cell.logicalDayKey}
-                          onPress={handleTilePress}
-                        />
-                      ),
-                    )}
-                  </View>
-                ))}
+                <Text
+                  style={styles.monthHeader}
+                  testID={`rooznegar-month-header-${month.year}-${month.month}`}
+                >
+                  {month.label}
+                </Text>
+                <View style={styles.weeksRow}>
+                  {month.weeks.map(week => (
+                    <View key={week.weekStartKey} style={styles.weekCol}>
+                      {week.cells.map(cell =>
+                        cell.state === 'empty' ? (
+                          <View
+                            key={cell.logicalDayKey}
+                            style={[styles.tile, styles.tileEmpty]}
+                            testID={`rooznegar-heatmap-empty-${cell.logicalDayKey}`}
+                          />
+                        ) : (
+                          <HeatmapTile
+                            key={cell.logicalDayKey}
+                            logicalDayKey={cell.logicalDayKey}
+                            state={cell.state}
+                            selected={selectedDayKey === cell.logicalDayKey}
+                            onPress={handleTilePress}
+                          />
+                        ),
+                      )}
+                    </View>
+                  ))}
+                </View>
               </View>
-            </View>
-          ))}
-        </ScrollView>
+            ))}
+          </ScrollView>
+        ) : (
+          <View style={styles.heatmapPlaceholder} />
+        )}
       </View>
 
       <View style={styles.legendRow} testID="rooznegar-heatmap-legend">
@@ -566,6 +572,10 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     gap: SPACING.sm,
     marginTop: SPACING.xs,
+  },
+  heatmapPlaceholder: {
+    flex: 1,
+    height: HEATMAP_GRID_HEIGHT,
   },
   weekdayAnchorsCol: {
     gap: TILE_GAP,
