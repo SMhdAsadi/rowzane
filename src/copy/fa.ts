@@ -2,6 +2,10 @@ import { toPersianDigits } from '../domain/persian';
 
 export const FA = {
   appName: 'روزنه',
+  navigation: {
+    settings: 'تنظیمات',
+    back: 'بازگشت',
+  },
 
   actions: {
     start: 'آغاز',
