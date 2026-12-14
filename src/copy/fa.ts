@@ -78,8 +78,6 @@ export const FA = {
     streakDaysSummary: (days: number): string =>
       `${toPersianDigits(days)} روز پیوستگی`,
     paceLabel: 'روند سالانه',
-    calibrationProgress: (elapsedDays: number): string =>
-      `سنجش روند (${toPersianDigits(elapsedDays)} از ۷ روز)`,
     calibrationShort: (elapsedDays: number): string =>
       `سنجش روند (${toPersianDigits(elapsedDays)} از ۷)`,
     annualizedPace: (hoursPerYear: number): string =>
