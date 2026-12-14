@@ -6,31 +6,21 @@ import { COLORS, FONTS, RADII, SPACING } from '../theme/tokens';
 
 interface QuietHeaderProps {
   shamsiDate: string;
-  onBrandPress?: () => void;
   onSettingsPress: () => void;
   disabled?: boolean;
 }
 
 export function QuietHeader({
   shamsiDate,
-  onBrandPress,
   onSettingsPress,
   disabled = false,
 }: QuietHeaderProps) {
   return (
     <View style={styles.container}>
       <View style={styles.identity}>
-        <Pressable
-          onPress={onBrandPress}
-          disabled={disabled}
-          hitSlop={8}
-          accessibilityRole="button"
-          testID="header-brand-button"
-        >
-          <Text style={styles.brand} testID="header-brand">
-            {FA.appName}
-          </Text>
-        </Pressable>
+        <Text style={styles.brand} testID="header-brand">
+          {FA.appName}
+        </Text>
         <View style={styles.separator} />
         <Text style={styles.date} testID="header-shamsi-date">
           {shamsiDate}

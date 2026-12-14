@@ -40,7 +40,6 @@ export function RowzaneScreen({
   const [resetDialogVisible, setResetDialogVisible] = useState(false);
   const [undoDialogVisible, setUndoDialogVisible] = useState(false);
   const [prePromptVisible, setPrePromptVisible] = useState(false);
-  const [aboutDialogVisible, setAboutDialogVisible] = useState(false);
 
   const isFocusMode = timerView.phase === 'running';
   const dimOpacity = useRef(
@@ -168,9 +167,6 @@ export function RowzaneScreen({
       >
         <QuietHeader
           shamsiDate={shamsiDate}
-          onBrandPress={() => {
-            if (!isFocusMode) setAboutDialogVisible(true);
-          }}
           onSettingsPress={() => {
             if (!isFocusMode) navigation.navigate('Settings');
           }}
@@ -240,15 +236,6 @@ export function RowzaneScreen({
         onConfirm={handlePrePromptConfirm}
         onCancel={handlePrePromptCancel}
         testID="notification-preprompt-dialog"
-      />
-
-      <CalmDialog
-        visible={aboutDialogVisible}
-        title={FA.infoDialogs.about.title}
-        body={FA.infoDialogs.about.body}
-        confirmLabel={FA.infoDialogs.dismiss}
-        onConfirm={() => setAboutDialogVisible(false)}
-        testID="info-dialog"
       />
     </SafeAreaView>
   );

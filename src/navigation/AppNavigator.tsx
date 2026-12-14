@@ -5,6 +5,7 @@ import {
 } from '@react-navigation/native-stack';
 import React, { useCallback } from 'react';
 import { Platform } from 'react-native';
+import { RooznegarScreen } from '../components/RooznegarScreen';
 import { RowzaneScreen } from '../components/RowzaneScreen';
 import { RulesManifesto } from '../components/RulesManifesto';
 import { FA } from '../copy/fa';
@@ -53,14 +54,6 @@ function RulesScreen({
   navigation,
 }: NativeStackScreenProps<AppStackParamList, 'Rules'>) {
   return <RulesManifesto mode="rules" onBack={navigation.goBack} />;
-}
-
-function RooznegarScreen({
-  navigation,
-}: NativeStackScreenProps<AppStackParamList, 'Rooznegar'>) {
-  return (
-    <ScreenShell title={FA.metrics.heatmapLabel} onBack={navigation.goBack} />
-  );
 }
 
 function SettingsScreen({

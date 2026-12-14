@@ -62,14 +62,6 @@ export const FA = {
     cancel: 'بماند',
   },
 
-  infoDialogs: {
-    dismiss: 'فهمیدم',
-    about: {
-      title: 'روزنه',
-      body: 'یک ساعت برای خودت؛ بی‌حساب، بی‌تنظیمات و بی‌نیاز از اینترنت. همهٔ داده‌هایت تنها روی همین گوشی می‌ماند.',
-    },
-  },
-
   metrics: {
     streakLabel: 'پیوستگی',
     bestStreak: (days: number): string =>
@@ -77,9 +69,15 @@ export const FA = {
     daysCount: (days: number): string => `${toPersianDigits(days)} روز`,
     streakDaysSummary: (days: number): string =>
       `${toPersianDigits(days)} روز پیوستگی`,
+    lifetimeTotalLabel: 'مجموعِ تو',
+    hoursCount: (hours: number): string => `${toPersianDigits(hours)} ساعت`,
+    sinceShamsiDate: (shamsiDate: string): string => `از ${shamsiDate}`,
+    lifetimeEmptySubtitle: 'نخستین روزنه‌ات را امروز روشن کن',
     paceLabel: 'روند سالانه',
     calibrationShort: (elapsedDays: number): string =>
       `سنجش روند (${toPersianDigits(elapsedDays)} از ۷)`,
+    calibrationFull: (elapsedDays: number): string =>
+      `سنجش روند (${toPersianDigits(elapsedDays)} از ۷ روز)`,
     annualizedPace: (hoursPerYear: number): string =>
       `${toPersianDigits(hoursPerYear)} ساعت در سال`,
     paceWindowSummary: (completed: number, windowDays: number): string =>
@@ -87,6 +85,23 @@ export const FA = {
     heatmapLabel: 'روزنگار',
     fullHeatmapLink: 'روزنگار کامل',
     weekdayShort: ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'] as const,
+  },
+
+  rooznegar: {
+    paceCalibrationNote:
+      'در ۷ روزِ نخست، روند سالانه در حال سنجش است؛ از روزِ هشتم برآورد سالانه روشن می‌شود.',
+    paceAnnualizedNote: (windowDays: number): string =>
+      `بر پایهٔ ${toPersianDigits(windowDays)} روزِ گذشته؛ تا پایان امروز، روزِ بازِ امروز روندت را پایین نمی‌آورد و به‌محض روشن شدنِ روزنه در محاسبه می‌آید.`,
+    statusCompleted: 'روز روشن',
+    statusTodayOpen: 'امروز هنوز باز است',
+    statusMissed: 'خالی',
+    legendCompleted: 'روشن',
+    legendToday: 'امروز',
+    legendEmpty: 'خالی',
+    tapToPeekHint: 'برای تاریخ، روی هر روز بزن',
+    logicalDayNoteLead: 'روزِ روزنه از ۴ بامداد تا ۴ بامداد فرداست.',
+    logicalDayNoteBody:
+      'اگر نشستی را پیش از ۴ بامداد آغاز کنی و به ۶۰ دقیقه برسانی، به نام همان شب می‌ماند.',
   },
 
   notifications: {
