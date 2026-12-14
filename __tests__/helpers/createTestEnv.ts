@@ -31,6 +31,7 @@ export interface TestEnvControls {
   triggerForeground: () => void;
   startTimerCalls: number[];
   stopTimerCount: () => number;
+  completeTimerCount: () => number;
   hapticCalls: HapticKind[];
   requestPermissionCalls: () => number;
   setPermissionGranted: (granted: boolean) => void;
@@ -61,6 +62,7 @@ export function createTestEnv(
 
   const startTimerCalls: number[] = [];
   let stopTimerCalls = 0;
+  let completeTimerCalls = 0;
   const hapticCalls: HapticKind[] = [];
   let permissionRequests = 0;
 
@@ -93,6 +95,9 @@ export function createTestEnv(
       },
       stopTimer: () => {
         stopTimerCalls += 1;
+      },
+      completeTimer: () => {
+        completeTimerCalls += 1;
       },
       triggerSubtleHaptic: kind => {
         hapticCalls.push(kind);
@@ -127,6 +132,7 @@ export function createTestEnv(
     },
     startTimerCalls,
     stopTimerCount: () => stopTimerCalls,
+    completeTimerCount: () => completeTimerCalls,
     hapticCalls,
     requestPermissionCalls: () => permissionRequests,
     setPermissionGranted: granted => {

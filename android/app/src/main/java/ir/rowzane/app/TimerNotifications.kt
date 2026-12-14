@@ -64,7 +64,7 @@ object TimerNotifications {
   ): Notification {
     ensureChannels(context)
     return NotificationCompat.Builder(context, ONGOING_CHANNEL_ID)
-      .setSmallIcon(R.mipmap.ic_launcher)
+      .setSmallIcon(R.drawable.ic_timer_notification)
       .setContentTitle("روزنه روشن است")
       .setContentText("یک ساعت برای خودت")
       .setOngoing(true)
@@ -91,7 +91,7 @@ object TimerNotifications {
     }
 
     val notification = NotificationCompat.Builder(context, COMPLETE_CHANNEL_ID)
-      .setSmallIcon(R.mipmap.ic_launcher)
+      .setSmallIcon(R.drawable.ic_timer_notification)
       .setContentTitle("یک ساعتت پر شد")
       .setContentText("روزنهٔ امروزت روشن شد.")
       .setAutoCancel(true)

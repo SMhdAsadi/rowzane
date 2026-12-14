@@ -5,12 +5,14 @@ export type HapticKind = 'start' | 'pause' | 'resume';
 export interface NativeTimerAdapter {
   startTimer(endTimestampMs: number): void;
   stopTimer(): void;
+  completeTimer(): void;
   triggerSubtleHaptic(kind: HapticKind): void;
 }
 
 interface RowzaneTimerNativeModule {
   startTimer?: (endTimestampMs: number) => void;
   stopTimer?: () => void;
+  completeTimer?: () => void;
   triggerSubtleHaptic?: (kind: string) => void;
 }
 
@@ -24,6 +26,9 @@ export function createNativeTimerAdapter(): NativeTimerAdapter {
     },
     stopTimer: () => {
       getModule()?.stopTimer?.();
+    },
+    completeTimer: () => {
+      getModule()?.completeTimer?.();
     },
     triggerSubtleHaptic: kind => {
       getModule()?.triggerSubtleHaptic?.(kind);

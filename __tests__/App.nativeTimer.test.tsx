@@ -7,7 +7,7 @@ import {
 } from './helpers/createTestEnv';
 
 describe('Slice 11: Native Timer Foreground Service Calls', () => {
-  test('invokes startTimer(endTimestampMs) on start/resume and stopTimer() on pause, reset, and completion', async () => {
+  test('invokes startTimer(endTimestampMs) on start/resume and stopTimer() only on pause and reset', async () => {
     const t0 = new Date(2025, 11, 10, 19, 0, 0).getTime();
     const testEnv = createTestEnv({ initialNowMs: t0 });
 
@@ -44,15 +44,40 @@ describe('Slice 11: Native Timer Foreground Service Calls', () => {
     await pressTestId(renderer.root, 'reset-action-button'); // reset (stop #3)
     expect(testEnv.stopTimerCount()).toBe(3);
 
-    // Start fresh and run to completion -> stopTimer() on completion
+    // Start fresh and run to completion -> completeTimer()
     const tFresh = testEnv.env.clock.nowMs();
     await pressTestId(renderer.root, 'primary-action-button');
     expect(testEnv.startTimerCalls[2]).toBe(tFresh + 3600 * 1000);
 
     await ReactTestRenderer.act(async () => {
       testEnv.advanceMs(3600 * 1000);
+      testEnv.triggerForeground();
     });
-    expect(testEnv.stopTimerCount()).toBe(4);
+    expect(testEnv.completeTimerCount()).toBe(1);
+    expect(testEnv.stopTimerCount()).toBe(3);
+
+    await ReactTestRenderer.act(async () => {
+      renderer.unmount();
+    });
+  });
+
+  test('completes a Sitting if a pause tap arrives after the deadline but before the next tick', async () => {
+    const testEnv = createTestEnv();
+
+    let renderer!: ReactTestRenderer.ReactTestRenderer;
+    await ReactTestRenderer.act(async () => {
+      renderer = ReactTestRenderer.create(<App env={testEnv.env} />);
+    });
+
+    await pressTestId(renderer.root, 'primary-action-button');
+    jest
+      .spyOn(testEnv.env.clock, 'nowMs')
+      .mockReturnValue(testEnv.startTimerCalls[0]);
+    await pressTestId(renderer.root, 'primary-action-button');
+
+    expect(testEnv.completeTimerCount()).toBe(1);
+    expect(testEnv.stopTimerCount()).toBe(0);
+    expect(testEnv.hapticCalls).toEqual(['start']);
 
     await ReactTestRenderer.act(async () => {
       renderer.unmount();

@@ -21,15 +21,11 @@ import { PersistedState } from '../storage/schema';
 
 function useRowzaneStateValue(env: PlatformEnv) {
   const [nowMs, setNowMs] = useState(() => env.clock.nowMs());
-  const [persistedState, setPersistedState] = useState(() => {
-    const loaded = loadPersistedState(env.storage);
-    const reconciled = reconcileState(loaded, nowMs);
-    if (reconciled.changed) {
-      savePersistedState(env.storage, reconciled.state);
-    }
-    return reconciled.state;
-  });
-  const persistedStateRef = useRef(persistedState);
+  const [initialState] = useState(() => loadPersistedState(env.storage));
+  const [persistedState, setPersistedState] = useState(
+    () => reconcileState(initialState, nowMs).state,
+  );
+  const persistedStateRef = useRef(initialState);
 
   const commitState = useCallback(
     (next: PersistedState) => {
@@ -40,36 +36,36 @@ function useRowzaneStateValue(env: PlatformEnv) {
     [env.storage],
   );
 
+  const reconcileAt = useCallback(
+    (currentNow: number) => {
+      setNowMs(currentNow);
+      const reconciled = reconcileState(persistedStateRef.current, currentNow);
+      if (reconciled.changed) {
+        commitState(reconciled.state);
+        if (reconciled.justCompletedDayKey !== null) {
+          env.nativeTimer.completeTimer();
+        }
+      }
+      return reconciled;
+    },
+    [commitState, env.nativeTimer],
+  );
+
   useEffect(() => {
+    const syncWithClock = () => reconcileAt(env.clock.nowMs());
+    syncWithClock();
     const endMs = computeEndTimestampMs(persistedStateRef.current);
     if (endMs !== null) {
       env.nativeTimer.startTimer(endMs);
     }
-  }, [env.nativeTimer]);
 
-  const syncWithClock = useCallback(() => {
-    const currentNow = env.clock.nowMs();
-    setNowMs(currentNow);
-    const reconciled = reconcileState(persistedStateRef.current, currentNow);
-    if (reconciled.changed) {
-      commitState(reconciled.state);
-      if (
-        reconciled.justCompletedDayKey !== null ||
-        reconciled.state.activeDay === null
-      ) {
-        env.nativeTimer.stopTimer();
-      }
-    }
-  }, [commitState, env.clock, env.nativeTimer]);
-
-  useEffect(() => {
     const unsubTick = env.clock.subscribeTick(syncWithClock, 500);
     const unsubFg = env.clock.subscribeForeground(syncWithClock);
     return () => {
       unsubTick();
       unsubFg();
     };
-  }, [env.clock, syncWithClock]);
+  }, [env.clock, env.nativeTimer, reconcileAt]);
 
   const markNotificationPrePromptShown = useCallback(() => {
     const current = persistedStateRef.current;
@@ -99,12 +95,14 @@ function useRowzaneStateValue(env: PlatformEnv) {
   );
 
   const pause = useCallback(() => {
-    env.nativeTimer.triggerSubtleHaptic('pause');
     const currentNow = env.clock.nowMs();
-    setNowMs(currentNow);
+    if (reconcileAt(currentNow).justCompletedDayKey !== null) {
+      return;
+    }
+    env.nativeTimer.triggerSubtleHaptic('pause');
     commitState(pauseSitting(persistedStateRef.current, currentNow));
     env.nativeTimer.stopTimer();
-  }, [commitState, env.clock, env.nativeTimer]);
+  }, [commitState, env.clock, env.nativeTimer, reconcileAt]);
 
   const reset = useCallback(() => {
     commitState(resetActiveDay(persistedStateRef.current));

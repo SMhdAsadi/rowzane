@@ -97,6 +97,8 @@ describe('Slice 05: Binary Daily Hour Completion', () => {
     expect(getTextContent(findByTestId(renderer.root, 'completed-badge'))).toBe(
       'روزنهٔ امروزت روشن شد',
     );
+    expect(testEnv.completeTimerCount()).toBe(1);
+    expect(testEnv.stopTimerCount()).toBe(0);
     const persisted = loadPersistedState(storage);
     expect(persisted.completedDays).toEqual(['2025-12-09', '2025-12-10']);
     expect(persisted.activeDay).toBeNull();

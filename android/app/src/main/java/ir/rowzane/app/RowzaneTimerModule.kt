@@ -7,6 +7,7 @@ import androidx.core.content.ContextCompat
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.ReactContextBaseJavaModule
 import com.facebook.react.bridge.ReactMethod
+import com.facebook.react.bridge.UiThreadUtil
 
 class RowzaneTimerModule(
   reactContext: ReactApplicationContext,
@@ -37,11 +38,14 @@ class RowzaneTimerModule(
     try {
       context.startService(intent)
     } catch (_: Exception) {
-      try {
-        context.stopService(Intent(context, TimerForegroundService::class.java))
-      } catch (_: Exception) {
-        // Ignore if service is not running.
-      }
+      UiThreadUtil.runOnUiThread { TimerForegroundService.stopTimer(context) }
+    }
+  }
+
+  @ReactMethod
+  fun completeTimer() {
+    UiThreadUtil.runOnUiThread {
+      TimerForegroundService.completeTimer(reactApplicationContext)
     }
   }
 
