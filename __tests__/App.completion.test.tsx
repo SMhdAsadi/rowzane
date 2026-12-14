@@ -81,6 +81,7 @@ describe('Slice 05: Binary Daily Hour Completion', () => {
         activeSittingStartMs: new Date(2025, 11, 10, 18, 0, 0).getTime(),
       },
       notificationPrePromptShown: true,
+      welcomeShown: true,
     });
 
     // Cold launch 90 minutes later

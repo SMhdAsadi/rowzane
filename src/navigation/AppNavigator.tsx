@@ -3,10 +3,12 @@ import {
   createNativeStackNavigator,
   type NativeStackScreenProps,
 } from '@react-navigation/native-stack';
-import React from 'react';
+import React, { useCallback } from 'react';
 import { Platform } from 'react-native';
 import { RowzaneScreen } from '../components/RowzaneScreen';
+import { RulesManifesto } from '../components/RulesManifesto';
 import { FA } from '../copy/fa';
+import { useRowzaneState } from '../state/RowzaneState';
 import { COLORS } from '../theme/tokens';
 import { ScreenShell } from './ScreenShell';
 
@@ -15,6 +17,7 @@ export type AppStackParamList = {
   Home: undefined;
   Rowzanegar: undefined;
   Settings: undefined;
+  Rules: undefined;
 };
 
 const Stack = createNativeStackNavigator<AppStackParamList>();
@@ -31,8 +34,25 @@ const theme = {
   },
 };
 
-function WelcomeScreen() {
-  return <ScreenShell title={FA.appName} />;
+function WelcomeScreen({
+  navigation,
+}: NativeStackScreenProps<AppStackParamList, 'Welcome'>) {
+  const { completeWelcome } = useRowzaneState();
+  const handleEnter = useCallback(() => {
+    completeWelcome();
+    navigation.reset({
+      index: 0,
+      routes: [{ name: 'Home' }],
+    });
+  }, [completeWelcome, navigation]);
+
+  return <RulesManifesto mode="welcome" onEnter={handleEnter} />;
+}
+
+function RulesScreen({
+  navigation,
+}: NativeStackScreenProps<AppStackParamList, 'Rules'>) {
+  return <RulesManifesto mode="rules" onBack={navigation.goBack} />;
 }
 
 function RowzanegarScreen({
@@ -56,10 +76,13 @@ function SettingsScreen({
 }
 
 export function AppNavigator() {
+  const { persistedState } = useRowzaneState();
+  const initialRouteName = persistedState.welcomeShown ? 'Home' : 'Welcome';
+
   return (
     <NavigationContainer direction="rtl" theme={theme}>
       <Stack.Navigator
-        initialRouteName="Home"
+        initialRouteName={initialRouteName}
         screenOptions={{
           headerShown: false,
           animation: Platform.OS === 'android' ? 'slide_from_left' : 'default',
@@ -70,6 +93,7 @@ export function AppNavigator() {
         <Stack.Screen name="Home" component={RowzaneScreen} />
         <Stack.Screen name="Rowzanegar" component={RowzanegarScreen} />
         <Stack.Screen name="Settings" component={SettingsScreen} />
+        <Stack.Screen name="Rules" component={RulesScreen} />
       </Stack.Navigator>
     </NavigationContainer>
   );

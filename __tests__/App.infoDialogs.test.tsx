@@ -72,6 +72,7 @@ describe('Opt-in Info Dialogs (فهمیدم)', () => {
       completedDays: ['2025-12-01', '2025-12-03', '2025-12-05'],
       activeDay: null,
       notificationPrePromptShown: true,
+      welcomeShown: true,
     });
 
     const testEnv = createTestEnv({

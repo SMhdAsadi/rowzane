@@ -42,6 +42,7 @@ describe('Slice 07: Streak and Best Streak Metric Card', () => {
       completedDays: ['2025-12-08', '2025-12-09'],
       activeDay: null,
       notificationPrePromptShown: true,
+      welcomeShown: true,
     });
 
     const testEnv = createTestEnv({
@@ -81,6 +82,7 @@ describe('Slice 07: Streak and Best Streak Metric Card', () => {
       completedDays: ['2025-12-01', '2025-12-02', '2025-12-03', '2025-12-10'],
       activeDay: null,
       notificationPrePromptShown: true,
+      welcomeShown: true,
     });
 
     const testEnv = createTestEnv({
@@ -140,6 +142,7 @@ describe('Slice 07: Streak and Best Streak Metric Card', () => {
       completedDays: ['2025-12-01', '2025-12-02', '2025-12-04', '2025-12-06'],
       activeDay: null,
       notificationPrePromptShown: true,
+      welcomeShown: true,
     });
     const testEnv2 = createTestEnv({
       initialNowMs: new Date(2025, 11, 8, 10, 0, 0).getTime(),

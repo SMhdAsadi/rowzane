@@ -17,6 +17,7 @@ describe('Slice 09: Shamsi Heatmap Weekly History Grid', () => {
       completedDays: ['2025-12-08'], // Monday completed
       activeDay: null,
       notificationPrePromptShown: true,
+      welcomeShown: true,
     });
 
     // 2025-12-10 is Wednesday

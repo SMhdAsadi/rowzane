@@ -119,6 +119,13 @@ function useRowzaneStateValue(env: PlatformEnv) {
     }
   }, [commitState]);
 
+  const completeWelcome = useCallback(() => {
+    const current = persistedStateRef.current;
+    if (!current.welcomeShown) {
+      commitState({ ...current, welcomeShown: true });
+    }
+  }, [commitState]);
+
   const startOrResume = useCallback(
     (
       hapticKind: 'start' | 'resume',
@@ -167,6 +174,7 @@ function useRowzaneStateValue(env: PlatformEnv) {
     persistedState,
     timerView,
     markNotificationPrePromptShown,
+    completeWelcome,
     startOrResume,
     pause,
     reset,

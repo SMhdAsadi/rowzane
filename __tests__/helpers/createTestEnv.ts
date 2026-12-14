@@ -1,7 +1,11 @@
 import ReactTestRenderer, { ReactTestInstance } from 'react-test-renderer';
 import { HapticKind } from '../../src/native/timerModule';
 import { PlatformEnv } from '../../src/native/env';
-import { KeyValueStorage } from '../../src/storage/mmkv';
+import { KeyValueStorage, savePersistedState } from '../../src/storage/mmkv';
+import {
+  PERSISTED_STATE_KEY,
+  createEmptyPersistedState,
+} from '../../src/storage/schema';
 
 export interface InMemoryStorage extends KeyValueStorage {
   snapshot(): Record<string, string>;
@@ -49,6 +53,7 @@ export interface CreateTestEnvOptions {
   notificationPermissionGranted?: boolean;
   permissionRequestResult?: boolean;
   pendingNativePauseMs?: number | null;
+  welcomeShown?: boolean;
 }
 
 export function createTestEnv(
@@ -57,6 +62,15 @@ export function createTestEnv(
   let currentNowMs =
     options.initialNowMs ?? new Date(2025, 11, 10, 19, 30, 0).getTime(); // 19 Azar 1404
   const storage = options.storage ?? createInMemoryStorage();
+  if (
+    options.welcomeShown !== false &&
+    storage.getString(PERSISTED_STATE_KEY) === undefined
+  ) {
+    savePersistedState(storage, {
+      ...createEmptyPersistedState(),
+      welcomeShown: true,
+    });
+  }
   let apiLevel = options.androidApiLevel ?? 34;
   let permissionGranted = options.notificationPermissionGranted ?? true;
   let permissionRequestResult = options.permissionRequestResult ?? true;

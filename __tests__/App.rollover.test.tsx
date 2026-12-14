@@ -99,6 +99,7 @@ describe('Slice 06: 04:00 Logical Day Rollover and Sitting Anchoring', () => {
       completedDays: ['2025-12-09'],
       activeDay: null,
       notificationPrePromptShown: true,
+      welcomeShown: true,
     });
 
     const t0359 = new Date(2025, 11, 10, 3, 59, 50).getTime();
