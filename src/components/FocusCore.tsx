@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { FA } from '../copy/fa';
 import { formatCountdown } from '../domain/persian';
 import { TimerPhase } from '../domain/timer';
@@ -7,6 +7,9 @@ import { COLORS, FONTS, RADII, SPACING } from '../theme/tokens';
 import { AmberSlit } from './AmberSlit';
 
 interface FocusCoreProps {
+  hint: string;
+  hintOpacity?: Animated.Value | number;
+  isFocusMode?: boolean;
   phase: TimerPhase;
   elapsedSeconds: number;
   remainingSeconds: number;
@@ -16,6 +19,9 @@ interface FocusCoreProps {
 }
 
 export function FocusCore({
+  hint,
+  hintOpacity = 1,
+  isFocusMode = false,
   phase,
   elapsedSeconds,
   remainingSeconds,
@@ -35,6 +41,15 @@ export function FocusCore({
 
   return (
     <View style={styles.container} testID="focus-core">
+      <Animated.Text
+        style={[styles.hint, { opacity: hintOpacity }]}
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        accessibilityState={{ disabled: isFocusMode }}
+        testID="spoken-hint">
+        {hint}
+      </Animated.Text>
+
       <AmberSlit progress={progress} />
 
       <Text style={styles.countdown} testID="countdown-display">
@@ -89,6 +104,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: SPACING.lg,
+  },
+  hint: {
+    color: COLORS.textMuted,
+    fontFamily: FONTS.regular,
+    fontSize: 14,
+    lineHeight: 22,
+    textAlign: 'center',
+    writingDirection: 'rtl',
+    marginBottom: SPACING.md,
   },
   countdown: {
     color: COLORS.textPrimary,

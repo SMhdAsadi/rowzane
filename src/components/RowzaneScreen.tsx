@@ -10,6 +10,7 @@ import { Animated, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FA } from '../copy/fa';
 import { buildHeatmapWeeks } from '../domain/heatmap';
+import { selectSpokenHint } from '../domain/hints';
 import { computePaceMetrics, computeStreakMetrics } from '../domain/metrics';
 import { formatShamsiShortDate } from '../domain/shamsi';
 import type { AppStackParamList } from '../navigation/AppNavigator';
@@ -87,6 +88,20 @@ export function RowzaneScreen({
         timerView.displayLogicalDayKey,
       ),
     [persistedState.completedDays, timerView.displayLogicalDayKey],
+  );
+
+  const spokenHint = useMemo(
+    () =>
+      selectSpokenHint(
+        timerView.phase,
+        streakMetrics.currentStreak,
+        persistedState.completedDays.length,
+      ),
+    [
+      persistedState.completedDays.length,
+      streakMetrics.currentStreak,
+      timerView.phase,
+    ],
   );
 
   const handlePrimaryPress = useCallback(async () => {
@@ -187,6 +202,9 @@ export function RowzaneScreen({
 
       <View style={styles.middleZone}>
         <FocusCore
+          hint={spokenHint}
+          hintOpacity={dimOpacity}
+          isFocusMode={isFocusMode}
           phase={timerView.phase}
           elapsedSeconds={timerView.elapsedSeconds}
           remainingSeconds={timerView.remainingSeconds}

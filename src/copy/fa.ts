@@ -30,6 +30,16 @@ export const FA = {
     badge: 'روزنهٔ امروزت روشن شد',
   },
 
+  hints: {
+    idleFresh: 'یک ساعت برای خودت؛ آرام بنشین و آغاز کن.',
+    idleActiveStreak: (streakDays: number): string =>
+      `${toPersianDigits(streakDays)} روز پیوستگی داری؛ امروز هم نوبت توست.`,
+    idleReturning: 'مهم نیست دیروز چه شد؛ امروز دوباره آغاز کن.',
+    running: 'در آرامش روی کار خودت بمان.',
+    paused: 'هر وقت آماده بودی، ادامه بده.',
+    completed: 'کارت برای امروز تمام شد؛ با خیال آسوده استراحت کن.',
+  },
+
   resetDialog: {
     title: 'از نو آغاز کنیم؟',
     body: 'بخشی که تا اینجا رفتی پاک می‌شود و دوباره از ۶۰ می‌شماریم.',
