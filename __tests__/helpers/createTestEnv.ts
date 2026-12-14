@@ -29,6 +29,9 @@ export interface TestEnvControls {
   setNowMs: (ms: number) => void;
   advanceMs: (deltaMs: number) => void;
   triggerForeground: () => void;
+  triggerNativePause: (pausedAtMs: number) => void;
+  setPendingNativePauseMs: (pausedAtMs: number | null) => void;
+  peekPendingNativePauseMs: () => number | null;
   startTimerCalls: number[];
   stopTimerCount: () => number;
   completeTimerCount: () => number;
@@ -45,6 +48,7 @@ export interface CreateTestEnvOptions {
   androidApiLevel?: number;
   notificationPermissionGranted?: boolean;
   permissionRequestResult?: boolean;
+  pendingNativePauseMs?: number | null;
 }
 
 export function createTestEnv(
@@ -56,9 +60,12 @@ export function createTestEnv(
   let apiLevel = options.androidApiLevel ?? 34;
   let permissionGranted = options.notificationPermissionGranted ?? true;
   let permissionRequestResult = options.permissionRequestResult ?? true;
+  let pendingNativePauseMs: number | null =
+    options.pendingNativePauseMs ?? null;
 
   const tickListeners = new Set<() => void>();
   const foregroundListeners = new Set<() => void>();
+  const nativePauseListeners = new Set<(pausedAtMs: number) => void>();
 
   const startTimerCalls: number[] = [];
   let stopTimerCalls = 0;
@@ -102,6 +109,17 @@ export function createTestEnv(
       triggerSubtleHaptic: kind => {
         hapticCalls.push(kind);
       },
+      consumePendingNativePause: async () => {
+        const value = pendingNativePauseMs;
+        pendingNativePauseMs = null;
+        return value;
+      },
+      subscribeNativePause: cb => {
+        nativePauseListeners.add(cb);
+        return () => {
+          nativePauseListeners.delete(cb);
+        };
+      },
     },
     permissions: {
       getAndroidApiLevel: () => apiLevel,
@@ -130,6 +148,16 @@ export function createTestEnv(
         cb();
       }
     },
+    triggerNativePause: pausedAtMs => {
+      pendingNativePauseMs = pausedAtMs;
+      for (const cb of Array.from(nativePauseListeners)) {
+        cb(pausedAtMs);
+      }
+    },
+    setPendingNativePauseMs: pausedAtMs => {
+      pendingNativePauseMs = pausedAtMs;
+    },
+    peekPendingNativePauseMs: () => pendingNativePauseMs,
     startTimerCalls,
     stopTimerCount: () => stopTimerCalls,
     completeTimerCount: () => completeTimerCalls,

@@ -51,21 +51,60 @@ function useRowzaneStateValue(env: PlatformEnv) {
     [commitState, env.nativeTimer],
   );
 
-  useEffect(() => {
-    const syncWithClock = () => reconcileAt(env.clock.nowMs());
-    syncWithClock();
-    const endMs = computeEndTimestampMs(persistedStateRef.current);
-    if (endMs !== null) {
-      env.nativeTimer.startTimer(endMs);
-    }
+  const applyNativePause = useCallback(
+    (pausedAtMs: number) => {
+      const current = persistedStateRef.current;
+      const beforeCompleted = current.completedDays.length;
+      const next = pauseSitting(current, pausedAtMs);
+      if (next !== current) {
+        commitState(next);
+        if (next.completedDays.length > beforeCompleted) {
+          env.nativeTimer.completeTimer();
+        }
+      }
+    },
+    [commitState, env.nativeTimer],
+  );
 
+  useEffect(() => {
+    let cancelled = false;
+    const syncWithClock = () => reconcileAt(env.clock.nowMs());
+
+    const syncWithNativePause = async (isInitialMount: boolean) => {
+      const pendingPauseMs = await env.nativeTimer.consumePendingNativePause();
+      if (cancelled) {
+        return;
+      }
+      if (pendingPauseMs !== null) {
+        applyNativePause(pendingPauseMs);
+      }
+      syncWithClock();
+      if (isInitialMount) {
+        const endMs = computeEndTimestampMs(persistedStateRef.current);
+        if (endMs !== null) {
+          env.nativeTimer.startTimer(endMs);
+        }
+      }
+    };
+
+    syncWithNativePause(true).catch(() => {});
+
+    const unsubNativePause = env.nativeTimer.subscribeNativePause(pausedAtMs => {
+      applyNativePause(pausedAtMs);
+      setNowMs(env.clock.nowMs());
+      env.nativeTimer.consumePendingNativePause().catch(() => {});
+    });
     const unsubTick = env.clock.subscribeTick(syncWithClock, 500);
-    const unsubFg = env.clock.subscribeForeground(syncWithClock);
+    const unsubFg = env.clock.subscribeForeground(() => {
+      syncWithNativePause(false).catch(() => {});
+    });
     return () => {
+      cancelled = true;
       unsubTick();
       unsubFg();
+      unsubNativePause();
     };
-  }, [env.clock, env.nativeTimer, reconcileAt]);
+  }, [applyNativePause, env.clock, env.nativeTimer, reconcileAt]);
 
   const markNotificationPrePromptShown = useCallback(() => {
     const current = persistedStateRef.current;

@@ -18,6 +18,7 @@ object TimerNotifications {
   const val COMPLETE_CHANNEL_ID = "rowzane_timer_complete"
   const val ONGOING_NOTIFICATION_ID = 1001
   const val COMPLETE_NOTIFICATION_ID = 1002
+  private const val PAUSE_REQUEST_CODE = 1003
 
   fun ensureChannels(context: Context) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
@@ -58,6 +59,18 @@ object TimerNotifications {
     )
   }
 
+  private fun createPauseActionIntent(context: Context): PendingIntent {
+    val intent = Intent(context, TimerPauseReceiver::class.java).apply {
+      action = TimerForegroundService.actionPause(context)
+    }
+    return PendingIntent.getBroadcast(
+      context,
+      PAUSE_REQUEST_CODE,
+      intent,
+      PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+    )
+  }
+
   fun buildOngoingNotification(
     context: Context,
     endTimestampMs: Long,
@@ -77,6 +90,7 @@ object TimerNotifications {
       .setCategory(NotificationCompat.CATEGORY_PROGRESS)
       .setPriority(NotificationCompat.PRIORITY_LOW)
       .setContentIntent(createOpenAppIntent(context))
+      .addAction(0, "درنگ", createPauseActionIntent(context))
       .build()
   }
 

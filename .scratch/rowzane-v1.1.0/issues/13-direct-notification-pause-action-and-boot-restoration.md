@@ -4,9 +4,9 @@
 
 **Blocked by:** 12: Foreground Completion Alert Fix and Monochrome Status-Bar Icon
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Ongoing foreground notification displays a `درنگ` action button. Tapping `درنگ` immediately cancels the scheduled completion runnable/alarm, dismisses the ongoing notification, stops the foreground service, and records a native pending-pause timestamp (`pausedAtMs`) in private `SharedPreferences`.
-- [ ] If the JS runtime is alive when `درنگ` is tapped, native emits an immediate pause event; if JS was backgrounded or killed, JS reconciles the pending native pause via `PlatformEnv.nativeTimer.consumePendingNativePause()` on next foreground/cold launch—applying `pauseSitting(state, pausedAtMs)` accurately (including anchored post-`04:00` discard semantics and clearing the pending record so it is applied at most once).
-- [ ] Android manifest adds only `RECEIVE_BOOT_COMPLETED` (zero network permissions, no `SCHEDULE_EXACT_ALARM`) and registers a boot receiver that inspects saved timer state on reboot: if an active end timestamp is still in the future, restarts the foreground timer service; if it already elapsed while powered off, posts the completion notification once and clears saved timer state.
-- [ ] Root-seam Jest tests verify live notification pause events, cold-launch pending-pause reconciliation (normal pause, pause across `04:00`, and no double-apply), and exact remaining-time preservation; native Kotlin builds cleanly and `bun run check` passes.
+- [x] Ongoing foreground notification displays a `درنگ` action button. Tapping `درنگ` immediately cancels the scheduled completion runnable/alarm, dismisses the ongoing notification, stops the foreground service, and records a native pending-pause timestamp (`pausedAtMs`) in private `SharedPreferences`.
+- [x] If the JS runtime is alive when `درنگ` is tapped, native emits an immediate pause event; if JS was backgrounded or killed, JS reconciles the pending native pause via `PlatformEnv.nativeTimer.consumePendingNativePause()` on next foreground/cold launch—applying `pauseSitting(state, pausedAtMs)` accurately (including anchored post-`04:00` discard semantics and clearing the pending record so it is applied at most once).
+- [x] Android manifest adds only `RECEIVE_BOOT_COMPLETED` (zero network permissions, no `SCHEDULE_EXACT_ALARM`) and registers a boot receiver that inspects saved timer state on reboot: if an active end timestamp is still in the future, restarts the foreground timer service; if it already elapsed while powered off, posts the completion notification once and clears saved timer state.
+- [x] Root-seam Jest tests verify live notification pause events, cold-launch pending-pause reconciliation (normal pause, pause across `04:00`, and no double-apply), and exact remaining-time preservation; native Kotlin builds cleanly and `bun run check` passes.
