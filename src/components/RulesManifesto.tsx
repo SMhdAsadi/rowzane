@@ -6,17 +6,17 @@ import { ScreenShell } from '../navigation/ScreenShell';
 import { COLORS, FONTS, RADII, SPACING } from '../theme/tokens';
 import { AmberSlit } from './AmberSlit';
 
-export interface RulesManifestoProps {
-  mode: 'welcome' | 'rules';
-  onEnter?: () => void;
-  onBack?: () => void;
-}
+export type RulesManifestoProps =
+  | {
+      mode: 'welcome';
+      onEnter: () => void;
+    }
+  | {
+      mode: 'rules';
+      onBack: () => void;
+    };
 
-export function RulesManifesto({
-  mode,
-  onEnter,
-  onBack,
-}: RulesManifestoProps) {
+export function RulesManifesto(props: RulesManifestoProps) {
   const manifestoBody = (
     <ScrollView
       contentContainerStyle={styles.scrollContent}
@@ -24,7 +24,7 @@ export function RulesManifesto({
     >
       <View style={styles.hero}>
         <View style={styles.emblemWrap} testID="welcome-amber-slit">
-          <AmberSlit progress={1} />
+          <AmberSlit progress={1} decorative />
         </View>
         <Text style={styles.brand} testID="welcome-brand">
           {FA.appName}
@@ -56,11 +56,11 @@ export function RulesManifesto({
         ))}
       </View>
 
-      {mode === 'welcome' && (
+      {props.mode === 'welcome' && (
         <View style={styles.footer}>
           <Pressable
             accessibilityRole="button"
-            onPress={onEnter}
+            onPress={props.onEnter}
             style={styles.enterButton}
             testID="welcome-enter-button"
           >
@@ -74,12 +74,12 @@ export function RulesManifesto({
     </ScrollView>
   );
 
-  if (mode === 'rules') {
+  if (props.mode === 'rules') {
     return (
       <ScreenShell
         title={FA.welcome.rulesTitle}
         titleTestID="rules-title"
-        onBack={onBack}
+        onBack={props.onBack}
       >
         <View style={styles.rulesContainer} testID="rules-screen">
           {manifestoBody}
