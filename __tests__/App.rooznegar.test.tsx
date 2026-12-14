@@ -89,7 +89,7 @@ describe('Ticket 07: Dedicated Rooznegar Screen', () => {
       ).toBe('۱۹ آذر');
       expect(
         getTextContent(findByTestId(renderer.root, 'heatmap-peek-status')),
-      ).toBe('امروز هنوز باز است');
+      ).toBe('امروز هنوز روشن نشده');
       expect(
         getTextContent(findByTestId(renderer.root, 'heatmap-peek-weekday')),
       ).toBe('چهارشنبه');
@@ -192,7 +192,7 @@ describe('Ticket 07: Dedicated Rooznegar Screen', () => {
       );
       expect(legendText).toContain('روشن');
       expect(legendText).toContain('امروز');
-      expect(legendText).toContain('خالی');
+      expect(legendText).toContain('خاموش');
 
       // Tap a completed tile (2025-11-01 = 10 Aban, Saturday)
       await pressTestId(renderer.root, 'rooznegar-heatmap-cell-2025-11-01');
@@ -217,7 +217,7 @@ describe('Ticket 07: Dedicated Rooznegar Screen', () => {
       ).toBe('۱۳ آبان');
       expect(
         getTextContent(findByTestId(renderer.root, 'heatmap-peek-status')),
-      ).toBe('خالی');
+      ).toBe('روز خاموش');
       expect(
         getTextContent(findByTestId(renderer.root, 'heatmap-peek-weekday')),
       ).toBe('سه‌شنبه');
@@ -233,7 +233,7 @@ describe('Ticket 07: Dedicated Rooznegar Screen', () => {
       ).toBe('۱۹ آذر');
       expect(
         getTextContent(findByTestId(renderer.root, 'heatmap-peek-status')),
-      ).toBe('امروز هنوز باز است');
+      ).toBe('امروز هنوز روشن نشده');
     } finally {
       await ReactTestRenderer.act(async () => {
         renderer.unmount();

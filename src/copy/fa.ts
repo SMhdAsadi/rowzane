@@ -91,13 +91,13 @@ export const FA = {
     paceCalibrationNote:
       'در ۷ روزِ نخست، روند سالانه در حال سنجش است؛ از روزِ هشتم برآورد سالانه روشن می‌شود.',
     paceAnnualizedNote: (windowDays: number): string =>
-      `بر پایهٔ ${toPersianDigits(windowDays)} روزِ گذشته؛ تا پایان امروز، روزِ بازِ امروز روندت را پایین نمی‌آورد و به‌محض روشن شدنِ روزنه در محاسبه می‌آید.`,
+      `بر پایهٔ ${toPersianDigits(windowDays)} روزِ گذشته؛ تا پایان امروز، خاموش بودنِ امروز روندت را پایین نمی‌آورد و به‌محض روشن شدنِ روزنه در محاسبه می‌آید.`,
     statusCompleted: 'روز روشن',
-    statusTodayOpen: 'امروز هنوز باز است',
-    statusMissed: 'خالی',
+    statusTodayOpen: 'امروز هنوز روشن نشده',
+    statusMissed: 'روز خاموش',
     legendCompleted: 'روشن',
     legendToday: 'امروز',
-    legendEmpty: 'خالی',
+    legendEmpty: 'خاموش',
     tapToPeekHint: 'برای تاریخ، روی هر روز بزن',
     logicalDayNoteLead: 'روزِ روزنه از ۴ بامداد تا ۴ بامداد فرداست.',
     logicalDayNoteBody:
