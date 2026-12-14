@@ -4,10 +4,10 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] App mounts a typed native-stack navigator (no bottom tab bar) with native RTL transitions, Android `targetSdk 37` Predictive Back support, and dark-room background matching `#0E1014`.
-- [ ] Shared persisted state, clock reconciliation, and timer actions are accessible across stack screens from a single root-level state provider wired to `PlatformEnv`.
-- [ ] Home Quiet Header displays `روزنه` and today's Shamsi date at the RTL start and a single quiet Settings button at the RTL end; tapping Settings is disabled while a Sitting (`نشست`) is running (`Focus Mode`) and enabled when idle, paused, or completed.
-- [ ] Standard Jest setup mocks `react-native-screens` cleanly so existing root-seam `<App env={env} />` integration tests pass without internal module mocks.
-- [ ] `bun run check` (`tsc --noEmit`, `eslint`, and `jest`) passes cleanly.
+- [x] App mounts a typed native-stack navigator (no bottom tab bar) with native RTL transitions, Android `targetSdk 37` Predictive Back support, and dark-room background matching `#0E1014`.
+- [x] Shared persisted state, clock reconciliation, and timer actions are accessible across stack screens from a single root-level state provider wired to `PlatformEnv`.
+- [x] Home Quiet Header displays `روزنه` and today's Shamsi date at the RTL start and a single quiet Settings button at the RTL end; tapping Settings is disabled while a Sitting (`نشست`) is running (`Focus Mode`) and enabled when idle, paused, or completed.
+- [x] Standard Jest setup mocks `react-native-screens` cleanly so existing root-seam `<App env={env} />` integration tests pass without internal module mocks.
+- [x] `bun run check` (`tsc --noEmit`, `eslint`, and `jest`) passes cleanly.
