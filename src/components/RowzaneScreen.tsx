@@ -9,24 +9,20 @@ import React, {
 import { Animated, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FA } from '../copy/fa';
-import { buildHeatmapWeeks } from '../domain/heatmap';
 import { selectSpokenHint } from '../domain/hints';
 import { computePaceMetrics, computeStreakMetrics } from '../domain/metrics';
 import { formatShamsiShortDate } from '../domain/shamsi';
 import type { AppStackParamList } from '../navigation/AppNavigator';
 import { useRowzaneState } from '../state/RowzaneState';
-import { COLORS } from '../theme/tokens';
+import { COLORS, SPACING } from '../theme/tokens';
 import { CalmDialog } from './CalmDialog';
 import { FocusCore } from './FocusCore';
-import { MetricCards } from './MetricCards';
+import { HomeProofCard } from './HomeProofCard';
 import { QuietHeader } from './QuietHeader';
-import { ShamsiHeatmap } from './ShamsiHeatmap';
 
 const FOCUS_DIM_OPACITY = 0.3;
 const FULL_OPACITY = 1.0;
 const RESET_CONFIRM_THRESHOLD_SECONDS = 60;
-
-type InfoDialogKind = 'about' | 'streak' | 'pace' | null;
 
 export function RowzaneScreen({
   navigation,
@@ -44,8 +40,7 @@ export function RowzaneScreen({
   const [resetDialogVisible, setResetDialogVisible] = useState(false);
   const [undoDialogVisible, setUndoDialogVisible] = useState(false);
   const [prePromptVisible, setPrePromptVisible] = useState(false);
-  const [activeInfoDialog, setActiveInfoDialog] =
-    useState<InfoDialogKind>(null);
+  const [aboutDialogVisible, setAboutDialogVisible] = useState(false);
 
   const isFocusMode = timerView.phase === 'running';
   const dimOpacity = useRef(
@@ -77,15 +72,6 @@ export function RowzaneScreen({
   const paceMetrics = useMemo(
     () =>
       computePaceMetrics(
-        persistedState.completedDays,
-        timerView.displayLogicalDayKey,
-      ),
-    [persistedState.completedDays, timerView.displayLogicalDayKey],
-  );
-
-  const heatmapWeeks = useMemo(
-    () =>
-      buildHeatmapWeeks(
         persistedState.completedDays,
         timerView.displayLogicalDayKey,
       ),
@@ -173,21 +159,6 @@ export function RowzaneScreen({
     }
   }, [performReset, timerView.elapsedSeconds]);
 
-  const infoDialogContent = useMemo(() => {
-    if (activeInfoDialog === 'about') {
-      return FA.infoDialogs.about;
-    }
-    if (activeInfoDialog === 'streak') {
-      return FA.infoDialogs.streak;
-    }
-    if (activeInfoDialog === 'pace') {
-      return paceMetrics.mode === 'calibration'
-        ? FA.infoDialogs.paceCalibration
-        : FA.infoDialogs.paceAnnualized;
-    }
-    return null;
-  }, [activeInfoDialog, paceMetrics.mode]);
-
   return (
     <SafeAreaView style={styles.safeArea} testID="rowzane-screen">
       <Animated.View
@@ -198,7 +169,7 @@ export function RowzaneScreen({
         <QuietHeader
           shamsiDate={shamsiDate}
           onBrandPress={() => {
-            if (!isFocusMode) setActiveInfoDialog('about');
+            if (!isFocusMode) setAboutDialogVisible(true);
           }}
           onSettingsPress={() => {
             if (!isFocusMode) navigation.navigate('Settings');
@@ -226,18 +197,16 @@ export function RowzaneScreen({
         testID="focus-dim-bottom"
         accessibilityState={{ disabled: isFocusMode }}
       >
-        <MetricCards
+        <HomeProofCard
+          completedDays={persistedState.completedDays}
+          todayKey={timerView.displayLogicalDayKey}
           streak={streakMetrics}
           pace={paceMetrics}
-          onStreakPress={() => {
-            if (!isFocusMode) setActiveInfoDialog('streak');
-          }}
-          onPacePress={() => {
-            if (!isFocusMode) setActiveInfoDialog('pace');
+          onPress={() => {
+            if (!isFocusMode) navigation.navigate('Rowzanegar');
           }}
           disabled={isFocusMode}
         />
-        <ShamsiHeatmap weeks={heatmapWeeks} />
       </Animated.View>
 
       <CalmDialog
@@ -274,11 +243,11 @@ export function RowzaneScreen({
       />
 
       <CalmDialog
-        visible={infoDialogContent !== null}
-        title={infoDialogContent?.title ?? ''}
-        body={infoDialogContent?.body ?? ''}
+        visible={aboutDialogVisible}
+        title={FA.infoDialogs.about.title}
+        body={FA.infoDialogs.about.body}
         confirmLabel={FA.infoDialogs.dismiss}
-        onConfirm={() => setActiveInfoDialog(null)}
+        onConfirm={() => setAboutDialogVisible(false)}
         testID="info-dialog"
       />
     </SafeAreaView>
@@ -299,6 +268,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   bottomZone: {
-    flex: 4,
+    flex: 3,
+    justifyContent: 'flex-end',
+    paddingBottom: SPACING.lg,
   },
 });

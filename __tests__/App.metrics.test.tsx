@@ -23,11 +23,11 @@ describe('Slice 07: Streak and Best Streak Metric Card', () => {
     });
 
     expect(getTextContent(findByTestId(renderer.root, 'streak-value'))).toBe(
-      '۰ روز',
+      '۰ روز پیوستگی',
     );
     expect(queryByTestId(renderer.root, 'best-streak-value')).toBeNull();
     expect(getTextContent(findByTestId(renderer.root, 'pace-value'))).toBe(
-      'سنجش روند (۰ از ۷ روز)',
+      'سنجش روند (۰ از ۷)',
     );
 
     await ReactTestRenderer.act(async () => {
@@ -56,18 +56,18 @@ describe('Slice 07: Streak and Best Streak Metric Card', () => {
     });
 
     expect(getTextContent(findByTestId(renderer.root, 'streak-value'))).toBe(
-      '۲ روز',
+      '۲ روز پیوستگی',
     );
     expect(queryByTestId(renderer.root, 'best-streak-value')).toBeNull();
 
-    // Complete today's hour -> increments immediately to ۳ روز
+    // Complete today's hour -> increments immediately to ۳ روز پیوستگی
     await pressTestId(renderer.root, 'primary-action-button');
     await ReactTestRenderer.act(async () => {
       testEnv.advanceMs(3600 * 1000);
     });
 
     expect(getTextContent(findByTestId(renderer.root, 'streak-value'))).toBe(
-      '۳ روز',
+      '۳ روز پیوستگی',
     );
 
     await ReactTestRenderer.act(async () => {
@@ -120,7 +120,7 @@ describe('Slice 07: Streak and Best Streak Metric Card', () => {
     });
 
     expect(getTextContent(findByTestId(renderer.root, 'pace-value'))).toBe(
-      'سنجش روند (۰ از ۷ روز)',
+      'سنجش روند (۰ از ۷)',
     );
 
     await pressTestId(renderer.root, 'primary-action-button');
@@ -129,7 +129,7 @@ describe('Slice 07: Streak and Best Streak Metric Card', () => {
     });
 
     expect(getTextContent(findByTestId(renderer.root, 'pace-value'))).toBe(
-      'سنجش روند (۱ از ۷ روز)',
+      'سنجش روند (۱ از ۷)',
     );
 
     await ReactTestRenderer.act(async () => {

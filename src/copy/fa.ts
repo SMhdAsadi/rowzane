@@ -87,12 +87,20 @@ export const FA = {
     bestStreak: (days: number): string =>
       `بهترین: ${toPersianDigits(days)} روز`,
     daysCount: (days: number): string => `${toPersianDigits(days)} روز`,
+    streakDaysSummary: (days: number): string =>
+      `${toPersianDigits(days)} روز پیوستگی`,
     paceLabel: 'روند سالانه',
     calibrationProgress: (elapsedDays: number): string =>
       `سنجش روند (${toPersianDigits(elapsedDays)} از ۷ روز)`,
+    calibrationShort: (elapsedDays: number): string =>
+      `سنجش روند (${toPersianDigits(elapsedDays)} از ۷)`,
     annualizedPace: (hoursPerYear: number): string =>
       `${toPersianDigits(hoursPerYear)} ساعت در سال`,
+    paceWindowSummary: (completed: number, windowDays: number): string =>
+      `${toPersianDigits(completed)} از ${toPersianDigits(windowDays)} روز گذشته`,
     heatmapLabel: 'روزنگار',
+    fullHeatmapLink: 'روزنگار کامل',
+    weekdayShort: ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'] as const,
   },
 
   notifications: {
