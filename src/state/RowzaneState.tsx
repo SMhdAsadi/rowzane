@@ -75,7 +75,10 @@ function useRowzaneStateValue(env: PlatformEnv) {
   }, [commitState]);
 
   const startOrResume = useCallback(
-    (hapticKind: 'start' | 'resume', markPrePromptShown = false) => {
+    (
+      hapticKind: 'start' | 'resume',
+      { markPrePromptShown = false }: { markPrePromptShown?: boolean } = {},
+    ) => {
       env.nativeTimer.triggerSubtleHaptic(hapticKind);
       const currentNow = env.clock.nowMs();
       setNowMs(currentNow);

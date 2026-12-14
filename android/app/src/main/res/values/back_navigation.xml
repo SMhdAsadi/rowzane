@@ -1,0 +1,4 @@
+<resources>
+    <!-- ReactActivity forwards OnBackInvoked only on API 36 and later. -->
+    <bool name="enable_on_back_invoked_callback">false</bool>
+</resources>

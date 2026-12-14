@@ -100,6 +100,9 @@ export function RowzaneScreen({
       !persistedState.notificationPrePromptShown
     ) {
       const alreadyGranted = await env.permissions.hasNotificationPermission();
+      if (!navigation.isFocused()) {
+        return;
+      }
       if (!alreadyGranted) {
         setPrePromptVisible(true);
         return;
@@ -109,6 +112,7 @@ export function RowzaneScreen({
     startOrResume(timerView.phase === 'paused' ? 'resume' : 'start');
   }, [
     env.permissions,
+    navigation,
     pause,
     persistedState.notificationPrePromptShown,
     startOrResume,
@@ -119,12 +123,19 @@ export function RowzaneScreen({
     setPrePromptVisible(false);
     markNotificationPrePromptShown();
     await env.permissions.requestNotificationPermission();
-    startOrResume('start');
-  }, [env.permissions, markNotificationPrePromptShown, startOrResume]);
+    if (navigation.isFocused()) {
+      startOrResume('start');
+    }
+  }, [
+    env.permissions,
+    markNotificationPrePromptShown,
+    navigation,
+    startOrResume,
+  ]);
 
   const handlePrePromptCancel = useCallback(() => {
     setPrePromptVisible(false);
-    startOrResume('start', true);
+    startOrResume('start', { markPrePromptShown: true });
   }, [startOrResume]);
 
   const performReset = useCallback(() => {

@@ -83,3 +83,43 @@ test('locks the Settings control during Focus Mode and re-enables it when paused
     });
   }
 });
+
+test.each([true, false])(
+  'leaves Home idle when the permission check returns %s after opening Settings',
+  async granted => {
+    const { env, startTimerCalls } = createTestEnv();
+    let resolvePermission!: (granted: boolean) => void;
+    const permissionCheck = new Promise<boolean>(resolve => {
+      resolvePermission = resolve;
+    });
+    env.permissions.hasNotificationPermission = () => permissionCheck;
+
+    let renderer!: ReactTestRenderer.ReactTestRenderer;
+    await ReactTestRenderer.act(async () => {
+      renderer = ReactTestRenderer.create(<App env={env} />);
+    });
+
+    try {
+      await pressTestId(renderer.root, 'primary-action-button');
+      await pressTestId(renderer.root, 'header-settings-button');
+      await ReactTestRenderer.act(async () => {
+        resolvePermission(granted);
+      });
+
+      expect(findByTestId(renderer.root, 'settings-title')).toBeDefined();
+      expect(startTimerCalls).toEqual([]);
+      expect(
+        queryByTestId(renderer.root, 'notification-preprompt-dialog'),
+      ).toBeNull();
+
+      await pressTestId(renderer.root, 'screen-back-button');
+      expect(
+        getTextContent(findByTestId(renderer.root, 'primary-action-button')),
+      ).toBe('آغاز');
+    } finally {
+      await ReactTestRenderer.act(async () => {
+        renderer.unmount();
+      });
+    }
+  },
+);
