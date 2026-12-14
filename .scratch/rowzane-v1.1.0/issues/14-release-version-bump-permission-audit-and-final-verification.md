@@ -2,7 +2,7 @@
 
 **What to build:** Finalize the `1.1.0` release build and verify every user story and architectural guardrail end-to-end before store submission. Bump app version metadata (`versionName "1.1.0"` and monotonic `versionCode` increment per ADR-0007), confirm the release bundle preserves Rowzaneh's strict zero-network permission posture, and verify all four surfaces and native behaviors on a real Android build.
 
-**Blocked by:** 03: Spoken One-Line Hints Above the Amber Slit, 04: Same-Day Undo on Completed Home Screen, 08: Rowzanegar Read-Only Tap-to-Peek Date Inspector, 10: Keep Screen Awake During Focus Mode, 11: Offline JSON Backup Export and Confirmed Union-Merge Restore, 13: Direct Notification Pause Action and Boot Timer Restoration
+**Blocked by:** 03: Spoken One-Line Hints Above the Amber Slit, 04: Same-Day Undo on Completed Home Screen, 08: Rooznegar Read-Only Tap-to-Peek Date Inspector, 10: Keep Screen Awake During Focus Mode, 11: Offline JSON Backup Export and Confirmed Union-Merge Restore, 13: Direct Notification Pause Action and Boot Timer Restoration
 
 **Status:** ready-for-agent
 

@@ -1,4 +1,4 @@
-# 07: Dedicated Rowzanegar Screen (Metrics, Plain-Sight Rules, Separated-Month Heatmap)
+# 07: Dedicated Rooznegar Screen (Metrics, Plain-Sight Rules, Separated-Month Heatmap)
 
 **What to build:** Build the dedicated `روزنگار` (Proof & Horizon) screen navigated from Home's bottom card so long-term proof has generous breathing room and every rule is explained in plain sight with zero hidden tap-to-explain dialogs. Display `پیوستگی` (with muted `بهترین`) beside Lifetime Total (`مجموعِ تو`), the full-width `روند سالانه` / `سنجش روند` card with a plain-language caption underneath, the horizontally scrollable separated-month Shamsi Heatmap with visual gaps between months (`مهر`, `آبان`, `آذر`), weekday anchors (`ش`, `د`, `چ`, `ج`), and legend, plus the visible `04:00` Logical Day note.
 

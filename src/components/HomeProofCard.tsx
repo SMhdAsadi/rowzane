@@ -1,5 +1,13 @@
 import React, { useMemo } from 'react';
-import { Pressable, StyleSheet, Text, View, ViewStyle } from 'react-native';
+import {
+  Pressable,
+  StyleSheet,
+  Text,
+  TextStyle,
+  View,
+  ViewStyle,
+} from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 import { FA } from '../copy/fa';
 import {
   HeatmapCell,
@@ -31,6 +39,38 @@ type AnyTileState = HeatmapTileState | SplitHeatmapTileState;
 
 function StreakDot({ active }: { active: boolean }) {
   return <View style={[styles.streakDot, !active && styles.streakDotMuted]} />;
+}
+
+function ProofLinkCue({
+  label,
+  textStyle,
+  containerStyle,
+}: {
+  label: string;
+  textStyle: TextStyle;
+  containerStyle?: ViewStyle;
+}) {
+  return (
+    <View style={[styles.linkCueRow, containerStyle]} testID="home-proof-link">
+      <Text style={textStyle}>{label}</Text>
+      <Svg
+        width={12}
+        height={12}
+        viewBox="0 0 24 24"
+        accessible={false}
+        testID="home-proof-link-chevron"
+      >
+        <Path
+          d="M15 6l-6 6 6 6"
+          fill="none"
+          stroke={COLORS.textMuted}
+          strokeWidth={2}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </Svg>
+    </View>
+  );
 }
 
 function ProofTile({
@@ -80,9 +120,10 @@ function CalibrationWeekCard({
             {FA.metrics.calibrationShort(elapsedDays)}
           </Text>
         </View>
-        <Text style={styles.linkCue} testID="home-proof-link">
-          {`${FA.metrics.heatmapLabel} ‹`}
-        </Text>
+        <ProofLinkCue
+          label={FA.metrics.heatmapLabel}
+          textStyle={styles.linkCue}
+        />
       </View>
 
       <View style={styles.weekStripRow}>
@@ -198,9 +239,11 @@ function AnnualizedProofCard({
           </Text>
         </View>
 
-        <Text style={styles.fullLinkCue} testID="home-proof-link">
-          {`${FA.metrics.fullHeatmapLink} ‹`}
-        </Text>
+        <ProofLinkCue
+          label={FA.metrics.fullHeatmapLink}
+          textStyle={styles.fullLinkCue}
+          containerStyle={styles.fullLinkCueContainer}
+        />
       </View>
     </View>
   );
@@ -311,6 +354,11 @@ const styles = StyleSheet.create({
     fontFamily: FONTS.regular,
     fontSize: 12,
     writingDirection: 'rtl',
+  },
+  linkCueRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
   },
   linkCue: {
     color: COLORS.textMuted,
@@ -459,8 +507,10 @@ const styles = StyleSheet.create({
     fontSize: 11,
     writingDirection: 'rtl',
   },
-  fullLinkCue: {
+  fullLinkCueContainer: {
     alignSelf: 'flex-end',
+  },
+  fullLinkCue: {
     color: COLORS.textMuted,
     fontFamily: FONTS.regular,
     fontSize: 11,

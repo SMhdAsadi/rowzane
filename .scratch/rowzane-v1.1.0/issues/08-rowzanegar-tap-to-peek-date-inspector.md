@@ -1,8 +1,8 @@
-# 08: Rowzanegar Read-Only Tap-to-Peek Date Inspector
+# 08: Rooznegar Read-Only Tap-to-Peek Date Inspector
 
 **What to build:** Add a quiet, read-only tap-to-peek bar above the full Shamsi Heatmap inside `روزنگار` so users can inspect any past day's exact Shamsi date, weekday, and completion status without popups or historical editing. Default the peek bar to today's Logical Day (`روز روزنه`) so it is immediately meaningful upon opening the screen.
 
-**Blocked by:** 07: Dedicated Rowzanegar Screen (Metrics, Plain-Sight Rules, Separated-Month Heatmap)
+**Blocked by:** 07: Dedicated Rooznegar Screen (Metrics, Plain-Sight Rules, Separated-Month Heatmap)
 
 **Status:** ready-for-agent
 

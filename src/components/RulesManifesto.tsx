@@ -104,6 +104,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   scrollContent: {
+    direction: 'rtl',
     flexGrow: 1,
     justifyContent: 'space-between',
     paddingHorizontal: SPACING.lg,
@@ -128,23 +129,24 @@ const styles = StyleSheet.create({
     writingDirection: 'rtl',
   },
   headline: {
+    alignSelf: 'stretch',
     color: COLORS.textPrimary,
     fontFamily: FONTS.bold,
     fontSize: 28,
     lineHeight: 42,
-    textAlign: 'right',
     writingDirection: 'rtl',
   },
   subtitle: {
+    alignSelf: 'stretch',
     color: COLORS.textMuted,
     fontFamily: FONTS.regular,
     fontSize: 15,
     lineHeight: 26,
-    textAlign: 'right',
     writingDirection: 'rtl',
     marginTop: SPACING.xs,
   },
   rulesCard: {
+    direction: 'rtl',
     backgroundColor: COLORS.surface,
     borderColor: COLORS.border,
     borderWidth: 1,
@@ -152,6 +154,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.md,
   },
   ruleItem: {
+    direction: 'rtl',
     paddingVertical: SPACING.md,
     gap: SPACING.xs,
   },
@@ -182,11 +185,11 @@ const styles = StyleSheet.create({
     fontFamily: FONTS.regular,
     fontSize: 13.5,
     lineHeight: 22,
-    textAlign: 'right',
     writingDirection: 'rtl',
     paddingRight: SPACING.sm + 6,
   },
   footer: {
+    direction: 'rtl',
     gap: SPACING.md,
     alignItems: 'center',
   },
@@ -202,6 +205,7 @@ const styles = StyleSheet.create({
     color: COLORS.textOnAccent,
     fontFamily: FONTS.bold,
     fontSize: 16,
+    textAlign: 'center',
     writingDirection: 'rtl',
   },
   settingsHint: {

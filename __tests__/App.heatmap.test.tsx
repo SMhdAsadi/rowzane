@@ -36,7 +36,10 @@ describe('Ticket 06: Home Dynamic Bottom Anchor (7-Day Strip to Cohesive 1-Month
       );
       expect(
         getTextContent(findByTestId(renderer.root, 'home-proof-link')),
-      ).toBe('روزنگار ‹');
+      ).toBe('روزنگار');
+      expect(
+        queryByTestId(renderer.root, 'home-proof-link-chevron'),
+      ).not.toBeNull();
 
       const expectedLetters = ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'];
       expectedLetters.forEach((letter, idx) => {
@@ -143,7 +146,10 @@ describe('Ticket 06: Home Dynamic Bottom Anchor (7-Day Strip to Cohesive 1-Month
       ).toBe('۴ از ۷ روز گذشته');
       expect(
         getTextContent(findByTestId(renderer.root, 'home-proof-link')),
-      ).toBe('روزنگار کامل ‹');
+      ).toBe('روزنگار کامل');
+      expect(
+        queryByTestId(renderer.root, 'home-proof-link-chevron'),
+      ).not.toBeNull();
 
       // Completing today updates annualized pace & today's tile immediately
       await pressTestId(renderer.root, 'primary-action-button');
@@ -168,7 +174,7 @@ describe('Ticket 06: Home Dynamic Bottom Anchor (7-Day Strip to Cohesive 1-Month
     }
   });
 
-  test('navigates to Rowzanegar when idle, paused, or completed, and dims/disables during Focus Mode', async () => {
+  test('navigates to Rooznegar when idle, paused, or completed, and dims/disables during Focus Mode', async () => {
     const testEnv = createTestEnv({
       initialNowMs: new Date(2025, 11, 10, 19, 0, 0).getTime(),
     });
@@ -186,7 +192,7 @@ describe('Ticket 06: Home Dynamic Bottom Anchor (7-Day Strip to Cohesive 1-Month
         findByTestId(renderer.root, 'focus-dim-bottom').props.accessibilityState
           .disabled;
 
-      // Idle -> navigates to Rowzanegar and back
+      // Idle -> navigates to Rooznegar and back
       expect(cardDisabled()).toBe(false);
       expect(bottomDimDisabled()).toBe(false);
       await pressTestId(renderer.root, 'home-proof-card');
@@ -201,7 +207,7 @@ describe('Ticket 06: Home Dynamic Bottom Anchor (7-Day Strip to Cohesive 1-Month
       await pressTestId(renderer.root, 'home-proof-card');
       expect(queryByTestId(renderer.root, 'screen-back-button')).toBeNull();
 
-      // Paused -> re-enabled and navigates to Rowzanegar
+      // Paused -> re-enabled and navigates to Rooznegar
       await ReactTestRenderer.act(async () => {
         testEnv.advanceMs(60 * 1000);
       });
@@ -212,7 +218,7 @@ describe('Ticket 06: Home Dynamic Bottom Anchor (7-Day Strip to Cohesive 1-Month
       expect(queryByTestId(renderer.root, 'screen-back-button')).not.toBeNull();
       await pressTestId(renderer.root, 'screen-back-button');
 
-      // Completed -> re-enabled and navigates to Rowzanegar
+      // Completed -> re-enabled and navigates to Rooznegar
       await pressTestId(renderer.root, 'primary-action-button');
       await ReactTestRenderer.act(async () => {
         testEnv.advanceMs(59 * 60 * 1000);

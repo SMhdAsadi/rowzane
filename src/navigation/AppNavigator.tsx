@@ -15,7 +15,7 @@ import { ScreenShell } from './ScreenShell';
 export type AppStackParamList = {
   Welcome: undefined;
   Home: undefined;
-  Rowzanegar: undefined;
+  Rooznegar: undefined;
   Settings: undefined;
   Rules: undefined;
 };
@@ -55,9 +55,9 @@ function RulesScreen({
   return <RulesManifesto mode="rules" onBack={navigation.goBack} />;
 }
 
-function RowzanegarScreen({
+function RooznegarScreen({
   navigation,
-}: NativeStackScreenProps<AppStackParamList, 'Rowzanegar'>) {
+}: NativeStackScreenProps<AppStackParamList, 'Rooznegar'>) {
   return (
     <ScreenShell title={FA.metrics.heatmapLabel} onBack={navigation.goBack} />
   );
@@ -91,7 +91,7 @@ export function AppNavigator() {
       >
         <Stack.Screen name="Welcome" component={WelcomeScreen} />
         <Stack.Screen name="Home" component={RowzaneScreen} />
-        <Stack.Screen name="Rowzanegar" component={RowzanegarScreen} />
+        <Stack.Screen name="Rooznegar" component={RooznegarScreen} />
         <Stack.Screen name="Settings" component={SettingsScreen} />
         <Stack.Screen name="Rules" component={RulesScreen} />
       </Stack.Navigator>

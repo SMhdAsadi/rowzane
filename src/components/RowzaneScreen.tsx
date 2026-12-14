@@ -203,7 +203,7 @@ export function RowzaneScreen({
           streak={streakMetrics}
           pace={paceMetrics}
           onPress={() => {
-            if (!isFocusMode) navigation.navigate('Rowzanegar');
+            if (!isFocusMode) navigation.navigate('Rooznegar');
           }}
           disabled={isFocusMode}
         />

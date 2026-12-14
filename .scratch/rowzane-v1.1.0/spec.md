@@ -73,7 +73,7 @@ Rowzaneh `1.1.0` evolves cleanly from one cramped screen into **three calm surfa
 
 ### Navigation & Multi-Surface Shell (ADR-0008)
 
-- Adopt React Navigation v7 (`native-stack` backed by `react-native-screens` v4, without `react-native-gesture-handler` or `react-native-reanimated`) for a flat, typed 4-route stack: `Welcome`, `Home`, `Rowzanegar`, and `Settings` (with `Rules` reusing the Welcome manifesto presentation with a back/close header when opened from Settings).
+- Adopt React Navigation v7 (`native-stack` backed by `react-native-screens` v4, without `react-native-gesture-handler` or `react-native-reanimated`) for a flat, typed 4-route stack: `Welcome`, `Home`, `Rooznegar`, and `Settings` (with `Rules` reusing the Welcome manifesto presentation with a back/close header when opened from Settings).
 - Initial route is resolved synchronously on launch from persisted state: `Welcome` if fresh install (`welcomeShown` is false and no legacy `1.0.0` state exists), otherwise `Home`. Tapping `وارد روزنه شو` persists `welcomeShown: true` and resets the stack to `Home` so hardware Back exits the app rather than returning to Welcome.
 - All navigation transitions use native RTL slide/fade animations and Android `targetSdk 37` Predictive Back support; custom calm headers matching Rowzaneh's dark palette replace default Material action bars.
 - During `Focus Mode` (`هنگام نشست`), Settings and `روزنگار` entry controls on `Home` are visually dimmed (30% opacity) and disabled.
