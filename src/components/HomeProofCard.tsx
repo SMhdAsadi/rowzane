@@ -1,8 +1,10 @@
 import React, { useMemo } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { FA } from '../copy/fa';
 import {
+  HeatmapCell,
   HeatmapTileState,
+  ShamsiHeatmapMonth,
   SplitHeatmapTileState,
   buildCurrentShamsiWeek,
   buildTrailing30DayHeatmapMonths,
@@ -22,32 +24,186 @@ interface HomeProofCardProps {
 
 const MINI_TILE_SIZE = 11;
 const MINI_TILE_GAP = 3;
+const MINI_MONTH_HEADER_HEIGHT = 18;
 const MINI_WEEKDAY_LABEL_ROWS = new Set([0, 2, 4, 6]);
 
-function getWeekStripTileStyle(state: HeatmapTileState) {
-  switch (state) {
-    case 'completed':
-      return styles.tileCompleted;
-    case 'today-incomplete':
-      return styles.tileTodayIncomplete;
-    case 'missed':
-      return styles.tileMissed;
-    case 'future':
-      return styles.tileFuture;
-  }
+type AnyTileState = HeatmapTileState | SplitHeatmapTileState;
+
+function StreakDot({ active }: { active: boolean }) {
+  return <View style={[styles.streakDot, !active && styles.streakDotMuted]} />;
 }
 
-function getMiniTileStyle(state: SplitHeatmapTileState) {
-  switch (state) {
-    case 'completed':
-      return styles.tileCompleted;
-    case 'today-incomplete':
-      return styles.tileTodayIncomplete;
-    case 'missed':
-      return styles.tileMissed;
-    case 'empty':
-      return styles.tileEmpty;
-  }
+function ProofTile({
+  logicalDayKey,
+  state,
+  baseStyle,
+}: {
+  logicalDayKey: LogicalDayKey;
+  state: AnyTileState;
+  baseStyle: ViewStyle;
+}) {
+  return (
+    <View
+      style={[baseStyle, TILE_STATE_STYLES[state]]}
+      testID={`heatmap-cell-${logicalDayKey}`}
+      accessibilityHint={state}
+      accessibilityState={{ selected: state === 'completed' }}
+    />
+  );
+}
+
+function CalibrationWeekCard({
+  weekCells,
+  todayKey,
+  streak,
+  elapsedDays,
+}: {
+  weekCells: HeatmapCell[];
+  todayKey: LogicalDayKey;
+  streak: StreakMetrics;
+  elapsedDays: number;
+}) {
+  return (
+    <View testID="home-proof-7day">
+      <View style={styles.calibrationHeader}>
+        <View style={styles.calibrationSummary}>
+          <StreakDot active={streak.currentStreak > 0} />
+          <Text style={styles.calibrationStreak} testID="streak-value">
+            {FA.metrics.streakDaysSummary(streak.currentStreak)}
+          </Text>
+          <Text style={styles.metaSeparator}>·</Text>
+          <Text
+            style={styles.calibrationPace}
+            numberOfLines={1}
+            testID="pace-value"
+          >
+            {FA.metrics.calibrationShort(elapsedDays)}
+          </Text>
+        </View>
+        <Text style={styles.linkCue} testID="home-proof-link">
+          {`${FA.metrics.heatmapLabel} ‹`}
+        </Text>
+      </View>
+
+      <View style={styles.weekStripRow}>
+        {weekCells.map(cell => {
+          const isToday = cell.logicalDayKey === todayKey;
+          return (
+            <View key={cell.logicalDayKey} style={styles.weekStripCol}>
+              <Text
+                style={[
+                  styles.weekStripLabel,
+                  isToday && styles.weekStripLabelToday,
+                ]}
+                testID={`week-strip-label-${cell.weekday}`}
+              >
+                {FA.metrics.weekdayShort[cell.weekday]}
+              </Text>
+              <ProofTile
+                logicalDayKey={cell.logicalDayKey}
+                state={cell.state}
+                baseStyle={styles.weekStripTile}
+              />
+            </View>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
+function AnnualizedProofCard({
+  trailingMonths,
+  streak,
+  pace,
+}: {
+  trailingMonths: ShamsiHeatmapMonth[];
+  streak: StreakMetrics;
+  pace: Extract<PaceMetrics, { mode: 'annualized' }>;
+}) {
+  return (
+    <View style={styles.annualizedRow} testID="home-proof-1month">
+      <View style={styles.miniHeatmapSection} testID="home-mini-heatmap">
+        <View style={styles.miniWeekdayColumn}>
+          <View style={styles.miniMonthHeaderSpacer} />
+          {FA.metrics.weekdayShort.map((letter, rowIndex) => (
+            <View key={letter} style={styles.miniWeekdayLabelBox}>
+              {MINI_WEEKDAY_LABEL_ROWS.has(rowIndex) && (
+                <Text style={styles.miniWeekdayLabel}>{letter}</Text>
+              )}
+            </View>
+          ))}
+        </View>
+
+        <View style={styles.miniMonthsRow}>
+          {trailingMonths.map(month => (
+            <View
+              key={`${month.year}-${month.month}`}
+              style={styles.miniMonthBlock}
+              testID={`mini-heatmap-month-${month.year}-${month.month}`}
+            >
+              <Text style={styles.miniMonthHeader}>{month.label}</Text>
+              <View style={styles.miniWeeksRow}>
+                {month.weeks.map(week => (
+                  <View key={week.weekStartKey} style={styles.miniWeekCol}>
+                    {week.cells.map(cell => (
+                      <ProofTile
+                        key={cell.logicalDayKey}
+                        logicalDayKey={cell.logicalDayKey}
+                        state={cell.state}
+                        baseStyle={styles.miniTile}
+                      />
+                    ))}
+                  </View>
+                ))}
+              </View>
+            </View>
+          ))}
+        </View>
+      </View>
+
+      <View style={styles.verticalDivider} />
+
+      <View style={styles.annualizedMetricsCol}>
+        <View style={styles.metricBlock}>
+          <Text style={styles.metricLabel}>{FA.metrics.streakLabel}</Text>
+          <View style={styles.metricValueRow}>
+            <StreakDot active={streak.currentStreak > 0} />
+            <Text style={styles.metricValue} testID="streak-value">
+              {FA.metrics.daysCount(streak.currentStreak)}
+            </Text>
+          </View>
+          {streak.showBestStreak && (
+            <Text style={styles.metricSubValue} testID="best-streak-value">
+              {FA.metrics.bestStreak(streak.bestStreak)}
+            </Text>
+          )}
+        </View>
+
+        <View style={styles.metricBlock}>
+          <Text style={styles.metricLabel}>{FA.metrics.paceLabel}</Text>
+          <Text
+            style={styles.metricValue}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            testID="pace-value"
+          >
+            {FA.metrics.annualizedPace(pace.hoursPerYear)}
+          </Text>
+          <Text style={styles.metricSubValue} testID="pace-window-value">
+            {FA.metrics.paceWindowSummary(
+              pace.completedInWindow,
+              pace.windowDays,
+            )}
+          </Text>
+        </View>
+
+        <Text style={styles.fullLinkCue} testID="home-proof-link">
+          {`${FA.metrics.fullHeatmapLink} ‹`}
+        </Text>
+      </View>
+    </View>
+  );
 }
 
 export function HomeProofCard({
@@ -87,152 +243,18 @@ export function HomeProofCard({
       testID="home-proof-card"
     >
       {pace.mode === 'calibration' ? (
-        <View testID="home-proof-7day">
-          <View style={styles.calibrationHeader}>
-            <View style={styles.calibrationSummary}>
-              <View
-                style={[
-                  styles.streakDot,
-                  streak.currentStreak === 0 && styles.streakDotMuted,
-                ]}
-              />
-              <Text style={styles.calibrationStreak} testID="streak-value">
-                {FA.metrics.streakDaysSummary(streak.currentStreak)}
-              </Text>
-              <Text style={styles.metaSeparator}>·</Text>
-              <Text
-                style={styles.calibrationPace}
-                numberOfLines={1}
-                testID="pace-value"
-              >
-                {FA.metrics.calibrationShort(pace.elapsedDays)}
-              </Text>
-            </View>
-            <Text style={styles.linkCue} testID="home-proof-link">
-              {`${FA.metrics.heatmapLabel} ‹`}
-            </Text>
-          </View>
-
-          <View style={styles.weekStripRow}>
-            {weekCells.map(cell => {
-              const isToday = cell.logicalDayKey === todayKey;
-              return (
-                <View key={cell.logicalDayKey} style={styles.weekStripCol}>
-                  <Text
-                    style={[
-                      styles.weekStripLabel,
-                      isToday && styles.weekStripLabelToday,
-                    ]}
-                    testID={`week-strip-label-${cell.weekday}`}
-                  >
-                    {FA.metrics.weekdayShort[cell.weekday]}
-                  </Text>
-                  <View
-                    style={[
-                      styles.weekStripTile,
-                      getWeekStripTileStyle(cell.state),
-                    ]}
-                    testID={`heatmap-cell-${cell.logicalDayKey}`}
-                    accessibilityHint={cell.state}
-                    accessibilityState={{
-                      selected: cell.state === 'completed',
-                    }}
-                  />
-                </View>
-              );
-            })}
-          </View>
-        </View>
+        <CalibrationWeekCard
+          weekCells={weekCells}
+          todayKey={todayKey}
+          streak={streak}
+          elapsedDays={pace.elapsedDays}
+        />
       ) : (
-        <View style={styles.annualizedRow} testID="home-proof-1month">
-          <View style={styles.miniHeatmapSection} testID="home-mini-heatmap">
-            <View style={styles.miniWeekdayColumn}>
-              <View style={styles.miniMonthHeaderSpacer} />
-              {FA.metrics.weekdayShort.map((letter, rowIndex) => (
-                <View key={letter} style={styles.miniWeekdayLabelBox}>
-                  {MINI_WEEKDAY_LABEL_ROWS.has(rowIndex) && (
-                    <Text style={styles.miniWeekdayLabel}>{letter}</Text>
-                  )}
-                </View>
-              ))}
-            </View>
-
-            <View style={styles.miniMonthsRow}>
-              {trailingMonths.map(month => (
-                <View
-                  key={`${month.year}-${month.month}`}
-                  style={styles.miniMonthBlock}
-                  testID={`mini-heatmap-month-${month.year}-${month.month}`}
-                >
-                  <Text style={styles.miniMonthHeader}>{month.label}</Text>
-                  <View style={styles.miniWeeksRow}>
-                    {month.weeks.map(week => (
-                      <View key={week.weekStartKey} style={styles.miniWeekCol}>
-                        {week.cells.map(cell => (
-                          <View
-                            key={cell.logicalDayKey}
-                            style={[styles.miniTile, getMiniTileStyle(cell.state)]}
-                            testID={`heatmap-cell-${cell.logicalDayKey}`}
-                            accessibilityHint={cell.state}
-                            accessibilityState={{
-                              selected: cell.state === 'completed',
-                            }}
-                          />
-                        ))}
-                      </View>
-                    ))}
-                  </View>
-                </View>
-              ))}
-            </View>
-          </View>
-
-          <View style={styles.verticalDivider} />
-
-          <View style={styles.annualizedMetricsCol}>
-            <View style={styles.metricBlock}>
-              <Text style={styles.metricLabel}>{FA.metrics.streakLabel}</Text>
-              <View style={styles.metricValueRow}>
-                <View
-                  style={[
-                    styles.streakDot,
-                    streak.currentStreak === 0 && styles.streakDotMuted,
-                  ]}
-                />
-                <Text style={styles.metricValue} testID="streak-value">
-                  {FA.metrics.daysCount(streak.currentStreak)}
-                </Text>
-              </View>
-              {streak.showBestStreak && (
-                <Text style={styles.metricSubValue} testID="best-streak-value">
-                  {FA.metrics.bestStreak(streak.bestStreak)}
-                </Text>
-              )}
-            </View>
-
-            <View style={styles.metricBlock}>
-              <Text style={styles.metricLabel}>{FA.metrics.paceLabel}</Text>
-              <Text
-                style={styles.metricValue}
-                numberOfLines={1}
-                adjustsFontSizeToFit
-                testID="pace-value"
-              >
-                {FA.metrics.annualizedPace(pace.hoursPerYear)}
-              </Text>
-              <Text style={styles.metricSubValue} testID="pace-window-value">
-                {FA.metrics.paceWindowSummary(
-                  pace.completedInWindow,
-                  pace.windowDays,
-                )}
-              </Text>
-            </View>
-
-            <Text style={styles.fullLinkCue} testID="home-proof-link">
-              {`${FA.metrics.fullHeatmapLink} ‹`}
-            </Text>
-          </View>
-        </View>
+        <AnnualizedProofCard
+          trailingMonths={trailingMonths}
+          streak={streak}
+          pace={pace}
+        />
       )}
     </Pressable>
   );
@@ -359,7 +381,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   miniMonthHeaderSpacer: {
-    height: 18,
+    height: MINI_MONTH_HEADER_HEIGHT,
   },
   miniWeekdayLabelBox: {
     height: MINI_TILE_SIZE,
@@ -381,7 +403,7 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   miniMonthHeader: {
-    height: 18,
+    height: MINI_MONTH_HEADER_HEIGHT,
     color: COLORS.textMuted,
     fontFamily: FONTS.regular,
     fontSize: 11,
@@ -445,3 +467,11 @@ const styles = StyleSheet.create({
     writingDirection: 'rtl',
   },
 });
+
+const TILE_STATE_STYLES: Record<AnyTileState, ViewStyle> = {
+  completed: styles.tileCompleted,
+  'today-incomplete': styles.tileTodayIncomplete,
+  missed: styles.tileMissed,
+  future: styles.tileFuture,
+  empty: styles.tileEmpty,
+};
