@@ -14,6 +14,7 @@ import {
   reconcileState,
   resetActiveDay,
   startOrResumeSitting,
+  undoCompletedToday,
 } from '../domain/timer';
 import { PlatformEnv } from '../native/env';
 import { loadPersistedState, savePersistedState } from '../storage/mmkv';
@@ -164,6 +165,16 @@ function useRowzaneStateValue(env: PlatformEnv) {
     env.nativeTimer.stopTimer();
   }, [commitState, env.nativeTimer]);
 
+  const undoToday = useCallback(() => {
+    const currentNow = env.clock.nowMs();
+    setNowMs(currentNow);
+    const next = undoCompletedToday(persistedStateRef.current, currentNow);
+    if (next !== persistedStateRef.current) {
+      commitState(next);
+      env.nativeTimer.stopTimer();
+    }
+  }, [commitState, env.clock, env.nativeTimer]);
+
   const timerView = useMemo(
     () => deriveTimerView(persistedState, nowMs),
     [persistedState, nowMs],
@@ -178,6 +189,7 @@ function useRowzaneStateValue(env: PlatformEnv) {
     startOrResume,
     pause,
     reset,
+    undoToday,
   };
 }
 

@@ -232,6 +232,33 @@ export function resetActiveDay(state: PersistedState): PersistedState {
   };
 }
 
+/**
+ * Removes only the current Logical Day from `completedDays` when today is
+ * completed and no Sitting is actively running, leaving all prior Completed
+ * Days untouched.
+ */
+export function undoCompletedToday(
+  state: PersistedState,
+  nowMs: number,
+): PersistedState {
+  if (state.activeDay && state.activeDay.activeSittingStartMs !== null) {
+    return state;
+  }
+
+  const currentLogicalDayKey = getLogicalDayKey(nowMs);
+  if (!state.completedDays.includes(currentLogicalDayKey)) {
+    return state;
+  }
+
+  return {
+    ...state,
+    completedDays: state.completedDays.filter(
+      (day) => day !== currentLogicalDayKey,
+    ),
+    activeDay: null,
+  };
+}
+
 export function computeEndTimestampMs(state: PersistedState): number | null {
   const { activeDay } = state;
   if (!activeDay || activeDay.activeSittingStartMs === null) {

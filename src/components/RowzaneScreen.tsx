@@ -39,8 +39,10 @@ export function RowzaneScreen({
     startOrResume,
     pause,
     reset,
+    undoToday,
   } = useRowzaneState();
   const [resetDialogVisible, setResetDialogVisible] = useState(false);
+  const [undoDialogVisible, setUndoDialogVisible] = useState(false);
   const [prePromptVisible, setPrePromptVisible] = useState(false);
   const [activeInfoDialog, setActiveInfoDialog] =
     useState<InfoDialogKind>(null);
@@ -158,6 +160,11 @@ export function RowzaneScreen({
     reset();
   }, [reset]);
 
+  const performUndoToday = useCallback(() => {
+    setUndoDialogVisible(false);
+    undoToday();
+  }, [undoToday]);
+
   const handleResetPress = useCallback(() => {
     if (timerView.elapsedSeconds < RESET_CONFIRM_THRESHOLD_SECONDS) {
       performReset();
@@ -210,6 +217,7 @@ export function RowzaneScreen({
           progress={timerView.progress}
           onPrimaryPress={handlePrimaryPress}
           onResetPress={handleResetPress}
+          onUndoPress={() => setUndoDialogVisible(true)}
         />
       </View>
 
@@ -241,6 +249,17 @@ export function RowzaneScreen({
         onConfirm={performReset}
         onCancel={() => setResetDialogVisible(false)}
         testID="reset-confirm-dialog"
+      />
+
+      <CalmDialog
+        visible={undoDialogVisible}
+        title={FA.undoDialog.title}
+        body={FA.undoDialog.body}
+        confirmLabel={FA.undoDialog.confirm}
+        cancelLabel={FA.undoDialog.cancel}
+        onConfirm={performUndoToday}
+        onCancel={() => setUndoDialogVisible(false)}
+        testID="undo-confirm-dialog"
       />
 
       <CalmDialog

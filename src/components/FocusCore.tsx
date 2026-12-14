@@ -15,6 +15,7 @@ interface FocusCoreProps {
   progress: number;
   onPrimaryPress: () => void;
   onResetPress: () => void;
+  onUndoPress: () => void;
 }
 
 export function FocusCore({
@@ -26,6 +27,7 @@ export function FocusCore({
   progress,
   onPrimaryPress,
   onResetPress,
+  onUndoPress,
 }: FocusCoreProps) {
   const isRunning = phase === 'running';
   const isCompleted = phase === 'completed';
@@ -89,6 +91,18 @@ export function FocusCore({
             accessibilityRole="button"
             testID="reset-action-button">
             <Text style={styles.resetButtonText}>{FA.actions.reset}</Text>
+          </Pressable>
+        )}
+        {isCompleted && (
+          <Pressable
+            onPress={onUndoPress}
+            style={({ pressed }) => [
+              styles.resetButton,
+              pressed && styles.buttonPressed,
+            ]}
+            accessibilityRole="button"
+            testID="undo-today-button">
+            <Text style={styles.resetButtonText}>{FA.actions.undoToday}</Text>
           </Pressable>
         )}
       </View>
