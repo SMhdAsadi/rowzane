@@ -1,3 +1,4 @@
+import { FA } from '../copy/fa';
 import { LogicalDayKey, parseLogicalDayKey } from './logicalDay';
 import { toPersianDigits } from './persian';
 
@@ -146,10 +147,22 @@ export function jalaaliToGregorian(
   return d2g(j2d(jy, jm, jd));
 }
 
-export function formatShamsiShortDate(logicalDayKey: LogicalDayKey): string {
+export function getShamsiDate(logicalDayKey: LogicalDayKey): JalaaliDate {
   const { year, month, day } = parseLogicalDayKey(logicalDayKey);
-  const { jm, jd } = gregorianToJalaali(year, month, day);
+  return gregorianToJalaali(year, month, day);
+}
+
+function formatShamsiDayAndMonth({ jm, jd }: JalaaliDate): string {
   return `${toPersianDigits(jd)} ${PERSIAN_MONTHS[jm - 1]}`;
+}
+
+export function formatShamsiShortDate(logicalDayKey: LogicalDayKey): string {
+  return formatShamsiDayAndMonth(getShamsiDate(logicalDayKey));
+}
+
+export function formatShamsiDateWithYear(logicalDayKey: LogicalDayKey): string {
+  const date = getShamsiDate(logicalDayKey);
+  return `${formatShamsiDayAndMonth(date)} ${toPersianDigits(date.jy)}`;
 }
 
 /**
@@ -159,4 +172,8 @@ export function getSaturdayFirstWeekday(logicalDayKey: LogicalDayKey): number {
   const { year, month, day } = parseLogicalDayKey(logicalDayKey);
   const jsDay = new Date(Date.UTC(year, month - 1, day)).getUTCDay(); // 0 = Sun .. 6 = Sat
   return (jsDay + 1) % 7;
+}
+
+export function formatPersianWeekdayName(logicalDayKey: LogicalDayKey): string {
+  return FA.weekdayNames[getSaturdayFirstWeekday(logicalDayKey)];
 }

@@ -4,6 +4,7 @@ import {
   diffLogicalDays,
   sortAndDedupeDays,
 } from './logicalDay';
+import { formatShamsiDateWithYear } from './shamsi';
 
 export interface StreakMetrics {
   currentStreak: number;
@@ -111,5 +112,27 @@ export function computePaceMetrics(
     hoursPerYear,
     windowDays,
     completedInWindow,
+  };
+}
+
+export interface LifetimeTotal {
+  totalHours: number;
+  firstCompletedDayKey: LogicalDayKey | null;
+  firstCompletedShamsiDate: string | null;
+}
+
+export function computeLifetimeTotal(
+  completedDays: readonly LogicalDayKey[],
+): LifetimeTotal {
+  const sorted = sortAndDedupeDays(completedDays);
+  const firstCompletedDayKey = sorted[0] ?? null;
+
+  return {
+    totalHours: sorted.length,
+    firstCompletedDayKey,
+    firstCompletedShamsiDate:
+      firstCompletedDayKey === null
+        ? null
+        : formatShamsiDateWithYear(firstCompletedDayKey),
   };
 }

@@ -1,4 +1,5 @@
 import {
+  computeLifetimeTotal,
   computePaceMetrics,
   computeStreakMetrics,
 } from '../../src/domain/metrics';
@@ -134,6 +135,34 @@ describe('computePaceMetrics', () => {
       hoursPerYear: Math.round((20 / 30) * 365), // 243
       windowDays: 30,
       completedInWindow: 20,
+    });
+  });
+});
+
+describe('computeLifetimeTotal', () => {
+  test('counts each Completed Day once and formats the earliest date with its Shamsi year', () => {
+    expect(
+      computeLifetimeTotal(['2026-10-15', '2026-10-07', '2026-10-15']),
+    ).toEqual({
+      totalHours: 2,
+      firstCompletedDayKey: '2026-10-07',
+      firstCompletedShamsiDate: '۱۵ مهر ۱۴۰۵',
+    });
+  });
+
+  test('has no start date before the first Completed Day', () => {
+    expect(computeLifetimeTotal([])).toEqual({
+      totalHours: 0,
+      firstCompletedDayKey: null,
+      firstCompletedShamsiDate: null,
+    });
+  });
+
+  test('counts the first Completed Day as one hour at Nowruz', () => {
+    expect(computeLifetimeTotal(['2026-03-21'])).toEqual({
+      totalHours: 1,
+      firstCompletedDayKey: '2026-03-21',
+      firstCompletedShamsiDate: '۱ فروردین ۱۴۰۵',
     });
   });
 });
