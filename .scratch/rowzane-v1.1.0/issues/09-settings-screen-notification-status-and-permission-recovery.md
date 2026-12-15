@@ -16,4 +16,4 @@
 
 - The alert row also reflects the completion channel switch. If Android reports an outcome that could be either prompt dismissal or an existing permanent denial, the row offers an explicit shortcut to Android notification settings.
 - `bun run check` passed with 110 tests. `:app:assembleDebug` passed, including Kotlin compilation. Real-device QA is pending.
-- Emulator QA follow-up corrected Persian text alignment, tightened the notification row, and deferred the data section until it has actions. Settings now opens the welcome material under `روزنه چگونه کار می‌کند؟`.
+- Emulator QA follow-up corrected Persian text alignment, tightened the notification row, and deferred the data section until it has actions. Settings now opens the welcome material under `روزنه در یک نگاه`.

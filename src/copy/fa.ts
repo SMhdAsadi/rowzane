@@ -152,6 +152,6 @@ export const FA = {
     ],
     enterButton: 'وارد روزنه شو',
     settingsHint: 'هر وقت خواستی می‌توانی این راهنما را در تنظیمات بخوانی.',
-    rulesTitle: 'روزنه چگونه کار می‌کند؟',
+    rulesTitle: 'روزنه در یک نگاه',
   },
 } as const;
