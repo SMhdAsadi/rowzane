@@ -8,10 +8,9 @@ import { Platform } from 'react-native';
 import { RooznegarScreen } from '../components/RooznegarScreen';
 import { RowzaneScreen } from '../components/RowzaneScreen';
 import { RulesManifesto } from '../components/RulesManifesto';
-import { FA } from '../copy/fa';
+import { SettingsScreen } from '../components/SettingsScreen';
 import { useRowzaneState } from '../state/RowzaneState';
 import { COLORS } from '../theme/tokens';
-import { ScreenShell } from './ScreenShell';
 
 export type AppStackParamList = {
   Welcome: undefined;
@@ -54,18 +53,6 @@ function RulesScreen({
   navigation,
 }: NativeStackScreenProps<AppStackParamList, 'Rules'>) {
   return <RulesManifesto mode="rules" onBack={navigation.goBack} />;
-}
-
-function SettingsScreen({
-  navigation,
-}: NativeStackScreenProps<AppStackParamList, 'Settings'>) {
-  return (
-    <ScreenShell
-      title={FA.navigation.settings}
-      titleTestID="settings-title"
-      onBack={navigation.goBack}
-    />
-  );
 }
 
 export function AppNavigator() {

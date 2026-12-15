@@ -111,6 +111,21 @@ export const FA = {
     completionBody: 'روزنهٔ امروزت روشن شد.',
   },
 
+  settings: {
+    sittingSection: 'هنگام نشست',
+    dataSection: 'داده‌های تو',
+    aboutSection: 'دربارهٔ روزنه',
+    notificationLabel: 'اعلان پایان یک ساعت',
+    notificationDescription: 'شمارش زنده در پس‌زمینه و زنگ پایان نشست',
+    notificationsOn: 'روشن',
+    notificationsOff: 'خاموش',
+    notificationError: 'بررسی تنظیمات اعلان انجام نشد. دوباره بزن.',
+    localData: 'همهٔ داده‌ها فقط روی همین گوشی می‌ماند.',
+    offline: '۱۰۰٪ آفلاین',
+    version: (appVersion: string): string =>
+      `نسخهٔ ${toPersianDigits(appVersion)}`,
+  },
+
   welcome: {
     headline: 'هر روز یک ساعت، فقط برای خودت.',
     subtitle:

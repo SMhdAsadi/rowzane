@@ -1,6 +1,9 @@
 import ReactTestRenderer, { ReactTestInstance } from 'react-test-renderer';
 import { HapticKind } from '../../src/native/timerModule';
-import { PlatformEnv } from '../../src/native/env';
+import {
+  NotificationPermissionResult,
+  PlatformEnv,
+} from '../../src/native/env';
 import { KeyValueStorage, savePersistedState } from '../../src/storage/mmkv';
 import {
   PERSISTED_STATE_KEY,
@@ -41,8 +44,11 @@ export interface TestEnvControls {
   completeTimerCount: () => number;
   hapticCalls: HapticKind[];
   requestPermissionCalls: () => number;
+  openNotificationSettingsCalls: () => number;
   setPermissionGranted: (granted: boolean) => void;
-  setPermissionRequestResult: (granted: boolean) => void;
+  setPermissionRequestResult: (
+    result: boolean | NotificationPermissionResult,
+  ) => void;
   setAndroidApiLevel: (apiLevel: number) => void;
 }
 
@@ -73,7 +79,8 @@ export function createTestEnv(
   }
   let apiLevel = options.androidApiLevel ?? 34;
   let permissionGranted = options.notificationPermissionGranted ?? true;
-  let permissionRequestResult = options.permissionRequestResult ?? true;
+  let permissionRequestResult: NotificationPermissionResult =
+    options.permissionRequestResult === false ? 'denied' : 'granted';
   let pendingNativePauseMs: number | null =
     options.pendingNativePauseMs ?? null;
 
@@ -86,6 +93,7 @@ export function createTestEnv(
   let completeTimerCalls = 0;
   const hapticCalls: HapticKind[] = [];
   let permissionRequests = 0;
+  let notificationSettingsOpens = 0;
 
   const notifyTicks = () => {
     for (const cb of Array.from(tickListeners)) {
@@ -94,6 +102,7 @@ export function createTestEnv(
   };
 
   const env: PlatformEnv = {
+    appVersion: '1.0.0',
     clock: {
       nowMs: () => currentNowMs,
       subscribeTick: cb => {
@@ -138,10 +147,14 @@ export function createTestEnv(
     permissions: {
       getAndroidApiLevel: () => apiLevel,
       hasNotificationPermission: async () => permissionGranted,
+      areNotificationsEnabled: async () => permissionGranted,
       requestNotificationPermission: async () => {
         permissionRequests += 1;
-        permissionGranted = permissionRequestResult;
+        permissionGranted = permissionRequestResult === 'granted';
         return permissionRequestResult;
+      },
+      openNotificationSettings: async () => {
+        notificationSettingsOpens += 1;
       },
     },
   };
@@ -177,11 +190,13 @@ export function createTestEnv(
     completeTimerCount: () => completeTimerCalls,
     hapticCalls,
     requestPermissionCalls: () => permissionRequests,
+    openNotificationSettingsCalls: () => notificationSettingsOpens,
     setPermissionGranted: granted => {
       permissionGranted = granted;
     },
-    setPermissionRequestResult: granted => {
-      permissionRequestResult = granted;
+    setPermissionRequestResult: result => {
+      permissionRequestResult =
+        typeof result === 'boolean' ? (result ? 'granted' : 'denied') : result;
     },
     setAndroidApiLevel: level => {
       apiLevel = level;

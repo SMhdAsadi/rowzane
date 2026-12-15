@@ -1,4 +1,10 @@
-import { AppState, PermissionsAndroid, Platform } from 'react-native';
+import {
+  AppState,
+  NativeModules,
+  PermissionsAndroid,
+  Platform,
+} from 'react-native';
+import { version } from '../../package.json';
 import { KeyValueStorage, createMmkvStorage } from '../storage/mmkv';
 import { NativeTimerAdapter, createNativeTimerAdapter } from './timerModule';
 
@@ -8,21 +14,38 @@ export interface ClockAdapter {
   subscribeForeground(callback: () => void): () => void;
 }
 
+export type NotificationPermissionResult = Awaited<
+  ReturnType<typeof PermissionsAndroid.request>
+>;
+
 export interface PermissionsAdapter {
   getAndroidApiLevel(): number;
   hasNotificationPermission(): Promise<boolean>;
-  requestNotificationPermission(): Promise<boolean>;
+  requestNotificationPermission(): Promise<NotificationPermissionResult>;
+  areNotificationsEnabled(): Promise<boolean>;
+  openNotificationSettings(): Promise<void>;
 }
 
 export interface PlatformEnv {
+  appVersion: string;
   clock: ClockAdapter;
   storage: KeyValueStorage;
   nativeTimer: NativeTimerAdapter;
   permissions: PermissionsAdapter;
 }
 
+interface RowzaneNotificationModule {
+  appVersion: string;
+  areNotificationsEnabled(): Promise<boolean>;
+  openNotificationSettings(): Promise<void>;
+}
+
 export function createProductionPlatformEnv(): PlatformEnv {
+  const notificationModule = NativeModules.RowzaneTimerModule as
+    | RowzaneNotificationModule
+    | undefined;
   return {
+    appVersion: notificationModule?.appVersion ?? version,
     clock: {
       nowMs: () => Date.now(),
       subscribeTick: (callback, intervalMs) => {
@@ -55,12 +78,26 @@ export function createProductionPlatformEnv(): PlatformEnv {
       },
       requestNotificationPermission: async () => {
         if (Platform.OS !== 'android' || Number(Platform.Version) < 33) {
-          return true;
+          return PermissionsAndroid.RESULTS.GRANTED;
         }
-        const result = await PermissionsAndroid.request(
+        return PermissionsAndroid.request(
           PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS,
         );
-        return result === PermissionsAndroid.RESULTS.GRANTED;
+      },
+      areNotificationsEnabled: async () => {
+        if (Platform.OS !== 'android') {
+          return false;
+        }
+        if (!notificationModule) {
+          throw new Error('Android notification module is unavailable');
+        }
+        return notificationModule.areNotificationsEnabled();
+      },
+      openNotificationSettings: async () => {
+        if (!notificationModule) {
+          throw new Error('Android notification module is unavailable');
+        }
+        await notificationModule.openNotificationSettings();
       },
     },
   };

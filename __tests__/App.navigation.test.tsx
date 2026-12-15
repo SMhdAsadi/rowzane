@@ -38,7 +38,7 @@ test('opens Settings while the shared clock continues to update Home', async () 
       getTextContent(findByTestId(renderer.root, 'header-shamsi-date')),
     ).toBe('۱۹ آذر');
     expect(subscribeTick).toHaveBeenCalledTimes(1);
-    expect(subscribeForeground).toHaveBeenCalledTimes(1);
+    expect(subscribeForeground).toHaveBeenCalledTimes(2);
   } finally {
     await ReactTestRenderer.act(async () => {
       renderer.unmount();

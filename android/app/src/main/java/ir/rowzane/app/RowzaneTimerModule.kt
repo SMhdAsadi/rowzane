@@ -1,8 +1,12 @@
 package ir.rowzane.app
 
+import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
+import android.provider.Settings
 import android.view.HapticFeedbackConstants
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
@@ -19,6 +23,43 @@ class RowzaneTimerModule(
   }
 
   override fun getName(): String = "RowzaneTimerModule"
+
+  override fun getConstants(): Map<String, Any> =
+    mapOf("appVersion" to BuildConfig.VERSION_NAME)
+
+  @ReactMethod
+  fun areNotificationsEnabled(promise: Promise) {
+    promise.resolve(NotificationManagerCompat.from(reactApplicationContext).areNotificationsEnabled())
+  }
+
+  @ReactMethod
+  fun openNotificationSettings(promise: Promise) {
+    val context = reactApplicationContext
+    val notificationSettings = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+      addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+      } else {
+        putExtra("app_package", context.packageName)
+        putExtra("app_uid", context.applicationInfo.uid)
+      }
+    }
+    val appDetails = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+      addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+      data = Uri.fromParts("package", context.packageName, null)
+    }
+
+    try {
+      try {
+        context.startActivity(notificationSettings)
+      } catch (_: ActivityNotFoundException) {
+        context.startActivity(appDetails)
+      }
+      promise.resolve(null)
+    } catch (error: RuntimeException) {
+      promise.reject("notification_settings_unavailable", error)
+    }
+  }
 
   @ReactMethod
   fun startTimer(endTimestampMs: Double) {
