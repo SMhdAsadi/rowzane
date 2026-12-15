@@ -5,23 +5,29 @@ import { COLORS, SPACING } from '../theme/tokens';
 
 interface AmberSlitProps {
   progress: number; // 0..1
+  decorative?: boolean;
 }
 
-export function AmberSlit({ progress }: AmberSlitProps) {
+export function AmberSlit({ progress, decorative = false }: AmberSlitProps) {
   const clamped = Math.max(0, Math.min(1, progress));
   const fillPercent = clamped * 100;
   const startPercent = 100 - fillPercent;
 
   return (
     <View
-      style={styles.wrapper}
-      testID="amber-slit"
-      accessibilityRole="progressbar"
-      accessibilityValue={{
-        min: 0,
-        max: 100,
-        now: Math.round(fillPercent),
-      }}>
+      style={[styles.wrapper, decorative && styles.decorativeWrapper]}
+      testID={decorative ? undefined : 'amber-slit'}
+      accessibilityRole={decorative ? undefined : 'progressbar'}
+      accessibilityValue={
+        decorative
+          ? undefined
+          : {
+              min: 0,
+              max: 100,
+              now: Math.round(fillPercent),
+            }
+      }
+    >
       <Svg width="100%" height={20}>
         <Defs>
           <LinearGradient id="amberHalo" x1="0" y1="0" x2="0" y2="1">
@@ -78,5 +84,8 @@ const styles = StyleSheet.create({
     height: 20,
     marginBottom: SPACING.lg,
     justifyContent: 'center',
+  },
+  decorativeWrapper: {
+    marginBottom: 0,
   },
 });

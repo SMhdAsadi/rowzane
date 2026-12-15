@@ -2,6 +2,7 @@ import React from 'react';
 import ReactTestRenderer from 'react-test-renderer';
 import App from '../App';
 import { loadPersistedState, savePersistedState } from '../src/storage/mmkv';
+import { createEmptyPersistedState } from '../src/storage/schema';
 import {
   createInMemoryStorage,
   createTestEnv,
@@ -73,7 +74,7 @@ describe('Slice 05: Binary Daily Hour Completion', () => {
   test('auto-completes unattended on cold launch when > 60 minutes elapsed and deduplicates completedDays', async () => {
     const storage = createInMemoryStorage();
     savePersistedState(storage, {
-      schemaVersion: 1,
+      ...createEmptyPersistedState(),
       completedDays: ['2025-12-09', '2025-12-10'],
       activeDay: {
         logicalDayKey: '2025-12-10',
@@ -81,6 +82,7 @@ describe('Slice 05: Binary Daily Hour Completion', () => {
         activeSittingStartMs: new Date(2025, 11, 10, 18, 0, 0).getTime(),
       },
       notificationPrePromptShown: true,
+      welcomeShown: true,
     });
 
     // Cold launch 90 minutes later
@@ -97,6 +99,8 @@ describe('Slice 05: Binary Daily Hour Completion', () => {
     expect(getTextContent(findByTestId(renderer.root, 'completed-badge'))).toBe(
       'روزنهٔ امروزت روشن شد',
     );
+    expect(testEnv.completeTimerCount()).toBe(1);
+    expect(testEnv.stopTimerCount()).toBe(0);
     const persisted = loadPersistedState(storage);
     expect(persisted.completedDays).toEqual(['2025-12-09', '2025-12-10']);
     expect(persisted.activeDay).toBeNull();

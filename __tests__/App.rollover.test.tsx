@@ -2,6 +2,7 @@ import React from 'react';
 import ReactTestRenderer from 'react-test-renderer';
 import App from '../App';
 import { loadPersistedState, savePersistedState } from '../src/storage/mmkv';
+import { createEmptyPersistedState } from '../src/storage/schema';
 import {
   createInMemoryStorage,
   createTestEnv,
@@ -95,10 +96,11 @@ describe('Slice 06: 04:00 Logical Day Rollover and Sitting Anchoring', () => {
   test('leaving app open across 04:00 in completed state unlocks new Logical Day and updates Shamsi header', async () => {
     const storage = createInMemoryStorage();
     savePersistedState(storage, {
-      schemaVersion: 1,
+      ...createEmptyPersistedState(),
       completedDays: ['2025-12-09'],
       activeDay: null,
       notificationPrePromptShown: true,
+      welcomeShown: true,
     });
 
     const t0359 = new Date(2025, 11, 10, 3, 59, 50).getTime();

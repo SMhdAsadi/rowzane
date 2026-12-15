@@ -1,7 +1,14 @@
 import ReactTestRenderer, { ReactTestInstance } from 'react-test-renderer';
 import { HapticKind } from '../../src/native/timerModule';
-import { PlatformEnv } from '../../src/native/env';
-import { KeyValueStorage } from '../../src/storage/mmkv';
+import {
+  NotificationPermissionResult,
+  PlatformEnv,
+} from '../../src/native/env';
+import { KeyValueStorage, savePersistedState } from '../../src/storage/mmkv';
+import {
+  PERSISTED_STATE_KEY,
+  createEmptyPersistedState,
+} from '../../src/storage/schema';
 
 export interface InMemoryStorage extends KeyValueStorage {
   snapshot(): Record<string, string>;
@@ -29,12 +36,19 @@ export interface TestEnvControls {
   setNowMs: (ms: number) => void;
   advanceMs: (deltaMs: number) => void;
   triggerForeground: () => void;
+  triggerNativePause: (pausedAtMs: number) => void;
+  setPendingNativePauseMs: (pausedAtMs: number | null) => void;
+  peekPendingNativePauseMs: () => number | null;
   startTimerCalls: number[];
   stopTimerCount: () => number;
+  completeTimerCount: () => number;
   hapticCalls: HapticKind[];
   requestPermissionCalls: () => number;
+  openNotificationSettingsCalls: () => number;
   setPermissionGranted: (granted: boolean) => void;
-  setPermissionRequestResult: (granted: boolean) => void;
+  setPermissionRequestResult: (
+    result: boolean | NotificationPermissionResult,
+  ) => void;
   setAndroidApiLevel: (apiLevel: number) => void;
 }
 
@@ -44,6 +58,8 @@ export interface CreateTestEnvOptions {
   androidApiLevel?: number;
   notificationPermissionGranted?: boolean;
   permissionRequestResult?: boolean;
+  pendingNativePauseMs?: number | null;
+  welcomeShown?: boolean;
 }
 
 export function createTestEnv(
@@ -52,17 +68,32 @@ export function createTestEnv(
   let currentNowMs =
     options.initialNowMs ?? new Date(2025, 11, 10, 19, 30, 0).getTime(); // 19 Azar 1404
   const storage = options.storage ?? createInMemoryStorage();
+  if (
+    options.welcomeShown !== false &&
+    storage.getString(PERSISTED_STATE_KEY) === undefined
+  ) {
+    savePersistedState(storage, {
+      ...createEmptyPersistedState(),
+      welcomeShown: true,
+    });
+  }
   let apiLevel = options.androidApiLevel ?? 34;
   let permissionGranted = options.notificationPermissionGranted ?? true;
-  let permissionRequestResult = options.permissionRequestResult ?? true;
+  let permissionRequestResult: NotificationPermissionResult =
+    options.permissionRequestResult === false ? 'denied' : 'granted';
+  let pendingNativePauseMs: number | null =
+    options.pendingNativePauseMs ?? null;
 
   const tickListeners = new Set<() => void>();
   const foregroundListeners = new Set<() => void>();
+  const nativePauseListeners = new Set<(pausedAtMs: number) => void>();
 
   const startTimerCalls: number[] = [];
   let stopTimerCalls = 0;
+  let completeTimerCalls = 0;
   const hapticCalls: HapticKind[] = [];
   let permissionRequests = 0;
+  let notificationSettingsOpens = 0;
 
   const notifyTicks = () => {
     for (const cb of Array.from(tickListeners)) {
@@ -71,6 +102,7 @@ export function createTestEnv(
   };
 
   const env: PlatformEnv = {
+    appVersion: '1.1.0',
     clock: {
       nowMs: () => currentNowMs,
       subscribeTick: cb => {
@@ -87,6 +119,10 @@ export function createTestEnv(
       },
     },
     storage,
+    backup: {
+      exportJsonFile: async () => false,
+      pickAndReadJsonFile: async () => null,
+    },
     nativeTimer: {
       startTimer: endTimestampMs => {
         startTimerCalls.push(endTimestampMs);
@@ -94,17 +130,37 @@ export function createTestEnv(
       stopTimer: () => {
         stopTimerCalls += 1;
       },
+      completeTimer: () => {
+        completeTimerCalls += 1;
+      },
+      setKeepScreenAwake: () => {},
       triggerSubtleHaptic: kind => {
         hapticCalls.push(kind);
+      },
+      consumePendingNativePause: async () => {
+        const value = pendingNativePauseMs;
+        pendingNativePauseMs = null;
+        return value;
+      },
+      subscribeNativePause: cb => {
+        nativePauseListeners.add(cb);
+        return () => {
+          nativePauseListeners.delete(cb);
+        };
       },
     },
     permissions: {
       getAndroidApiLevel: () => apiLevel,
       hasNotificationPermission: async () => permissionGranted,
+      areNotificationsEnabled: async () => permissionGranted,
+      isCompletionChannelEnabled: async () => true,
       requestNotificationPermission: async () => {
         permissionRequests += 1;
-        permissionGranted = permissionRequestResult;
+        permissionGranted = permissionRequestResult === 'granted';
         return permissionRequestResult;
+      },
+      openNotificationSettings: async () => {
+        notificationSettingsOpens += 1;
       },
     },
   };
@@ -125,15 +181,28 @@ export function createTestEnv(
         cb();
       }
     },
+    triggerNativePause: pausedAtMs => {
+      pendingNativePauseMs = pausedAtMs;
+      for (const cb of Array.from(nativePauseListeners)) {
+        cb(pausedAtMs);
+      }
+    },
+    setPendingNativePauseMs: pausedAtMs => {
+      pendingNativePauseMs = pausedAtMs;
+    },
+    peekPendingNativePauseMs: () => pendingNativePauseMs,
     startTimerCalls,
     stopTimerCount: () => stopTimerCalls,
+    completeTimerCount: () => completeTimerCalls,
     hapticCalls,
     requestPermissionCalls: () => permissionRequests,
+    openNotificationSettingsCalls: () => notificationSettingsOpens,
     setPermissionGranted: granted => {
       permissionGranted = granted;
     },
-    setPermissionRequestResult: granted => {
-      permissionRequestResult = granted;
+    setPermissionRequestResult: result => {
+      permissionRequestResult =
+        typeof result === 'boolean' ? (result ? 'granted' : 'denied') : result;
     },
     setAndroidApiLevel: level => {
       apiLevel = level;

@@ -1,0 +1,761 @@
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import {
+  FlatList,
+  I18nManager,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  ViewStyle,
+} from 'react-native';
+import { FA } from '../copy/fa';
+import {
+  ShamsiHeatmapMonthRange,
+  SplitHeatmapTileState,
+  buildShamsiHeatmapMonth,
+  getShamsiHeatmapMonthRanges,
+} from '../domain/heatmap';
+import { LogicalDayKey } from '../domain/logicalDay';
+import {
+  LifetimeTotal,
+  PaceMetrics,
+  StreakMetrics,
+  computeLifetimeTotal,
+  computePaceMetrics,
+  computeStreakMetrics,
+} from '../domain/metrics';
+import {
+  formatPersianWeekdayName,
+  formatShamsiShortDate,
+} from '../domain/shamsi';
+import type { AppStackParamList } from '../navigation/AppNavigator';
+import { ScreenShell } from '../navigation/ScreenShell';
+import { useRowzaneState } from '../state/RowzaneState';
+import { COLORS, FONTS, RADII, SPACING } from '../theme/tokens';
+
+const TILE_SIZE = 18;
+const TILE_GAP = 5;
+const MONTH_HEADER_HEIGHT = 24;
+const MONTH_GAP = 14;
+const MAX_EAGER_MONTHS = 12;
+const WEEKDAY_ANCHOR_ROWS = new Set([0, 2, 4, 6]);
+const TILE_HIT_SLOP = 2;
+const TILE_PRESS_RETENTION_OFFSET = 8;
+const HEATMAP_GRID_HEIGHT = MONTH_HEADER_HEIGHT + 7 * TILE_SIZE + 6 * TILE_GAP;
+
+type VisibleTileState = Exclude<SplitHeatmapTileState, 'empty'>;
+
+const PEEK_STATUS_LABELS: Record<VisibleTileState, string> = {
+  completed: FA.rooznegar.statusCompleted,
+  'today-incomplete': FA.rooznegar.statusTodayOpen,
+  missed: FA.rooznegar.statusMissed,
+};
+
+function StatusDot({ active }: { active: boolean }) {
+  return (
+    <View
+      style={[
+        styles.statusDot,
+        active ? styles.statusDotActive : styles.statusDotMuted,
+      ]}
+    />
+  );
+}
+
+function SummaryMetricsRow({
+  streakMetrics,
+  lifetimeTotal,
+}: {
+  streakMetrics: StreakMetrics;
+  lifetimeTotal: LifetimeTotal;
+}) {
+  return (
+    <View style={styles.summaryRow}>
+      <View style={styles.summaryCard} testID="rooznegar-streak-card">
+        <Text style={styles.cardLabel}>{FA.metrics.streakLabel}</Text>
+        <View style={styles.streakValueRow}>
+          <StatusDot active={streakMetrics.currentStreak > 0} />
+          <Text style={styles.summaryValue} testID="rooznegar-streak-value">
+            {FA.metrics.daysCount(streakMetrics.currentStreak)}
+          </Text>
+        </View>
+        {streakMetrics.showBestStreak && (
+          <Text style={styles.summarySubtext} testID="rooznegar-best-streak">
+            {FA.metrics.bestStreak(streakMetrics.bestStreak)}
+          </Text>
+        )}
+      </View>
+
+      <View style={styles.summaryCard} testID="rooznegar-lifetime-card">
+        <Text style={styles.cardLabel}>{FA.metrics.lifetimeTotalLabel}</Text>
+        <Text style={styles.lifetimeValue} testID="rooznegar-lifetime-value">
+          {FA.metrics.hoursCount(lifetimeTotal.totalHours)}
+        </Text>
+        <Text
+          style={styles.summarySubtext}
+          testID="rooznegar-lifetime-subtitle"
+        >
+          {lifetimeTotal.totalHours > 0 &&
+          lifetimeTotal.firstCompletedShamsiDate !== null
+            ? FA.metrics.sinceShamsiDate(lifetimeTotal.firstCompletedShamsiDate)
+            : FA.metrics.lifetimeEmptySubtitle}
+        </Text>
+      </View>
+    </View>
+  );
+}
+
+function PaceCard({ paceMetrics }: { paceMetrics: PaceMetrics }) {
+  return (
+    <View style={styles.card} testID="rooznegar-pace-card">
+      <View style={styles.paceHeaderRow}>
+        <Text style={styles.cardLabel}>{FA.metrics.paceLabel}</Text>
+        {paceMetrics.mode === 'annualized' && (
+          <View style={styles.pacePill} testID="rooznegar-pace-pill">
+            <Text style={styles.pacePillText}>
+              {FA.metrics.paceWindowSummary(
+                paceMetrics.completedInWindow,
+                paceMetrics.windowDays,
+              )}
+            </Text>
+          </View>
+        )}
+      </View>
+
+      <Text style={styles.paceValue} testID="rooznegar-pace-value">
+        {paceMetrics.mode === 'calibration'
+          ? FA.metrics.calibrationFull(paceMetrics.elapsedDays)
+          : FA.metrics.annualizedPace(paceMetrics.hoursPerYear)}
+      </Text>
+
+      <Text style={styles.paceExplanation} testID="rooznegar-pace-explanation">
+        {paceMetrics.mode === 'calibration'
+          ? FA.rooznegar.paceCalibrationNote
+          : FA.rooznegar.paceAnnualizedNote(paceMetrics.windowDays)}
+      </Text>
+    </View>
+  );
+}
+
+function HeatmapPeekBar({
+  dayKey,
+  status,
+}: {
+  dayKey: LogicalDayKey;
+  status: VisibleTileState;
+}) {
+  return (
+    <View style={styles.peekBar} testID="heatmap-peek-bar">
+      <View style={styles.peekPrimary}>
+        <StatusDot active={status === 'completed'} />
+        <Text style={styles.peekDate} testID="heatmap-peek-date">
+          {formatShamsiShortDate(dayKey)}
+        </Text>
+        <Text style={styles.peekSeparator}>·</Text>
+        <Text
+          style={[
+            styles.peekStatus,
+            status === 'completed' && styles.peekStatusCompleted,
+          ]}
+          testID="heatmap-peek-status"
+        >
+          {PEEK_STATUS_LABELS[status]}
+        </Text>
+      </View>
+      <Text style={styles.peekWeekday} testID="heatmap-peek-weekday">
+        {formatPersianWeekdayName(dayKey)}
+      </Text>
+    </View>
+  );
+}
+
+const HeatmapTile = React.memo(function HeatmapTileImpl({
+  logicalDayKey,
+  state,
+  selected,
+  onPress,
+}: {
+  logicalDayKey: LogicalDayKey;
+  state: VisibleTileState;
+  selected: boolean;
+  onPress: (dayKey: LogicalDayKey) => void;
+}) {
+  return (
+    <Pressable
+      onPress={() => onPress(logicalDayKey)}
+      hitSlop={TILE_HIT_SLOP}
+      pressRetentionOffset={TILE_PRESS_RETENTION_OFFSET}
+      accessibilityRole="button"
+      accessibilityLabel={PEEK_STATUS_LABELS[state]}
+      accessibilityState={{ selected }}
+      style={
+        selected
+          ? [styles.tile, TILE_STATE_STYLES[state], styles.tileSelected]
+          : [styles.tile, TILE_STATE_STYLES[state]]
+      }
+      testID={`rooznegar-heatmap-cell-${logicalDayKey}`}
+    />
+  );
+});
+
+function HeatmapMonthGap() {
+  return <View style={styles.monthGap} />;
+}
+
+const FullShamsiHeatmap = React.memo(function FullShamsiHeatmapImpl({
+  monthRanges,
+  completedSet,
+  todayKey,
+}: {
+  monthRanges: ShamsiHeatmapMonthRange[];
+  completedSet: Set<LogicalDayKey>;
+  todayKey: LogicalDayKey;
+}) {
+  const [selectedDayKey, setSelectedDayKey] = useState<LogicalDayKey | null>(
+    null,
+  );
+  const [gridReady, setGridReady] = useState(false);
+  const scrollViewRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const hasAnchoredScrollRef = useRef(false);
+
+  useEffect(() => {
+    const rafId = requestAnimationFrame(() => {
+      setGridReady(true);
+    });
+    return () => {
+      cancelAnimationFrame(rafId);
+    };
+  }, []);
+
+  const handleHeatmapContentSizeChange = useCallback(() => {
+    if (!I18nManager.isRTL && !hasAnchoredScrollRef.current) {
+      hasAnchoredScrollRef.current = true;
+      scrollViewRef.current?.scrollToEnd({ animated: false });
+    }
+  }, []);
+
+  const handleTilePress = useCallback((dayKey: LogicalDayKey) => {
+    setSelectedDayKey(prev => (prev === dayKey ? null : dayKey));
+  }, []);
+
+  const peekDayKey =
+    selectedDayKey !== null && selectedDayKey <= todayKey
+      ? selectedDayKey
+      : todayKey;
+
+  const peekStatus: VisibleTileState = completedSet.has(peekDayKey)
+    ? 'completed'
+    : peekDayKey === todayKey
+    ? 'today-incomplete'
+    : 'missed';
+
+  const virtualMonths = useMemo(() => {
+    if (monthRanges.length <= MAX_EAGER_MONTHS) {
+      return null;
+    }
+
+    // FlatList's offset calculations follow the native layout direction.
+    const ranges = I18nManager.isRTL ? monthRanges : [...monthRanges].reverse();
+    let offset = 0;
+    return ranges.map((range, index) => {
+      const width = Math.max(
+        60,
+        range.weekCount * (TILE_SIZE + TILE_GAP) - TILE_GAP,
+      );
+      const layout = { index, offset, length: width };
+      offset += width + MONTH_GAP;
+      return { range, layout };
+    });
+  }, [monthRanges]);
+
+  function renderMonth(range: ShamsiHeatmapMonthRange, width?: number) {
+    const month = buildShamsiHeatmapMonth(range, todayKey, completedSet);
+    return (
+      <View
+        key={`${month.year}-${month.month}`}
+        style={[styles.monthBlock, width !== undefined && { width }]}
+        testID={`rooznegar-heatmap-month-${month.year}-${month.month}`}
+      >
+        <Text
+          style={styles.monthHeader}
+          testID={`rooznegar-month-header-${month.year}-${month.month}`}
+        >
+          {month.label}
+        </Text>
+        <View style={styles.weeksRow}>
+          {month.weeks.map(week => (
+            <View key={week.weekStartKey} style={styles.weekCol}>
+              {week.cells.map(cell =>
+                cell.state === 'empty' ? (
+                  <View
+                    key={cell.logicalDayKey}
+                    style={[styles.tile, styles.tileEmpty]}
+                    testID={`rooznegar-heatmap-empty-${cell.logicalDayKey}`}
+                  />
+                ) : (
+                  <HeatmapTile
+                    key={cell.logicalDayKey}
+                    logicalDayKey={cell.logicalDayKey}
+                    state={cell.state}
+                    selected={selectedDayKey === cell.logicalDayKey}
+                    onPress={handleTilePress}
+                  />
+                ),
+              )}
+            </View>
+          ))}
+        </View>
+      </View>
+    );
+  }
+
+  return (
+    <View style={styles.card} testID="rooznegar-heatmap-card">
+      <HeatmapPeekBar dayKey={peekDayKey} status={peekStatus} />
+
+      <View style={styles.heatmapBody}>
+        <View
+          style={styles.weekdayAnchorsCol}
+          testID="rooznegar-weekday-anchors"
+        >
+          <View style={styles.monthHeaderSpacer} />
+          <View style={styles.weekCol}>
+            {FA.metrics.weekdayShort.map((letter, rowIndex) => (
+              <View key={letter} style={styles.weekdayAnchorBox}>
+                {WEEKDAY_ANCHOR_ROWS.has(rowIndex) && (
+                  <Text style={styles.weekdayAnchorText}>{letter}</Text>
+                )}
+              </View>
+            ))}
+          </View>
+        </View>
+
+        {!gridReady ? (
+          <View style={styles.heatmapPlaceholder} />
+        ) : virtualMonths ? (
+          <FlatList
+            horizontal
+            nestedScrollEnabled
+            showsHorizontalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            data={virtualMonths}
+            initialScrollIndex={
+              I18nManager.isRTL ? 0 : virtualMonths.length - 1
+            }
+            keyExtractor={({ range }) => range.lastDayKey}
+            getItemLayout={(_, index) => virtualMonths[index].layout}
+            renderItem={({ item }) =>
+              renderMonth(item.range, item.layout.length)
+            }
+            ItemSeparatorComponent={HeatmapMonthGap}
+            style={I18nManager.isRTL ? styles.rtl : styles.ltr}
+            testID="rooznegar-heatmap-scroll"
+          />
+        ) : (
+          <ScrollView
+            ref={scrollViewRef}
+            horizontal
+            nestedScrollEnabled
+            keyboardShouldPersistTaps="handled"
+            showsHorizontalScrollIndicator={false}
+            onContentSizeChange={handleHeatmapContentSizeChange}
+            contentContainerStyle={styles.monthsScrollContent}
+            testID="rooznegar-heatmap-scroll"
+          >
+            {monthRanges.map(range => renderMonth(range))}
+          </ScrollView>
+        )}
+      </View>
+
+      <View style={styles.legendRow} testID="rooznegar-heatmap-legend">
+        <View style={styles.legendItems}>
+          <View style={styles.legendItem}>
+            <View style={[styles.legendTile, styles.tileCompleted]} />
+            <Text style={styles.legendLabel}>
+              {FA.rooznegar.legendCompleted}
+            </Text>
+          </View>
+          <View style={styles.legendItem}>
+            <View style={[styles.legendTile, styles.tileTodayIncomplete]} />
+            <Text style={styles.legendLabel}>{FA.rooznegar.legendToday}</Text>
+          </View>
+          <View style={styles.legendItem}>
+            <View style={[styles.legendTile, styles.tileMissed]} />
+            <Text style={styles.legendLabel}>{FA.rooznegar.legendEmpty}</Text>
+          </View>
+        </View>
+        <Text style={styles.legendHint}>{FA.rooznegar.tapToPeekHint}</Text>
+      </View>
+    </View>
+  );
+});
+
+function LogicalDayNote() {
+  return (
+    <View style={styles.card} testID="rooznegar-logical-day-note">
+      <Text style={styles.noteText}>
+        <Text style={styles.noteLead}>{FA.rooznegar.logicalDayNoteLead}</Text>{' '}
+        {FA.rooznegar.logicalDayNoteBody}
+      </Text>
+    </View>
+  );
+}
+
+export function RooznegarScreen({
+  navigation,
+}: NativeStackScreenProps<AppStackParamList, 'Rooznegar'>) {
+  const { persistedState, timerView } = useRowzaneState();
+  const todayKey = timerView.displayLogicalDayKey;
+
+  const streakMetrics = useMemo(
+    () => computeStreakMetrics(persistedState.completedDays, todayKey),
+    [persistedState.completedDays, todayKey],
+  );
+
+  const lifetimeTotal = useMemo(
+    () => computeLifetimeTotal(persistedState.completedDays),
+    [persistedState.completedDays],
+  );
+
+  const paceMetrics = useMemo(
+    () => computePaceMetrics(persistedState.completedDays, todayKey),
+    [persistedState.completedDays, todayKey],
+  );
+
+  const monthRanges = useMemo(
+    () => getShamsiHeatmapMonthRanges(persistedState.completedDays, todayKey),
+    [persistedState.completedDays, todayKey],
+  );
+
+  const completedSet = useMemo(
+    () => new Set(persistedState.completedDays),
+    [persistedState.completedDays],
+  );
+
+  return (
+    <ScreenShell
+      title={FA.metrics.heatmapLabel}
+      titleTestID="rooznegar-title"
+      onBack={navigation.goBack}
+    >
+      <ScrollView
+        style={styles.scrollView}
+        contentContainerStyle={styles.scrollContent}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+        testID="rooznegar-screen"
+      >
+        <SummaryMetricsRow
+          streakMetrics={streakMetrics}
+          lifetimeTotal={lifetimeTotal}
+        />
+        <PaceCard paceMetrics={paceMetrics} />
+        <FullShamsiHeatmap
+          monthRanges={monthRanges}
+          completedSet={completedSet}
+          todayKey={todayKey}
+        />
+        <LogicalDayNote />
+      </ScrollView>
+    </ScreenShell>
+  );
+}
+
+const styles = StyleSheet.create({
+  scrollView: {
+    flex: 1,
+  },
+  scrollContent: {
+    direction: 'rtl',
+    paddingHorizontal: SPACING.lg,
+    paddingBottom: SPACING.xl,
+    gap: SPACING.md,
+  },
+  summaryRow: {
+    direction: 'rtl',
+    flexDirection: 'row',
+    gap: SPACING.md,
+  },
+  summaryCard: {
+    flex: 1,
+    direction: 'rtl',
+    backgroundColor: COLORS.surface,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: RADII.card,
+    padding: SPACING.md,
+    alignItems: 'flex-start',
+    gap: SPACING.xs,
+  },
+  card: {
+    direction: 'rtl',
+    backgroundColor: COLORS.surface,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: RADII.card,
+    padding: SPACING.md,
+    gap: SPACING.sm,
+  },
+  cardLabel: {
+    color: COLORS.textMuted,
+    fontFamily: FONTS.regular,
+    fontSize: 13,
+    writingDirection: 'rtl',
+  },
+  streakValueRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.sm,
+    marginTop: 2,
+  },
+  statusDot: {
+    width: 8,
+    height: 8,
+    borderRadius: RADII.pill,
+  },
+  statusDotActive: {
+    backgroundColor: COLORS.accent,
+  },
+  statusDotMuted: {
+    backgroundColor: COLORS.border,
+  },
+  summaryValue: {
+    color: COLORS.textPrimary,
+    fontFamily: FONTS.bold,
+    fontSize: 22,
+    writingDirection: 'rtl',
+  },
+  lifetimeValue: {
+    color: COLORS.accent,
+    fontFamily: FONTS.bold,
+    fontSize: 22,
+    writingDirection: 'rtl',
+    marginTop: 2,
+  },
+  summarySubtext: {
+    color: COLORS.textMuted,
+    fontFamily: FONTS.regular,
+    fontSize: 12,
+    lineHeight: 18,
+    writingDirection: 'rtl',
+  },
+  paceHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: SPACING.sm,
+  },
+  pacePill: {
+    backgroundColor: COLORS.bg,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: RADII.pill,
+    paddingHorizontal: SPACING.sm + 2,
+    paddingVertical: SPACING.xs,
+  },
+  pacePillText: {
+    color: COLORS.textMuted,
+    fontFamily: FONTS.regular,
+    fontSize: 11.5,
+    writingDirection: 'rtl',
+  },
+  paceValue: {
+    color: COLORS.textPrimary,
+    fontFamily: FONTS.bold,
+    fontSize: 22,
+    writingDirection: 'rtl',
+  },
+  paceExplanation: {
+    color: COLORS.textMuted,
+    fontFamily: FONTS.regular,
+    fontSize: 13,
+    lineHeight: 21,
+    writingDirection: 'rtl',
+  },
+  peekBar: {
+    direction: 'rtl',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: COLORS.bg,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: RADII.button,
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.sm + 2,
+    gap: SPACING.sm,
+  },
+  peekPrimary: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.xs + 2,
+  },
+  peekDate: {
+    color: COLORS.textPrimary,
+    fontFamily: FONTS.semiBold,
+    fontSize: 14,
+    writingDirection: 'rtl',
+  },
+  peekSeparator: {
+    color: COLORS.textMuted,
+    fontFamily: FONTS.regular,
+    fontSize: 13,
+  },
+  peekStatus: {
+    color: COLORS.textMuted,
+    fontFamily: FONTS.regular,
+    fontSize: 13,
+    writingDirection: 'rtl',
+  },
+  peekStatusCompleted: {
+    color: COLORS.accent,
+  },
+  peekWeekday: {
+    color: COLORS.textMuted,
+    fontFamily: FONTS.regular,
+    fontSize: 13,
+    writingDirection: 'rtl',
+  },
+  heatmapBody: {
+    direction: 'rtl',
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: SPACING.sm,
+    marginTop: SPACING.xs,
+  },
+  heatmapPlaceholder: {
+    flex: 1,
+    height: HEATMAP_GRID_HEIGHT,
+  },
+  weekdayAnchorsCol: {
+    alignItems: 'center',
+  },
+  monthHeaderSpacer: {
+    height: MONTH_HEADER_HEIGHT,
+  },
+  weekdayAnchorBox: {
+    height: TILE_SIZE,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  weekdayAnchorText: {
+    color: COLORS.textMuted,
+    fontFamily: FONTS.regular,
+    fontSize: 11,
+    lineHeight: TILE_SIZE,
+    writingDirection: 'rtl',
+  },
+  monthsScrollContent: {
+    direction: 'rtl',
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: MONTH_GAP,
+  },
+  rtl: { direction: 'rtl' },
+  ltr: { direction: 'ltr' },
+  monthGap: { width: MONTH_GAP },
+  monthBlock: {
+    direction: 'rtl',
+    alignItems: 'flex-start',
+  },
+  monthHeader: {
+    height: MONTH_HEADER_HEIGHT,
+    color: COLORS.textMuted,
+    fontFamily: FONTS.regular,
+    fontSize: 12,
+    writingDirection: 'rtl',
+  },
+  weeksRow: {
+    flexDirection: 'row',
+    gap: TILE_GAP,
+  },
+  weekCol: {
+    gap: TILE_GAP,
+  },
+  tile: {
+    width: TILE_SIZE,
+    height: TILE_SIZE,
+    borderRadius: RADII.tile,
+  },
+  tileCompleted: {
+    backgroundColor: COLORS.accent,
+  },
+  tileTodayIncomplete: {
+    backgroundColor: COLORS.bg,
+    borderWidth: 1.5,
+    borderColor: COLORS.accent,
+  },
+  tileMissed: {
+    backgroundColor: COLORS.bg,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+  },
+  tileEmpty: {
+    backgroundColor: 'transparent',
+  },
+  tileSelected: {
+    borderWidth: 2,
+    borderColor: COLORS.textPrimary,
+  },
+  legendRow: {
+    direction: 'rtl',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: SPACING.sm,
+    marginTop: SPACING.xs,
+    flexWrap: 'wrap',
+  },
+  legendItems: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.md,
+  },
+  legendItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.xs + 2,
+  },
+  legendTile: {
+    width: 11,
+    height: 11,
+    borderRadius: 3,
+  },
+  legendLabel: {
+    color: COLORS.textMuted,
+    fontFamily: FONTS.regular,
+    fontSize: 11.5,
+    writingDirection: 'rtl',
+  },
+  legendHint: {
+    color: COLORS.textMuted,
+    fontFamily: FONTS.regular,
+    fontSize: 11.5,
+    writingDirection: 'rtl',
+  },
+  noteText: {
+    color: COLORS.textMuted,
+    fontFamily: FONTS.regular,
+    fontSize: 12.5,
+    lineHeight: 20,
+    writingDirection: 'rtl',
+  },
+  noteLead: {
+    color: COLORS.textPrimary,
+    fontFamily: FONTS.semiBold,
+  },
+});
+
+const TILE_STATE_STYLES: Record<VisibleTileState, ViewStyle> = {
+  completed: styles.tileCompleted,
+  'today-incomplete': styles.tileTodayIncomplete,
+  missed: styles.tileMissed,
+};

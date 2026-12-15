@@ -19,7 +19,7 @@ A single uninterrupted start-to-pause or start-to-complete interval of the timer
 _Avoid_: Session, run, interval, `جلسه`
 
 **Completed Day** (`روز روشن`):
-A Logical Day whose Daily Hour reached 60 minutes, locking further timer activity until the next Logical Day starts at 04:00.
+A Logical Day whose Daily Hour reached 60 minutes, locking further timer activity until the next Logical Day starts at 04:00 unless the user explicitly undoes today's completion before 04:00 (prior Completed Days are immutable).
 _Avoid_: Done day, finished day, logged day, `روز ثبت‌شده`
 
 **Focus Mode** (`هنگام نشست`):
@@ -35,6 +35,10 @@ _Avoid_: Chain, run, count, `تداوم`
 **Best Streak** (`بهترین`):
 The user's highest historical Streak, shown muted beneath the current Streak only when strictly greater than the current Streak.
 _Avoid_: High score, record, `بهترین رکورد`
+
+**Lifetime Total** (`مجموعِ تو`):
+The cumulative count of all Completed Days (total dedicated hours) since the user's first Completed Day.
+_Avoid_: Total score, all-time count, `کل ساعات`
 
 **Calibration Period** (`سنجش روند`):
 The first 7 elapsed Logical Days starting from the user's first Completed Day, during which progress is shown as `X از ۷ روز` instead of a yearly projection.

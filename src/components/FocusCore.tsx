@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { FA } from '../copy/fa';
 import { formatCountdown } from '../domain/persian';
 import { TimerPhase } from '../domain/timer';
@@ -7,21 +7,27 @@ import { COLORS, FONTS, RADII, SPACING } from '../theme/tokens';
 import { AmberSlit } from './AmberSlit';
 
 interface FocusCoreProps {
+  hint: string;
+  hintOpacity?: Animated.Value | number;
   phase: TimerPhase;
   elapsedSeconds: number;
   remainingSeconds: number;
   progress: number;
   onPrimaryPress: () => void;
   onResetPress: () => void;
+  onUndoPress: () => void;
 }
 
 export function FocusCore({
+  hint,
+  hintOpacity = 1,
   phase,
   elapsedSeconds,
   remainingSeconds,
   progress,
   onPrimaryPress,
   onResetPress,
+  onUndoPress,
 }: FocusCoreProps) {
   const isRunning = phase === 'running';
   const isCompleted = phase === 'completed';
@@ -33,8 +39,31 @@ export function FocusCore({
         ? FA.actions.resume
         : FA.actions.start;
 
+  const secondaryAction = showReset
+    ? {
+        label: FA.actions.reset,
+        testID: 'reset-action-button',
+        onPress: onResetPress,
+      }
+    : isCompleted
+      ? {
+          label: FA.actions.undoToday,
+          testID: 'undo-today-button',
+          onPress: onUndoPress,
+        }
+      : null;
+
   return (
     <View style={styles.container} testID="focus-core">
+      <Animated.Text
+        style={[styles.hint, { opacity: hintOpacity }]}
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        accessibilityState={{ disabled: isRunning }}
+        testID="spoken-hint">
+        {hint}
+      </Animated.Text>
+
       <AmberSlit progress={progress} />
 
       <Text style={styles.countdown} testID="countdown-display">
@@ -66,16 +95,16 @@ export function FocusCore({
       )}
 
       <View style={styles.resetSlot}>
-        {showReset && (
+        {secondaryAction && (
           <Pressable
-            onPress={onResetPress}
+            onPress={secondaryAction.onPress}
             style={({ pressed }) => [
               styles.resetButton,
               pressed && styles.buttonPressed,
             ]}
             accessibilityRole="button"
-            testID="reset-action-button">
-            <Text style={styles.resetButtonText}>{FA.actions.reset}</Text>
+            testID={secondaryAction.testID}>
+            <Text style={styles.resetButtonText}>{secondaryAction.label}</Text>
           </Pressable>
         )}
       </View>
@@ -89,6 +118,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: SPACING.lg,
+  },
+  hint: {
+    color: COLORS.textMuted,
+    fontFamily: FONTS.regular,
+    fontSize: 14,
+    lineHeight: 22,
+    textAlign: 'center',
+    writingDirection: 'rtl',
+    marginBottom: SPACING.md,
   },
   countdown: {
     color: COLORS.textPrimary,

@@ -5,6 +5,7 @@ import {
 } from '../../src/domain/logicalDay';
 import { formatCountdown, toPersianDigits } from '../../src/domain/persian';
 import {
+  formatPersianWeekdayName,
   formatShamsiShortDate,
   getSaturdayFirstWeekday,
   gregorianToJalaali,
@@ -82,5 +83,19 @@ describe('shamsi calendar converter', () => {
     expect(getSaturdayFirstWeekday('2025-12-10')).toBe(4);
     // 2025-12-12 is Friday
     expect(getSaturdayFirstWeekday('2025-12-12')).toBe(6);
+  });
+});
+
+describe('formatPersianWeekdayName', () => {
+  test.each([
+    ['2025-12-06', 'شنبه'],
+    ['2025-12-07', 'یکشنبه'],
+    ['2025-12-08', 'دوشنبه'],
+    ['2025-12-09', 'سه‌شنبه'],
+    ['2025-12-10', 'چهارشنبه'],
+    ['2025-12-11', 'پنجشنبه'],
+    ['2025-12-12', 'جمعه'],
+  ])('formats the weekday of %s as %s', (key, name) => {
+    expect(formatPersianWeekdayName(key)).toBe(name);
   });
 });

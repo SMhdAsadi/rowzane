@@ -1,6 +1,12 @@
 import { AppState, PermissionsAndroid, Platform } from 'react-native';
+import { version } from '../../package.json';
 import { KeyValueStorage, createMmkvStorage } from '../storage/mmkv';
-import { NativeTimerAdapter, createNativeTimerAdapter } from './timerModule';
+import { BackupAdapter, nativeBackup } from './backupModule';
+import {
+  NativeTimerAdapter,
+  createNativeTimerAdapter,
+  getRowzaneNativeModule,
+} from './timerModule';
 
 export interface ClockAdapter {
   nowMs(): number;
@@ -8,21 +14,40 @@ export interface ClockAdapter {
   subscribeForeground(callback: () => void): () => void;
 }
 
+export type NotificationPermissionResult =
+  | 'granted'
+  | 'denied'
+  | 'never_ask_again'
+  | 'unconfirmed';
+
 export interface PermissionsAdapter {
   getAndroidApiLevel(): number;
   hasNotificationPermission(): Promise<boolean>;
-  requestNotificationPermission(): Promise<boolean>;
+  requestNotificationPermission(): Promise<NotificationPermissionResult>;
+  areNotificationsEnabled(): Promise<boolean>;
+  isCompletionChannelEnabled(): Promise<boolean>;
+  openNotificationSettings(): Promise<void>;
 }
 
 export interface PlatformEnv {
+  appVersion: string;
   clock: ClockAdapter;
   storage: KeyValueStorage;
   nativeTimer: NativeTimerAdapter;
   permissions: PermissionsAdapter;
+  backup: BackupAdapter;
 }
 
 export function createProductionPlatformEnv(): PlatformEnv {
+  const getNotificationModule = () => {
+    const module = getRowzaneNativeModule();
+    if (!module) {
+      throw new Error('Android notification module is unavailable');
+    }
+    return module;
+  };
   return {
+    appVersion: getRowzaneNativeModule()?.appVersion ?? version,
     clock: {
       nowMs: () => Date.now(),
       subscribeTick: (callback, intervalMs) => {
@@ -42,6 +67,7 @@ export function createProductionPlatformEnv(): PlatformEnv {
     },
     storage: createMmkvStorage(),
     nativeTimer: createNativeTimerAdapter(),
+    backup: nativeBackup,
     permissions: {
       getAndroidApiLevel: () =>
         Platform.OS === 'android' ? Number(Platform.Version) : 0,
@@ -55,12 +81,30 @@ export function createProductionPlatformEnv(): PlatformEnv {
       },
       requestNotificationPermission: async () => {
         if (Platform.OS !== 'android' || Number(Platform.Version) < 33) {
-          return true;
+          return PermissionsAndroid.RESULTS.GRANTED;
         }
+        const wasAskable =
+          await getNotificationModule().shouldShowNotificationPermissionRationale();
         const result = await PermissionsAndroid.request(
           PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS,
         );
-        return result === PermissionsAndroid.RESULTS.GRANTED;
+        // Android can leave an untouched permission unchanged when a prompt is
+        // dismissed. React Native reports the same result for permanent denial.
+        return result === 'never_ask_again' && !wasAskable
+          ? 'unconfirmed'
+          : result;
+      },
+      areNotificationsEnabled: async () => {
+        if (Platform.OS !== 'android') {
+          return false;
+        }
+        return getNotificationModule().areNotificationsEnabled();
+      },
+      isCompletionChannelEnabled: async () =>
+        Platform.OS === 'android' &&
+        getNotificationModule().isCompletionChannelEnabled(),
+      openNotificationSettings: async () => {
+        await getNotificationModule().openNotificationSettings();
       },
     },
   };

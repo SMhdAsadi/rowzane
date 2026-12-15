@@ -2,6 +2,7 @@ import React from 'react';
 import ReactTestRenderer from 'react-test-renderer';
 import App from '../App';
 import { savePersistedState } from '../src/storage/mmkv';
+import { createEmptyPersistedState } from '../src/storage/schema';
 import {
   createInMemoryStorage,
   createTestEnv,
@@ -23,11 +24,11 @@ describe('Slice 07: Streak and Best Streak Metric Card', () => {
     });
 
     expect(getTextContent(findByTestId(renderer.root, 'streak-value'))).toBe(
-      '۰ روز',
+      '۰ روز پیوستگی',
     );
     expect(queryByTestId(renderer.root, 'best-streak-value')).toBeNull();
     expect(getTextContent(findByTestId(renderer.root, 'pace-value'))).toBe(
-      'سنجش روند (۰ از ۷ روز)',
+      'سنجش روند (۰ از ۷)',
     );
 
     await ReactTestRenderer.act(async () => {
@@ -38,10 +39,11 @@ describe('Slice 07: Streak and Best Streak Metric Card', () => {
   test('preserves streak while today is open and increments live on completion', async () => {
     const storage = createInMemoryStorage();
     savePersistedState(storage, {
-      schemaVersion: 1,
+      ...createEmptyPersistedState(),
       completedDays: ['2025-12-08', '2025-12-09'],
       activeDay: null,
       notificationPrePromptShown: true,
+      welcomeShown: true,
     });
 
     const testEnv = createTestEnv({
@@ -55,18 +57,18 @@ describe('Slice 07: Streak and Best Streak Metric Card', () => {
     });
 
     expect(getTextContent(findByTestId(renderer.root, 'streak-value'))).toBe(
-      '۲ روز',
+      '۲ روز پیوستگی',
     );
     expect(queryByTestId(renderer.root, 'best-streak-value')).toBeNull();
 
-    // Complete today's hour -> increments immediately to ۳ روز
+    // Complete today's hour -> increments immediately to ۳ روز پیوستگی
     await pressTestId(renderer.root, 'primary-action-button');
     await ReactTestRenderer.act(async () => {
       testEnv.advanceMs(3600 * 1000);
     });
 
     expect(getTextContent(findByTestId(renderer.root, 'streak-value'))).toBe(
-      '۳ روز',
+      '۳ روز پیوستگی',
     );
 
     await ReactTestRenderer.act(async () => {
@@ -77,10 +79,11 @@ describe('Slice 07: Streak and Best Streak Metric Card', () => {
   test('shows muted بهترین: X روز only when bestStreak > currentStreak', async () => {
     const storage = createInMemoryStorage();
     savePersistedState(storage, {
-      schemaVersion: 1,
+      ...createEmptyPersistedState(),
       completedDays: ['2025-12-01', '2025-12-02', '2025-12-03', '2025-12-10'],
       activeDay: null,
       notificationPrePromptShown: true,
+      welcomeShown: true,
     });
 
     const testEnv = createTestEnv({
@@ -118,7 +121,7 @@ describe('Slice 07: Streak and Best Streak Metric Card', () => {
     });
 
     expect(getTextContent(findByTestId(renderer.root, 'pace-value'))).toBe(
-      'سنجش روند (۰ از ۷ روز)',
+      'سنجش روند (۰ از ۷)',
     );
 
     await pressTestId(renderer.root, 'primary-action-button');
@@ -127,7 +130,7 @@ describe('Slice 07: Streak and Best Streak Metric Card', () => {
     });
 
     expect(getTextContent(findByTestId(renderer.root, 'pace-value'))).toBe(
-      'سنجش روند (۱ از ۷ روز)',
+      'سنجش روند (۱ از ۷)',
     );
 
     await ReactTestRenderer.act(async () => {
@@ -136,10 +139,11 @@ describe('Slice 07: Streak and Best Streak Metric Card', () => {
 
     // Day 8 with 4 completions in first 7 days -> round((4/7)*365) = 209 ساعت در سال
     savePersistedState(storage, {
-      schemaVersion: 1,
+      ...createEmptyPersistedState(),
       completedDays: ['2025-12-01', '2025-12-02', '2025-12-04', '2025-12-06'],
       activeDay: null,
       notificationPrePromptShown: true,
+      welcomeShown: true,
     });
     const testEnv2 = createTestEnv({
       initialNowMs: new Date(2025, 11, 8, 10, 0, 0).getTime(),

@@ -14,6 +14,8 @@ export interface PersistedState {
   completedDays: LogicalDayKey[];
   activeDay: ActiveDayState | null;
   notificationPrePromptShown: boolean;
+  welcomeShown: boolean;
+  keepScreenAwake: boolean;
 }
 
 export function createEmptyPersistedState(): PersistedState {
@@ -22,6 +24,8 @@ export function createEmptyPersistedState(): PersistedState {
     completedDays: [],
     activeDay: null,
     notificationPrePromptShown: false,
+    welcomeShown: false,
+    keepScreenAwake: false,
   };
 }
 
@@ -60,10 +64,22 @@ export function normalizePersistedState(raw: unknown): PersistedState {
     }
   }
 
+  const notificationPrePromptShown = obj.notificationPrePromptShown === true;
+  const hasLegacyFootprint =
+    completedDays.length > 0 ||
+    activeDay !== null ||
+    notificationPrePromptShown;
+  const welcomeShown =
+    typeof obj.welcomeShown === 'boolean'
+      ? obj.welcomeShown
+      : hasLegacyFootprint;
+
   return {
     schemaVersion: CURRENT_SCHEMA_VERSION,
     completedDays,
     activeDay,
-    notificationPrePromptShown: obj.notificationPrePromptShown === true,
+    notificationPrePromptShown,
+    welcomeShown,
+    keepScreenAwake: obj.keepScreenAwake === true,
   };
 }

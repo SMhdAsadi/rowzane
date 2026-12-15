@@ -1,6 +1,6 @@
 {
   "name": "ir.rowzane.app",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "scripts": {
     "android": "react-native run-android --appIdSuffix debug",
@@ -27,11 +27,14 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@react-navigation/native": "^7.5.3",
+    "@react-navigation/native-stack": "^7.21.2",
     "react": "19.3.0",
     "react-native": "0.89.0",
     "react-native-mmkv": "^4.3.2",
     "react-native-nitro-modules": "^0.37.2",
     "react-native-safe-area-context": "^5.5.2",
+    "react-native-screens": "^4.31.0",
     "react-native-svg": "^15.16.2"
   },
   "devDependencies": {
