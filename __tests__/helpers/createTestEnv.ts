@@ -102,7 +102,7 @@ export function createTestEnv(
   };
 
   const env: PlatformEnv = {
-    appVersion: '1.0.0',
+    appVersion: '1.1.0',
     clock: {
       nowMs: () => currentNowMs,
       subscribeTick: cb => {
