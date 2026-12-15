@@ -69,6 +69,34 @@ test('lets an Android 13+ user decline once and later grant from Settings', asyn
   );
 });
 
+test('offers Android Settings without redirecting after an ambiguous permission result', async () => {
+  await withSettings(
+    { notificationPermissionGranted: false },
+    async (root, controls) => {
+      controls.setPermissionRequestResult('unconfirmed');
+      await pressTestId(root, 'settings-notification-button');
+      expect(controls.openNotificationSettingsCalls()).toBe(0);
+      expect(notificationStatus(root)).toBe('خاموش');
+
+      await pressTestId(root, 'settings-notification-system-button');
+      expect(controls.openNotificationSettingsCalls()).toBe(1);
+    },
+  );
+});
+
+test('recovers a disabled completion channel without requesting app permission', async () => {
+  await withSettings({}, async (root, controls) => {
+    await ReactTestRenderer.act(async () => {
+      controls.env.permissions.isCompletionChannelEnabled = async () => false;
+      controls.triggerForeground();
+    });
+    expect(notificationStatus(root)).toBe('خاموش');
+    await pressTestId(root, 'settings-notification-button');
+    expect(controls.requestPermissionCalls()).toBe(0);
+    expect(controls.openNotificationSettingsCalls()).toBe(1);
+  });
+});
+
 test.each([
   { api: 33, enabled: true, blocked: false, requests: 0 },
   { api: 33, enabled: false, blocked: true, requests: 1 },

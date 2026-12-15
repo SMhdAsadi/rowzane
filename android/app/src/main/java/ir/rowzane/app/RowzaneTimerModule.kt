@@ -1,5 +1,7 @@
 package ir.rowzane.app
 
+import android.Manifest
+import android.app.NotificationManager
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
@@ -33,6 +35,29 @@ class RowzaneTimerModule(
   }
 
   @ReactMethod
+  fun isCompletionChannelEnabled(promise: Promise) {
+    val channel = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+      NotificationManagerCompat.from(reactApplicationContext)
+        .getNotificationChannel(TimerNotifications.COMPLETE_CHANNEL_ID)
+    } else {
+      null
+    }
+    promise.resolve(channel?.importance != NotificationManager.IMPORTANCE_NONE)
+  }
+
+  @ReactMethod
+  fun shouldShowNotificationPermissionRationale(promise: Promise) {
+    UiThreadUtil.runOnUiThread {
+      val activity = reactApplicationContext.currentActivity
+      if (activity == null) {
+        promise.reject("notification_permission_unavailable", "No active Android activity")
+      } else {
+        promise.resolve(activity.shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS))
+      }
+    }
+  }
+
+  @ReactMethod
   fun openNotificationSettings(promise: Promise) {
     val context = reactApplicationContext
     val notificationSettings = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
@@ -50,6 +75,7 @@ class RowzaneTimerModule(
     }
 
     try {
+      TimerNotifications.ensureChannels(context)
       try {
         context.startActivity(notificationSettings)
       } catch (_: ActivityNotFoundException) {

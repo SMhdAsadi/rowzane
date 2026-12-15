@@ -119,7 +119,10 @@ export const FA = {
     notificationDescription: 'شمارش زنده در پس‌زمینه و زنگ پایان نشست',
     notificationsOn: 'روشن',
     notificationsOff: 'خاموش',
-    notificationError: 'بررسی تنظیمات اعلان انجام نشد. دوباره بزن.',
+    notificationError: 'نتوانستیم تنظیمات اعلان را بررسی کنیم. دوباره بزن.',
+    openNotificationError: 'نتوانستیم تنظیمات اعلان گوشی را باز کنیم. دوباره بزن.',
+    openNotificationSettings: 'باز کردن تنظیمات اعلان گوشی',
+    rulesDescription: 'قرارداد یک ساعت و روند سالانه',
     localData: 'همهٔ داده‌ها فقط روی همین گوشی می‌ماند.',
     offline: '۱۰۰٪ آفلاین',
     version: (appVersion: string): string =>

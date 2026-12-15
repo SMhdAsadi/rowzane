@@ -23,6 +23,27 @@ function SettingsSection({
   );
 }
 
+function SettingsIcon({ kind }: { kind: 'bell' | 'info' }) {
+  return (
+    <View style={[styles.icon, kind === 'bell' && styles.bellIcon]}>
+      <Svg width={18} height={18} viewBox="0 0 24 24" accessible={false}>
+        <Path
+          d={
+            kind === 'bell'
+              ? 'M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0'
+              : 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Zm-10-1v6m0-10v.1'
+          }
+          fill="none"
+          stroke={kind === 'bell' ? COLORS.accent : COLORS.textMuted}
+          strokeWidth={1.5}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </Svg>
+    </View>
+  );
+}
+
 export function SettingsScreen({
   navigation,
 }: NativeStackScreenProps<AppStackParamList, 'Settings'>) {
@@ -30,7 +51,10 @@ export function SettingsScreen({
   const [notificationsEnabled, setNotificationsEnabled] = useState<
     boolean | null
   >(null);
-  const [notificationError, setNotificationError] = useState(false);
+  const [notificationError, setNotificationError] = useState<string | null>(
+    null,
+  );
+  const [showSystemSettings, setShowSystemSettings] = useState(false);
   const [actionPending, setActionPending] = useState(false);
   const actionInFlight = useRef(false);
   const statusRevision = useRef(0);
@@ -38,16 +62,21 @@ export function SettingsScreen({
   const refreshNotificationStatus = useCallback(async () => {
     const revision = ++statusRevision.current;
     try {
-      const enabled = await env.permissions.areNotificationsEnabled();
+      const appEnabled = await env.permissions.areNotificationsEnabled();
+      const enabled =
+        appEnabled && (await env.permissions.isCompletionChannelEnabled());
       if (revision === statusRevision.current) {
         setNotificationsEnabled(enabled);
-        setNotificationError(false);
+        setNotificationError(null);
+        if (appEnabled) {
+          setShowSystemSettings(false);
+        }
       }
-      return enabled;
+      return appEnabled;
     } catch {
       if (revision === statusRevision.current) {
         setNotificationsEnabled(null);
-        setNotificationError(true);
+        setNotificationError(FA.settings.notificationError);
       }
       return null;
     }
@@ -66,20 +95,35 @@ export function SettingsScreen({
     }, [env.clock, refreshNotificationStatus]),
   );
 
-  async function handleNotificationPress() {
+  async function openSystemNotificationSettings() {
+    try {
+      await env.permissions.openNotificationSettings();
+    } catch {
+      if (navigation.isFocused()) {
+        setNotificationError(FA.settings.openNotificationError);
+      }
+    }
+  }
+
+  async function handleNotificationPress(openDirectly = false) {
     if (actionInFlight.current) {
       return;
     }
     actionInFlight.current = true;
     setActionPending(true);
+    setNotificationError(null);
 
     try {
-      const enabled = await refreshNotificationStatus();
-      if (enabled === null || !navigation.isFocused()) {
+      if (openDirectly) {
+        await openSystemNotificationSettings();
         return;
       }
-      if (enabled || env.permissions.getAndroidApiLevel() < 33) {
-        await env.permissions.openNotificationSettings();
+      const appEnabled = await refreshNotificationStatus();
+      if (appEnabled === null || !navigation.isFocused()) {
+        return;
+      }
+      if (appEnabled || env.permissions.getAndroidApiLevel() < 33) {
+        await openSystemNotificationSettings();
         return;
       }
 
@@ -87,17 +131,22 @@ export function SettingsScreen({
       if (!navigation.isFocused()) {
         return;
       }
-      const enabledAfterRequest = await refreshNotificationStatus();
+      const appEnabledAfterRequest = await refreshNotificationStatus();
+      if (!navigation.isFocused()) {
+        return;
+      }
+      setShowSystemSettings(
+        result === 'unconfirmed' && appEnabledAfterRequest === false,
+      );
       if (
-        navigation.isFocused() &&
-        (result === 'never_ask_again' ||
-          (result === 'granted' && enabledAfterRequest === false))
+        result === 'never_ask_again' ||
+        (result === 'granted' && appEnabledAfterRequest === false)
       ) {
-        await env.permissions.openNotificationSettings();
+        await openSystemNotificationSettings();
       }
     } catch {
       if (navigation.isFocused()) {
-        setNotificationError(true);
+        setNotificationError(FA.settings.notificationError);
       }
     } finally {
       actionInFlight.current = false;
@@ -128,10 +177,11 @@ export function SettingsScreen({
             }}
             android_ripple={{ color: COLORS.border }}
             disabled={actionPending}
-            onPress={handleNotificationPress}
+            onPress={() => handleNotificationPress()}
             style={styles.row}
             testID="settings-notification-button"
           >
+            <SettingsIcon kind="bell" />
             <View style={styles.rowCopy}>
               <Text style={styles.rowTitle}>
                 {FA.settings.notificationLabel}
@@ -149,9 +199,24 @@ export function SettingsScreen({
               </Text>
             )}
           </Pressable>
+          {showSystemSettings && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ disabled: actionPending }}
+              android_ripple={{ color: COLORS.border }}
+              disabled={actionPending}
+              onPress={() => handleNotificationPress(true)}
+              style={[styles.row, styles.footer]}
+              testID="settings-notification-system-button"
+            >
+              <Text style={styles.link}>
+                {FA.settings.openNotificationSettings}
+              </Text>
+            </Pressable>
+          )}
           {notificationError && (
             <Text accessibilityRole="alert" style={styles.error}>
-              {FA.settings.notificationError}
+              {notificationError}
             </Text>
           )}
         </SettingsSection>
@@ -168,9 +233,11 @@ export function SettingsScreen({
             style={styles.row}
             testID="settings-rules-button"
           >
-            <Text style={[styles.rowCopy, styles.rowTitle]}>
-              {FA.welcome.rulesTitle}
-            </Text>
+            <SettingsIcon kind="info" />
+            <View style={styles.rowCopy}>
+              <Text style={styles.rowTitle}>{FA.welcome.rulesTitle}</Text>
+              <Text style={styles.detail}>{FA.settings.rulesDescription}</Text>
+            </View>
             <Svg width={16} height={16} viewBox="0 0 16 16" accessible={false}>
               <Path
                 d="m10 3-5 5 5 5"
@@ -230,6 +297,17 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: SPACING.xs,
   },
+  icon: {
+    width: 36,
+    height: 36,
+    borderRadius: RADII.tile,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: COLORS.border,
+  },
+  bellIcon: {
+    backgroundColor: COLORS.bg,
+  },
   rowTitle: {
     color: COLORS.textPrimary,
     fontFamily: FONTS.semiBold,
@@ -259,6 +337,13 @@ const styles = StyleSheet.create({
   },
   badgeOn: {
     color: COLORS.accent,
+  },
+  link: {
+    color: COLORS.accent,
+    fontFamily: FONTS.semiBold,
+    fontSize: 14,
+    textAlign: 'right',
+    writingDirection: 'rtl',
   },
   footer: {
     borderTopColor: COLORS.border,

@@ -148,6 +148,7 @@ export function createTestEnv(
       getAndroidApiLevel: () => apiLevel,
       hasNotificationPermission: async () => permissionGranted,
       areNotificationsEnabled: async () => permissionGranted,
+      isCompletionChannelEnabled: async () => true,
       requestNotificationPermission: async () => {
         permissionRequests += 1;
         permissionGranted = permissionRequestResult === 'granted';
