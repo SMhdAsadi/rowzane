@@ -132,7 +132,7 @@ test('shows the build version and reopens the manifesto with a back header', asy
 
     await pressTestId(root, 'settings-rules-button');
     expect(getTextContent(findByTestId(root, 'rules-title'))).toBe(
-      'قوانین و فلسفهٔ روزنه',
+      'روزنه چگونه کار می‌کند؟',
     );
     expect(findByTestId(root, 'welcome-rule-0')).toBeDefined();
     expect(queryByTestId(root, 'welcome-enter-button')).toBeNull();

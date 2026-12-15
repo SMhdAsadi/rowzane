@@ -137,7 +137,7 @@ describe('Ticket 02: First-Launch Welcome Screen and 1.0.0 Upgrade Detection', (
       const root = renderer.root;
       expect(findByTestId(root, 'rules-screen')).toBeDefined();
       expect(getTextContent(findByTestId(root, 'rules-title'))).toBe(
-        'قوانین و فلسفهٔ روزنه',
+        'روزنه چگونه کار می‌کند؟',
       );
       expect(findByTestId(root, 'screen-back-button')).toBeDefined();
       expect(queryByTestId(root, 'welcome-enter-button')).toBeNull();

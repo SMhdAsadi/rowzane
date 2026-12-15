@@ -167,7 +167,10 @@ export function SettingsScreen({
       titleTestID="settings-title"
       onBack={navigation.goBack}
     >
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
         <SettingsSection title={FA.settings.sittingSection}>
           <Pressable
             accessibilityRole="button"
@@ -220,11 +223,6 @@ export function SettingsScreen({
             </Text>
           )}
         </SettingsSection>
-        <SettingsSection title={FA.settings.dataSection}>
-          <Text style={[styles.detail, styles.data]}>
-            {FA.settings.localData}
-          </Text>
-        </SettingsSection>
         <SettingsSection title={FA.settings.aboutSection}>
           <Pressable
             accessibilityRole="button"
@@ -249,7 +247,10 @@ export function SettingsScreen({
               />
             </Svg>
           </Pressable>
-          <View style={[styles.row, styles.footer]} testID="settings-footer">
+          <View
+            style={[styles.row, styles.footer, styles.versionRow]}
+            testID="settings-footer"
+          >
             <Text style={[styles.rowCopy, styles.detail]}>
               {FA.settings.version(env.appVersion)}
             </Text>
@@ -265,7 +266,8 @@ const styles = StyleSheet.create({
   content: {
     direction: 'rtl',
     padding: SPACING.lg,
-    gap: SPACING.lg,
+    paddingTop: SPACING.sm,
+    gap: SPACING.md,
   },
   section: {
     gap: SPACING.sm,
@@ -275,7 +277,6 @@ const styles = StyleSheet.create({
     fontFamily: FONTS.semiBold,
     fontSize: 14,
     paddingStart: SPACING.xs,
-    textAlign: 'right',
     writingDirection: 'rtl',
   },
   card: {
@@ -298,9 +299,10 @@ const styles = StyleSheet.create({
     gap: SPACING.xs,
   },
   icon: {
-    width: 36,
-    height: 36,
-    borderRadius: RADII.tile,
+    width: 32,
+    height: 32,
+    borderRadius: SPACING.sm,
+    alignSelf: 'flex-start',
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: COLORS.border,
@@ -312,18 +314,13 @@ const styles = StyleSheet.create({
     color: COLORS.textPrimary,
     fontFamily: FONTS.semiBold,
     fontSize: 16,
-    textAlign: 'right',
     writingDirection: 'rtl',
   },
   detail: {
     color: COLORS.textMuted,
     fontFamily: FONTS.regular,
     fontSize: 13,
-    textAlign: 'right',
     writingDirection: 'rtl',
-  },
-  data: {
-    padding: SPACING.md,
   },
   badge: {
     color: COLORS.textMuted,
@@ -342,19 +339,20 @@ const styles = StyleSheet.create({
     color: COLORS.accent,
     fontFamily: FONTS.semiBold,
     fontSize: 14,
-    textAlign: 'right',
     writingDirection: 'rtl',
   },
   footer: {
     borderTopColor: COLORS.border,
     borderTopWidth: StyleSheet.hairlineWidth,
   },
+  versionRow: {
+    paddingVertical: SPACING.sm,
+  },
   error: {
     color: COLORS.textMuted,
     fontFamily: FONTS.regular,
     paddingHorizontal: SPACING.md,
     paddingBottom: SPACING.md,
-    textAlign: 'right',
     writingDirection: 'rtl',
   },
 });

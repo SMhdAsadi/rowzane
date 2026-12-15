@@ -113,20 +113,23 @@ export const FA = {
 
   settings: {
     sittingSection: 'هنگام نشست',
-    dataSection: 'داده‌های تو',
     aboutSection: 'دربارهٔ روزنه',
     notificationLabel: 'اعلان پایان یک ساعت',
-    notificationDescription: 'شمارش زنده در پس‌زمینه و زنگ پایان نشست',
+    notificationDescription: 'شمارش نشست و زنگ پایان',
     notificationsOn: 'روشن',
     notificationsOff: 'خاموش',
     notificationError: 'نتوانستیم تنظیمات اعلان را بررسی کنیم. دوباره بزن.',
     openNotificationError: 'نتوانستیم تنظیمات اعلان گوشی را باز کنیم. دوباره بزن.',
     openNotificationSettings: 'باز کردن تنظیمات اعلان گوشی',
-    rulesDescription: 'قرارداد یک ساعت و روند سالانه',
-    localData: 'همهٔ داده‌ها فقط روی همین گوشی می‌ماند.',
+    rulesDescription: 'یک ساعت روزانه و مرز روز',
     offline: '۱۰۰٪ آفلاین',
-    version: (appVersion: string): string =>
-      `نسخهٔ ${toPersianDigits(appVersion)}`,
+    version: (appVersion: string): string => {
+      const version = toPersianDigits(appVersion);
+      // Keep suffixes such as "-debug" inside the version's left-to-right run.
+      return /[^\d.]/.test(appVersion)
+        ? `نسخهٔ \u2066${version}\u2069`
+        : `نسخهٔ ${version}`;
+    },
   },
 
   welcome: {
@@ -148,7 +151,7 @@ export const FA = {
       },
     ],
     enterButton: 'وارد روزنه شو',
-    settingsHint: 'هر وقت خواستی می‌توانی این قوانین را در تنظیمات ببینی.',
-    rulesTitle: 'قوانین و فلسفهٔ روزنه',
+    settingsHint: 'هر وقت خواستی می‌توانی این راهنما را در تنظیمات بخوانی.',
+    rulesTitle: 'روزنه چگونه کار می‌کند؟',
   },
 } as const;

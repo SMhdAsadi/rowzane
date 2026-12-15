@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import { FA } from '../copy/fa';
-import { COLORS, FONTS, SPACING } from '../theme/tokens';
+import { COLORS, FONTS, RADII, SPACING } from '../theme/tokens';
 
 type ScreenShellProps = React.PropsWithChildren<{
   title: string;
@@ -33,13 +33,14 @@ export function ScreenShell({
           <Pressable
             accessibilityLabel={FA.navigation.back}
             accessibilityRole="button"
+            android_ripple={{ color: COLORS.border }}
             onPress={onBack}
             style={styles.backButton}
             testID="screen-back-button"
           >
-            <Svg width={24} height={24} viewBox="0 0 24 24" accessible={false}>
+            <Svg width={18} height={18} viewBox="0 0 24 24" accessible={false}>
               <Path
-                d="M4 12h15m-6-6 6 6-6 6"
+                d="m9 5 7 7-7 7"
                 fill="none"
                 stroke={COLORS.textPrimary}
                 strokeWidth={1.5}
@@ -80,8 +81,14 @@ const styles = StyleSheet.create({
     height: 44,
     alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor: COLORS.surface,
+    borderColor: COLORS.border,
+    borderRadius: RADII.button,
+    borderWidth: 1,
+    overflow: 'hidden',
   },
   title: {
+    flexShrink: 1,
     color: COLORS.textPrimary,
     fontFamily: FONTS.bold,
     fontSize: 20,
