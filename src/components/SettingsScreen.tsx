@@ -41,8 +41,16 @@ const settingsIconPaths = {
 };
 
 const backupActions = [
-  { kind: 'export', label: FA.settings.exportBackup },
-  { kind: 'restore', label: FA.settings.restoreBackup },
+  {
+    kind: 'export',
+    label: FA.settings.exportBackup,
+    description: FA.settings.exportBackupDescription,
+  },
+  {
+    kind: 'restore',
+    label: FA.settings.restoreBackup,
+    description: FA.settings.restoreBackupDescription,
+  },
 ] as const;
 
 type BackupDialog = { message: string } | { days: LogicalDayKey[] };
@@ -351,7 +359,7 @@ export function SettingsScreen({
           </Pressable>
         </SettingsSection>
         <SettingsSection title={FA.settings.backupSection}>
-          {backupActions.map(({ kind, label }, index) => (
+          {backupActions.map(({ kind, label, description }, index) => (
             <Pressable
               key={kind}
               accessibilityRole="button"
@@ -366,7 +374,10 @@ export function SettingsScreen({
               testID={`settings-backup-${kind}-button`}
             >
               <SettingsIcon kind={kind} />
-              <Text style={[styles.rowCopy, styles.rowTitle]}>{label}</Text>
+              <View style={styles.rowCopy}>
+                <Text style={styles.rowTitle}>{label}</Text>
+                <Text style={styles.detail}>{description}</Text>
+              </View>
             </Pressable>
           ))}
         </SettingsSection>
