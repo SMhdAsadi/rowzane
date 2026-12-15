@@ -3,6 +3,7 @@ import ReactTestRenderer from 'react-test-renderer';
 import App from '../App';
 import { computeLifetimeTotal } from '../src/domain/metrics';
 import { loadPersistedState, savePersistedState } from '../src/storage/mmkv';
+import { createEmptyPersistedState } from '../src/storage/schema';
 import {
   createInMemoryStorage,
   createTestEnv,
@@ -58,7 +59,7 @@ describe('Ticket 04: Same-Day Undo on Completed Home Screen', () => {
     const storage = createInMemoryStorage();
     // 10-day window with a gap so Best Streak, Streak, Pace, Lifetime Total, and Heatmap all shift visibly
     savePersistedState(storage, {
-      schemaVersion: 1,
+      ...createEmptyPersistedState(),
       completedDays: [
         '2025-12-01',
         '2025-12-02',

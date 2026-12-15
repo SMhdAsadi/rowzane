@@ -2,6 +2,7 @@ import React from 'react';
 import ReactTestRenderer from 'react-test-renderer';
 import App from '../App';
 import { savePersistedState } from '../src/storage/mmkv';
+import { createEmptyPersistedState } from '../src/storage/schema';
 import { COLORS } from '../src/theme/tokens';
 import {
   createInMemoryStorage,
@@ -117,7 +118,7 @@ describe('Ticket 07: Dedicated Rooznegar Screen', () => {
     // 2025-11-01 = 10 Aban 1404; 2025-12-10 = 19 Azar 1404
     // Best streak = 3 (Nov 1-3), current streak = 2 (Dec 8-9), today Dec 10 open
     savePersistedState(storage, {
-      schemaVersion: 1,
+      ...createEmptyPersistedState(),
       completedDays: [
         '2025-11-01',
         '2025-11-02',

@@ -2,6 +2,7 @@ import React from 'react';
 import ReactTestRenderer from 'react-test-renderer';
 import App from '../App';
 import { savePersistedState } from '../src/storage/mmkv';
+import { createEmptyPersistedState } from '../src/storage/schema';
 import { COLORS } from '../src/theme/tokens';
 import {
   createInMemoryStorage,
@@ -94,7 +95,7 @@ describe('Ticket 06: Home Dynamic Bottom Anchor (7-Day Strip to Cohesive 1-Month
     const storage = createInMemoryStorage();
     // First completion on 2025-12-01 (10 Azar). On 2025-12-07 elapsedDays = 7 (calibration).
     savePersistedState(storage, {
-      schemaVersion: 1,
+      ...createEmptyPersistedState(),
       completedDays: ['2025-12-01', '2025-12-03', '2025-12-05', '2025-12-06'],
       activeDay: null,
       notificationPrePromptShown: true,

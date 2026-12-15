@@ -23,6 +23,8 @@ import { PersistedState } from '../storage/schema';
 function useRowzaneStateValue(env: PlatformEnv) {
   const [nowMs, setNowMs] = useState(() => env.clock.nowMs());
   const [initialState] = useState(() => loadPersistedState(env.storage));
+  const [initialNativeSyncComplete, setInitialNativeSyncComplete] =
+    useState(false);
   const [persistedState, setPersistedState] = useState(
     () => reconcileState(initialState, nowMs).state,
   );
@@ -72,7 +74,7 @@ function useRowzaneStateValue(env: PlatformEnv) {
     let initialSyncDone = false;
     const syncWithClock = () => reconcileAt(env.clock.nowMs());
 
-    const syncWithNativePause = async (isInitialMount: boolean) => {
+    const syncWithNativePause = async () => {
       const pendingPauseMs = await env.nativeTimer.consumePendingNativePause();
       if (cancelled) {
         return;
@@ -80,17 +82,18 @@ function useRowzaneStateValue(env: PlatformEnv) {
       if (pendingPauseMs !== null) {
         applyNativePause(pendingPauseMs);
       }
-      initialSyncDone = true;
       syncWithClock();
-      if (isInitialMount) {
+      if (!initialSyncDone) {
         const endMs = computeEndTimestampMs(persistedStateRef.current);
         if (endMs !== null) {
           env.nativeTimer.startTimer(endMs);
         }
+        initialSyncDone = true;
+        setInitialNativeSyncComplete(true);
       }
     };
 
-    syncWithNativePause(true).catch(() => {});
+    syncWithNativePause().catch(() => {});
 
     const unsubNativePause = env.nativeTimer.subscribeNativePause(pausedAtMs => {
       applyNativePause(pausedAtMs);
@@ -103,7 +106,7 @@ function useRowzaneStateValue(env: PlatformEnv) {
       }
     }, 500);
     const unsubFg = env.clock.subscribeForeground(() => {
-      syncWithNativePause(false).catch(() => {});
+      syncWithNativePause().catch(() => {});
     });
     return () => {
       cancelled = true;
@@ -126,6 +129,19 @@ function useRowzaneStateValue(env: PlatformEnv) {
       commitState({ ...current, welcomeShown: true });
     }
   }, [commitState]);
+
+  const setKeepScreenAwake = useCallback(
+    (enabled: boolean) => {
+      const current = persistedStateRef.current;
+      if (current.keepScreenAwake !== enabled) {
+        commitState({ ...current, keepScreenAwake: enabled });
+        if (!enabled) {
+          env.nativeTimer.setKeepScreenAwake(false);
+        }
+      }
+    },
+    [commitState, env.nativeTimer],
+  );
 
   const startOrResume = useCallback(
     (
@@ -162,6 +178,7 @@ function useRowzaneStateValue(env: PlatformEnv) {
 
   const reset = useCallback(() => {
     commitState(resetActiveDay(persistedStateRef.current));
+    env.nativeTimer.setKeepScreenAwake(false);
     env.nativeTimer.stopTimer();
   }, [commitState, env.nativeTimer]);
 
@@ -171,6 +188,7 @@ function useRowzaneStateValue(env: PlatformEnv) {
     const next = undoCompletedToday(persistedStateRef.current, currentNow);
     if (next !== persistedStateRef.current) {
       commitState(next);
+      env.nativeTimer.setKeepScreenAwake(false);
       env.nativeTimer.stopTimer();
     }
   }, [commitState, env.clock, env.nativeTimer]);
@@ -180,12 +198,26 @@ function useRowzaneStateValue(env: PlatformEnv) {
     [persistedState, nowMs],
   );
 
+  const shouldKeepScreenAwake =
+    initialNativeSyncComplete &&
+    persistedState.keepScreenAwake &&
+    timerView.phase === 'running';
+
+  useEffect(() => {
+    env.nativeTimer.setKeepScreenAwake(shouldKeepScreenAwake);
+  }, [env.nativeTimer, shouldKeepScreenAwake]);
+
+  useEffect(() => {
+    return () => env.nativeTimer.setKeepScreenAwake(false);
+  }, [env.nativeTimer]);
+
   return {
     env,
     persistedState,
     timerView,
     markNotificationPrePromptShown,
     completeWelcome,
+    setKeepScreenAwake,
     startOrResume,
     pause,
     reset,

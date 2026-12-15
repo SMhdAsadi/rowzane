@@ -2,6 +2,7 @@ import React from 'react';
 import ReactTestRenderer from 'react-test-renderer';
 import App from '../App';
 import { loadPersistedState, savePersistedState } from '../src/storage/mmkv';
+import { createEmptyPersistedState } from '../src/storage/schema';
 import {
   createInMemoryStorage,
   createTestEnv,
@@ -73,7 +74,7 @@ describe('Slice 05: Binary Daily Hour Completion', () => {
   test('auto-completes unattended on cold launch when > 60 minutes elapsed and deduplicates completedDays', async () => {
     const storage = createInMemoryStorage();
     savePersistedState(storage, {
-      schemaVersion: 1,
+      ...createEmptyPersistedState(),
       completedDays: ['2025-12-09', '2025-12-10'],
       activeDay: {
         logicalDayKey: '2025-12-10',

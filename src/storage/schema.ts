@@ -15,6 +15,7 @@ export interface PersistedState {
   activeDay: ActiveDayState | null;
   notificationPrePromptShown: boolean;
   welcomeShown: boolean;
+  keepScreenAwake: boolean;
 }
 
 export function createEmptyPersistedState(): PersistedState {
@@ -24,6 +25,7 @@ export function createEmptyPersistedState(): PersistedState {
     activeDay: null,
     notificationPrePromptShown: false,
     welcomeShown: false,
+    keepScreenAwake: false,
   };
 }
 
@@ -78,5 +80,6 @@ export function normalizePersistedState(raw: unknown): PersistedState {
     activeDay,
     notificationPrePromptShown,
     welcomeShown,
+    keepScreenAwake: obj.keepScreenAwake === true,
   };
 }

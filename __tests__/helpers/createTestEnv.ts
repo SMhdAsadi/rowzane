@@ -129,6 +129,7 @@ export function createTestEnv(
       completeTimer: () => {
         completeTimerCalls += 1;
       },
+      setKeepScreenAwake: () => {},
       triggerSubtleHaptic: kind => {
         hapticCalls.push(kind);
       },

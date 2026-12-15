@@ -121,6 +121,9 @@ export const FA = {
     notificationError: 'نتوانستیم تنظیمات اعلان را بررسی کنیم. دوباره بزن.',
     openNotificationError: 'نتوانستیم تنظیمات اعلان گوشی را باز کنیم. دوباره بزن.',
     openNotificationSettings: 'باز کردن تنظیمات اعلان گوشی',
+    keepScreenAwakeLabel: 'روشن ماندن صفحه',
+    keepScreenAwakeDescription:
+      'در حالت خاموش، صفحه برای ذخیرهٔ باتری قفل می‌ماند',
     rulesDescription: 'یک ساعت روزانه و مرز روز',
     offline: '۱۰۰٪ آفلاین',
     version: (appVersion: string): string => {

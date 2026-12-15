@@ -1,7 +1,14 @@
 import { useFocusEffect } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import React, { useCallback, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Switch,
+  Text,
+  View,
+} from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { FA } from '../copy/fa';
 import type { AppStackParamList } from '../navigation/AppNavigator';
@@ -47,7 +54,7 @@ function SettingsIcon({ kind }: { kind: 'bell' | 'info' }) {
 export function SettingsScreen({
   navigation,
 }: NativeStackScreenProps<AppStackParamList, 'Settings'>) {
-  const { env } = useRowzaneState();
+  const { env, persistedState, setKeepScreenAwake } = useRowzaneState();
   const [notificationsEnabled, setNotificationsEnabled] = useState<
     boolean | null
   >(null);
@@ -222,6 +229,27 @@ export function SettingsScreen({
               {notificationError}
             </Text>
           )}
+          <View style={[styles.row, styles.footer]}>
+            <View
+              style={styles.rowCopy}
+              importantForAccessibility="no-hide-descendants"
+              accessibilityElementsHidden
+            >
+              <Text style={styles.rowTitle}>
+                {FA.settings.keepScreenAwakeLabel}
+              </Text>
+              <Text style={styles.detail}>
+                {FA.settings.keepScreenAwakeDescription}
+              </Text>
+            </View>
+            <Switch
+              accessibilityLabel={FA.settings.keepScreenAwakeLabel}
+              accessibilityHint={FA.settings.keepScreenAwakeDescription}
+              onValueChange={setKeepScreenAwake}
+              value={persistedState.keepScreenAwake}
+              trackColor={{ true: COLORS.accent }}
+            />
+          </View>
         </SettingsSection>
         <SettingsSection title={FA.settings.aboutSection}>
           <Pressable

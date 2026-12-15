@@ -1,8 +1,10 @@
 import React from 'react';
+import { Switch } from 'react-native';
 import ReactTestRenderer, { ReactTestInstance } from 'react-test-renderer';
 import App from '../App';
 import { LogicalDayKey } from '../src/domain/logicalDay';
 import { savePersistedState } from '../src/storage/mmkv';
+import { createEmptyPersistedState } from '../src/storage/schema';
 import {
   createInMemoryStorage,
   createTestEnv,
@@ -12,6 +14,122 @@ import {
 } from './helpers/createTestEnv';
 
 const INITIAL_NOW_MS = new Date(2025, 11, 10, 19, 0, 0).getTime();
+
+test('keeps the screen awake only for opted-in running Sittings', async () => {
+  const testEnv = createTestEnv({ initialNowMs: INITIAL_NOW_MS });
+  const { env } = testEnv;
+  const setKeepScreenAwake = jest.spyOn(env.nativeTimer, 'setKeepScreenAwake');
+  let renderer!: ReactTestRenderer.ReactTestRenderer;
+  await ReactTestRenderer.act(async () => {
+    renderer = ReactTestRenderer.create(<App env={env} />);
+  });
+  const press = (testID: string) => pressTestId(renderer.root, testID);
+  const advance = (seconds: number) =>
+    ReactTestRenderer.act(async () => testEnv.advanceMs(seconds * 1000));
+  const changePreference = async (enabled: boolean) => {
+    await press('header-settings-button');
+    await ReactTestRenderer.act(async () => {
+      renderer.root.findByType(Switch).props.onValueChange(enabled);
+    });
+    await press('screen-back-button');
+  };
+  const expectCalls = (...expected: boolean[]) => {
+    expect(setKeepScreenAwake.mock.calls).toEqual(
+      expected.map(value => [value]),
+    );
+    setKeepScreenAwake.mockClear();
+  };
+
+  try {
+    expectCalls(false);
+
+    await press('primary-action-button'); // Running with the default off
+    await advance(10);
+    await press('primary-action-button'); // Pause
+    expectCalls();
+    await press('reset-action-button');
+    expectCalls(false);
+    await changePreference(true);
+    expectCalls();
+
+    await press('primary-action-button');
+    await advance(10);
+    expectCalls(true);
+    await press('primary-action-button');
+    expectCalls(false);
+    await press('reset-action-button');
+    expectCalls(false);
+
+    await press('primary-action-button');
+    await advance(10);
+    await press('primary-action-button');
+    await press('primary-action-button'); // Resume
+    await advance(3590);
+    findByTestId(renderer.root, 'completed-badge');
+    expectCalls(true, false, true, false);
+
+    await press('undo-today-button');
+    await press('dialog-confirm-button');
+    expectCalls(false);
+    await changePreference(false);
+    expectCalls(false);
+    await press('primary-action-button');
+    expectCalls();
+
+    await press('primary-action-button');
+    await changePreference(true);
+    await press('primary-action-button');
+    expectCalls(true);
+  } finally {
+    await ReactTestRenderer.act(async () => renderer.unmount());
+  }
+  expectCalls(false);
+});
+
+test.each([false, true])(
+  'reconciles the persisted Sitting before keeping the screen awake (pending pause=%s)',
+  async pendingPause => {
+    const storage = createInMemoryStorage();
+    savePersistedState(storage, {
+      ...createEmptyPersistedState(),
+      activeDay: {
+        logicalDayKey: '2025-12-10',
+        accumulatedSeconds: 0,
+        activeSittingStartMs: INITIAL_NOW_MS - 30_000,
+      },
+      welcomeShown: true,
+      keepScreenAwake: true,
+    });
+    const testEnv = createTestEnv({
+      initialNowMs: INITIAL_NOW_MS,
+      pendingNativePauseMs: pendingPause ? INITIAL_NOW_MS - 1000 : null,
+      storage,
+    });
+    const { env } = testEnv;
+    const setKeepScreenAwake = jest.spyOn(
+      env.nativeTimer,
+      'setKeepScreenAwake',
+    );
+    jest
+      .spyOn(env.nativeTimer, 'consumePendingNativePause')
+      .mockRejectedValueOnce(
+        new Error('Native timer unavailable during mount'),
+      );
+    let renderer!: ReactTestRenderer.ReactTestRenderer;
+    await ReactTestRenderer.act(async () => {
+      renderer = ReactTestRenderer.create(<App env={env} />);
+    });
+    try {
+      expect(setKeepScreenAwake.mock.calls).toEqual([[false]]);
+      await ReactTestRenderer.act(async () => testEnv.triggerForeground());
+      expect(setKeepScreenAwake.mock.calls).toEqual(
+        pendingPause ? [[false]] : [[false], [true]],
+      );
+    } finally {
+      await ReactTestRenderer.act(async () => renderer.unmount());
+    }
+  },
+);
 
 const isDimmed = (root: ReactTestInstance, testID: string): boolean =>
   Boolean(findByTestId(root, testID).props.accessibilityState.disabled);
@@ -24,7 +142,7 @@ async function renderWithCompletedDays(
 ): Promise<ReactTestRenderer.ReactTestRenderer> {
   const storage = createInMemoryStorage();
   savePersistedState(storage, {
-    schemaVersion: 1,
+    ...createEmptyPersistedState(),
     completedDays,
     activeDay: null,
     notificationPrePromptShown: true,

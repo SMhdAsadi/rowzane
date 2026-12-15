@@ -31,6 +31,7 @@ describe('Ticket 02: PersistedState 1.0.0 -> 1.1.0 Normalization and Copy Audit'
       activeDay: null,
       notificationPrePromptShown: false,
       welcomeShown: false,
+      keepScreenAwake: false,
     });
   });
 

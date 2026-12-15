@@ -2,6 +2,7 @@ import React from 'react';
 import ReactTestRenderer from 'react-test-renderer';
 import App from '../App';
 import { savePersistedState } from '../src/storage/mmkv';
+import { createEmptyPersistedState } from '../src/storage/schema';
 import {
   createInMemoryStorage,
   createTestEnv,
@@ -38,7 +39,7 @@ describe('Slice 07: Streak and Best Streak Metric Card', () => {
   test('preserves streak while today is open and increments live on completion', async () => {
     const storage = createInMemoryStorage();
     savePersistedState(storage, {
-      schemaVersion: 1,
+      ...createEmptyPersistedState(),
       completedDays: ['2025-12-08', '2025-12-09'],
       activeDay: null,
       notificationPrePromptShown: true,
@@ -78,7 +79,7 @@ describe('Slice 07: Streak and Best Streak Metric Card', () => {
   test('shows muted بهترین: X روز only when bestStreak > currentStreak', async () => {
     const storage = createInMemoryStorage();
     savePersistedState(storage, {
-      schemaVersion: 1,
+      ...createEmptyPersistedState(),
       completedDays: ['2025-12-01', '2025-12-02', '2025-12-03', '2025-12-10'],
       activeDay: null,
       notificationPrePromptShown: true,
@@ -138,7 +139,7 @@ describe('Slice 07: Streak and Best Streak Metric Card', () => {
 
     // Day 8 with 4 completions in first 7 days -> round((4/7)*365) = 209 ساعت در سال
     savePersistedState(storage, {
-      schemaVersion: 1,
+      ...createEmptyPersistedState(),
       completedDays: ['2025-12-01', '2025-12-02', '2025-12-04', '2025-12-06'],
       activeDay: null,
       notificationPrePromptShown: true,

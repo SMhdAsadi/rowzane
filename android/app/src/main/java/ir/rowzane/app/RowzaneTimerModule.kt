@@ -8,6 +8,7 @@ import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import android.view.HapticFeedbackConstants
+import android.view.WindowManager
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.facebook.react.bridge.Promise
@@ -118,6 +119,19 @@ class RowzaneTimerModule(
   fun completeTimer() {
     UiThreadUtil.runOnUiThread {
       TimerForegroundService.completeTimer(reactApplicationContext)
+    }
+  }
+
+  @ReactMethod
+  fun setKeepScreenAwake(enabled: Boolean) {
+    UiThreadUtil.runOnUiThread {
+      val window = reactApplicationContext.currentActivity?.window ?: return@runOnUiThread
+      val flag = WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+      if (enabled) {
+        window.addFlags(flag)
+      } else {
+        window.clearFlags(flag)
+      }
     }
   }
 

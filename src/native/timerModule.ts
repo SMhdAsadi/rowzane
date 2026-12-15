@@ -8,6 +8,7 @@ export interface NativeTimerAdapter {
   startTimer(endTimestampMs: number): void;
   stopTimer(): void;
   completeTimer(): void;
+  setKeepScreenAwake(enabled: boolean): void;
   triggerSubtleHaptic(kind: HapticKind): void;
   consumePendingNativePause(): Promise<number | null>;
   subscribeNativePause(callback: (pausedAtMs: number) => void): () => void;
@@ -22,6 +23,7 @@ interface RowzaneTimerNativeModule {
   startTimer?: (endTimestampMs: number) => void;
   stopTimer?: () => void;
   completeTimer?: () => void;
+  setKeepScreenAwake?: (enabled: boolean) => void;
   triggerSubtleHaptic?: (kind: string) => void;
   consumePendingNativePause?: () => Promise<number | null>;
   addListener?: (eventName: string) => void;
@@ -44,6 +46,9 @@ export function createNativeTimerAdapter(): NativeTimerAdapter {
     },
     completeTimer: () => {
       getRowzaneNativeModule()?.completeTimer?.();
+    },
+    setKeepScreenAwake: enabled => {
+      getRowzaneNativeModule()?.setKeepScreenAwake?.(enabled);
     },
     triggerSubtleHaptic: kind => {
       getRowzaneNativeModule()?.triggerSubtleHaptic?.(kind);

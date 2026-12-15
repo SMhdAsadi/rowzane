@@ -1,13 +1,54 @@
 import React from 'react';
+import { Switch } from 'react-native';
 import ReactTestRenderer from 'react-test-renderer';
 import App from '../App';
+import { PERSISTED_STATE_KEY } from '../src/storage/schema';
 import {
+  createInMemoryStorage,
   createTestEnv,
   findByTestId,
   getTextContent,
   pressTestId,
   queryByTestId,
 } from './helpers/createTestEnv';
+
+test.each([false, true])(
+  'defaults screen awake to off and persists changes across restarts (upgrade=%s)',
+  async upgrade => {
+    const storage = createInMemoryStorage(
+      upgrade
+        ? {
+            [PERSISTED_STATE_KEY]: JSON.stringify({
+              schemaVersion: 1,
+              completedDays: ['2025-12-09'],
+              activeDay: null,
+              notificationPrePromptShown: false,
+            }),
+          }
+        : {},
+    );
+    const options = { storage, welcomeShown: false };
+    const toggle = (root: ReactTestRenderer.ReactTestInstance) =>
+      root.findByType(Switch);
+
+    await withSettings(options, async root => {
+      expect(toggle(root).props.value).toBe(false);
+      expect(toggle(root).props.accessibilityLabel).toBe('روشن ماندن صفحه');
+      await ReactTestRenderer.act(async () => {
+        toggle(root).props.onValueChange(true);
+      });
+    });
+    await withSettings(options, async root => {
+      expect(toggle(root).props.value).toBe(true);
+      await ReactTestRenderer.act(async () => {
+        toggle(root).props.onValueChange(false);
+      });
+    });
+    await withSettings(options, async root => {
+      expect(toggle(root).props.value).toBe(false);
+    });
+  },
+);
 
 async function withSettings(
   options: Parameters<typeof createTestEnv>[0],
@@ -23,6 +64,9 @@ async function withSettings(
   });
 
   try {
+    if (queryByTestId(renderer.root, 'welcome-enter-button')) {
+      await pressTestId(renderer.root, 'welcome-enter-button');
+    }
     await pressTestId(renderer.root, 'header-settings-button');
     await run(renderer.root, controls);
   } finally {
