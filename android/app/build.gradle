@@ -13,6 +13,7 @@ react {
 }
 
 def enableProguardInReleaseBuilds = true
+def enableSplitApks = project.hasProperty("splitApks") && project.property("splitApks").toBoolean()
 
 def keystorePropertiesFile = rootProject.file("keystore.properties")
 def keystoreProperties = new Properties()
@@ -36,8 +37,21 @@ android {
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 2
         versionName "1.1.0"
-        ndk {
-            abiFilters "armeabi-v7a", "arm64-v8a"
+        if (!enableSplitApks) {
+            ndk {
+                abiFilters "armeabi-v7a", "arm64-v8a"
+            }
+        }
+    }
+
+    if (enableSplitApks) {
+        splits {
+            abi {
+                reset()
+                enable true
+                universalApk false
+                include "armeabi-v7a", "arm64-v8a"
+            }
         }
     }
 
