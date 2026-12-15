@@ -30,11 +30,11 @@ const BREAKS = [
 ] as const;
 
 function div(a: number, b: number): number {
-  return ~~(a / b);
+  return Math.trunc(a / b);
 }
 
 function mod(a: number, b: number): number {
-  return a - ~~(a / b) * b;
+  return a % b;
 }
 
 function g2d(gy: number, gm: number, gd: number): number {
