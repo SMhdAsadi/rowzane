@@ -23,16 +23,18 @@ function SettingsSection({
   );
 }
 
-function SettingsIcon({ kind }: { kind: 'bell' | 'info' }) {
+const settingsIconPaths = {
+  bell: 'M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0',
+  info: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Zm-10-1v6m0-10v.1',
+  screen: 'M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm7 14v3m-4 0h8',
+};
+
+function SettingsIcon({ kind }: { kind: keyof typeof settingsIconPaths }) {
   return (
     <View style={[styles.icon, kind === 'bell' && styles.bellIcon]}>
       <Svg width={18} height={18} viewBox="0 0 24 24" accessible={false}>
         <Path
-          d={
-            kind === 'bell'
-              ? 'M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0'
-              : 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Zm-10-1v6m0-10v.1'
-          }
+          d={settingsIconPaths[kind]}
           fill="none"
           stroke={kind === 'bell' ? COLORS.accent : COLORS.textMuted}
           strokeWidth={1.5}
@@ -233,6 +235,7 @@ export function SettingsScreen({
             style={[styles.row, styles.footer]}
             testID="settings-keep-screen-awake-button"
           >
+            <SettingsIcon kind="screen" />
             <View style={styles.rowCopy}>
               <Text style={styles.rowTitle}>
                 {FA.settings.keepScreenAwakeLabel}
