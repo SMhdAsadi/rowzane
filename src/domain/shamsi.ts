@@ -1,5 +1,5 @@
 import { FA } from '../copy/fa';
-import { LogicalDayKey, parseLogicalDayKey } from './logicalDay';
+import { getUtcWeekday, LogicalDayKey, parseLogicalDayKey } from './logicalDay';
 import { toPersianDigits } from './persian';
 
 export const PERSIAN_MONTHS = [
@@ -169,9 +169,7 @@ export function formatShamsiDateWithYear(logicalDayKey: LogicalDayKey): string {
  * Returns Saturday-first weekday index: 0 = شنبه (Saturday) .. 6 = جمعه (Friday).
  */
 export function getSaturdayFirstWeekday(logicalDayKey: LogicalDayKey): number {
-  const { year, month, day } = parseLogicalDayKey(logicalDayKey);
-  const jsDay = new Date(Date.UTC(year, month - 1, day)).getUTCDay(); // 0 = Sun .. 6 = Sat
-  return (jsDay + 1) % 7;
+  return (getUtcWeekday(logicalDayKey) + 1) % 7;
 }
 
 export function formatPersianWeekdayName(logicalDayKey: LogicalDayKey): string {

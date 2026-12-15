@@ -34,6 +34,12 @@ export interface ShamsiHeatmapMonth {
   weeks: HeatmapWeekColumn<SplitHeatmapTileState>[];
 }
 
+export interface ShamsiHeatmapMonthRange {
+  firstDayKey: LogicalDayKey;
+  lastDayKey: LogicalDayKey;
+  weekCount: number;
+}
+
 export const DEFAULT_HEATMAP_WEEKS = 16;
 const DEFAULT_HEATMAP_MONTHS = 4;
 
@@ -133,6 +139,16 @@ export function buildShamsiHeatmapMonths(
   completedDays: readonly LogicalDayKey[],
   todayKey: LogicalDayKey,
 ): ShamsiHeatmapMonth[] {
+  const completedSet = new Set(completedDays);
+  return getShamsiHeatmapMonthRanges(completedDays, todayKey).map(range =>
+    buildShamsiHeatmapMonth(range, todayKey, completedSet),
+  );
+}
+
+export function getShamsiHeatmapMonthRanges(
+  completedDays: readonly LogicalDayKey[],
+  todayKey: LogicalDayKey,
+): ShamsiHeatmapMonthRange[] {
   let startKey = getMonthStartKey(todayKey);
   for (let month = 1; month < DEFAULT_HEATMAP_MONTHS; month += 1) {
     startKey = getMonthStartKey(addDaysToLogicalDayKey(startKey, -1));
@@ -143,7 +159,7 @@ export function buildShamsiHeatmapMonths(
     startKey = getMonthStartKey(firstCompletedDayKey);
   }
 
-  return buildHeatmapMonthRange(completedDays, startKey, todayKey);
+  return getHeatmapMonthRanges(startKey, todayKey);
 }
 
 /** Shows the last 30 Logical Days, including today while it is still open. */
@@ -152,42 +168,50 @@ export function buildTrailing30DayHeatmapMonths(
   todayKey: LogicalDayKey,
 ): ShamsiHeatmapMonth[] {
   const startKey = addDaysToLogicalDayKey(todayKey, -29);
-  return buildHeatmapMonthRange(completedDays, startKey, todayKey);
+  const completedSet = new Set(completedDays);
+  return getHeatmapMonthRanges(startKey, todayKey).map(range =>
+    buildShamsiHeatmapMonth(range, todayKey, completedSet),
+  );
 }
 
-function buildHeatmapMonthRange(
-  completedDays: readonly LogicalDayKey[],
+function getHeatmapMonthRanges(
   startKey: LogicalDayKey,
   todayKey: LogicalDayKey,
-): ShamsiHeatmapMonth[] {
-  const completedSet = new Set(completedDays);
-  const months: ShamsiHeatmapMonth[] = [];
-
+): ShamsiHeatmapMonthRange[] {
+  const ranges: ShamsiHeatmapMonthRange[] = [];
   let lastDayKey = todayKey;
   while (lastDayKey >= startKey) {
-    const { jy, jm, jd } = getShamsiDate(lastDayKey);
-    const monthStartKey = addDaysToLogicalDayKey(lastDayKey, 1 - jd);
-    const firstDayKey = monthStartKey < startKey ? startKey : monthStartKey;
-    const firstWeekStartKey = getWeekStartKey(firstDayKey);
-
-    const weeks: ShamsiHeatmapMonth['weeks'] = [];
-    for (
-      let weekStartKey = getWeekStartKey(lastDayKey);
-      weekStartKey >= firstWeekStartKey;
-      weekStartKey = addDaysToLogicalDayKey(weekStartKey, -7)
-    ) {
-      weeks.push(
-        buildWeek(weekStartKey, key =>
-          key < firstDayKey || key > lastDayKey
-            ? 'empty'
-            : getVisibleTileState(key, todayKey, completedSet),
-        ),
-      );
-    }
-
-    months.push({ year: jy, month: jm, label: PERSIAN_MONTHS[jm - 1], weeks });
+    const monthStartKey = getMonthStartKey(lastDayKey);
+    const firstDayKey = startKey > monthStartKey ? startKey : monthStartKey;
+    const weekCount =
+      1 +
+      diffLogicalDays(
+        getWeekStartKey(firstDayKey),
+        getWeekStartKey(lastDayKey),
+      ) /
+        7;
+    ranges.push({ firstDayKey, lastDayKey, weekCount });
     lastDayKey = addDaysToLogicalDayKey(monthStartKey, -1);
   }
 
-  return months;
+  return ranges;
+}
+
+export function buildShamsiHeatmapMonth(
+  { firstDayKey, lastDayKey, weekCount }: ShamsiHeatmapMonthRange,
+  todayKey: LogicalDayKey,
+  completedSet: ReadonlySet<LogicalDayKey>,
+): ShamsiHeatmapMonth {
+  const { jy, jm } = getShamsiDate(lastDayKey);
+  const lastWeekStartKey = getWeekStartKey(lastDayKey);
+  const weeks = Array.from({ length: weekCount }, (_, index) =>
+    buildWeek<SplitHeatmapTileState>(
+      addDaysToLogicalDayKey(lastWeekStartKey, -7 * index),
+      key =>
+        key < firstDayKey || key > lastDayKey
+          ? 'empty'
+          : getVisibleTileState(key, todayKey, completedSet),
+    ),
+  );
+  return { year: jy, month: jm, label: PERSIAN_MONTHS[jm - 1], weeks };
 }

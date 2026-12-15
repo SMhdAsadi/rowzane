@@ -1,6 +1,13 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
+  FlatList,
   I18nManager,
   Pressable,
   ScrollView,
@@ -11,9 +18,10 @@ import {
 } from 'react-native';
 import { FA } from '../copy/fa';
 import {
-  ShamsiHeatmapMonth,
+  ShamsiHeatmapMonthRange,
   SplitHeatmapTileState,
-  buildShamsiHeatmapMonths,
+  buildShamsiHeatmapMonth,
+  getShamsiHeatmapMonthRanges,
 } from '../domain/heatmap';
 import { LogicalDayKey } from '../domain/logicalDay';
 import {
@@ -37,6 +45,7 @@ const TILE_SIZE = 18;
 const TILE_GAP = 5;
 const MONTH_HEADER_HEIGHT = 24;
 const MONTH_GAP = 14;
+const MAX_EAGER_MONTHS = 12;
 const WEEKDAY_ANCHOR_ROWS = new Set([0, 2, 4, 6]);
 const TILE_HIT_SLOP = 2;
 const TILE_PRESS_RETENTION_OFFSET = 8;
@@ -197,12 +206,16 @@ const HeatmapTile = React.memo(function HeatmapTileImpl({
   );
 });
 
+function HeatmapMonthGap() {
+  return <View style={styles.monthGap} />;
+}
+
 const FullShamsiHeatmap = React.memo(function FullShamsiHeatmapImpl({
-  months,
+  monthRanges,
   completedSet,
   todayKey,
 }: {
-  months: ShamsiHeatmapMonth[];
+  monthRanges: ShamsiHeatmapMonthRange[];
   completedSet: Set<LogicalDayKey>;
   todayKey: LogicalDayKey;
 }) {
@@ -241,8 +254,68 @@ const FullShamsiHeatmap = React.memo(function FullShamsiHeatmapImpl({
   const peekStatus: VisibleTileState = completedSet.has(peekDayKey)
     ? 'completed'
     : peekDayKey === todayKey
-      ? 'today-incomplete'
-      : 'missed';
+    ? 'today-incomplete'
+    : 'missed';
+
+  const virtualMonths = useMemo(() => {
+    if (monthRanges.length <= MAX_EAGER_MONTHS) {
+      return null;
+    }
+
+    // FlatList's offset calculations follow the native layout direction.
+    const ranges = I18nManager.isRTL ? monthRanges : [...monthRanges].reverse();
+    let offset = 0;
+    return ranges.map((range, index) => {
+      const width = Math.max(
+        60,
+        range.weekCount * (TILE_SIZE + TILE_GAP) - TILE_GAP,
+      );
+      const layout = { index, offset, length: width };
+      offset += width + MONTH_GAP;
+      return { range, layout };
+    });
+  }, [monthRanges]);
+
+  function renderMonth(range: ShamsiHeatmapMonthRange, width?: number) {
+    const month = buildShamsiHeatmapMonth(range, todayKey, completedSet);
+    return (
+      <View
+        key={`${month.year}-${month.month}`}
+        style={[styles.monthBlock, width !== undefined && { width }]}
+        testID={`rooznegar-heatmap-month-${month.year}-${month.month}`}
+      >
+        <Text
+          style={styles.monthHeader}
+          testID={`rooznegar-month-header-${month.year}-${month.month}`}
+        >
+          {month.label}
+        </Text>
+        <View style={styles.weeksRow}>
+          {month.weeks.map(week => (
+            <View key={week.weekStartKey} style={styles.weekCol}>
+              {week.cells.map(cell =>
+                cell.state === 'empty' ? (
+                  <View
+                    key={cell.logicalDayKey}
+                    style={[styles.tile, styles.tileEmpty]}
+                    testID={`rooznegar-heatmap-empty-${cell.logicalDayKey}`}
+                  />
+                ) : (
+                  <HeatmapTile
+                    key={cell.logicalDayKey}
+                    logicalDayKey={cell.logicalDayKey}
+                    state={cell.state}
+                    selected={selectedDayKey === cell.logicalDayKey}
+                    onPress={handleTilePress}
+                  />
+                ),
+              )}
+            </View>
+          ))}
+        </View>
+      </View>
+    );
+  }
 
   return (
     <View style={styles.card} testID="rooznegar-heatmap-card">
@@ -265,7 +338,28 @@ const FullShamsiHeatmap = React.memo(function FullShamsiHeatmapImpl({
           </View>
         </View>
 
-        {gridReady ? (
+        {!gridReady ? (
+          <View style={styles.heatmapPlaceholder} />
+        ) : virtualMonths ? (
+          <FlatList
+            horizontal
+            nestedScrollEnabled
+            showsHorizontalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            data={virtualMonths}
+            initialScrollIndex={
+              I18nManager.isRTL ? 0 : virtualMonths.length - 1
+            }
+            keyExtractor={({ range }) => range.lastDayKey}
+            getItemLayout={(_, index) => virtualMonths[index].layout}
+            renderItem={({ item }) =>
+              renderMonth(item.range, item.layout.length)
+            }
+            ItemSeparatorComponent={HeatmapMonthGap}
+            style={I18nManager.isRTL ? styles.rtl : styles.ltr}
+            testID="rooznegar-heatmap-scroll"
+          />
+        ) : (
           <ScrollView
             ref={scrollViewRef}
             horizontal
@@ -276,46 +370,8 @@ const FullShamsiHeatmap = React.memo(function FullShamsiHeatmapImpl({
             contentContainerStyle={styles.monthsScrollContent}
             testID="rooznegar-heatmap-scroll"
           >
-            {months.map(month => (
-              <View
-                key={`${month.year}-${month.month}`}
-                style={styles.monthBlock}
-                testID={`rooznegar-heatmap-month-${month.year}-${month.month}`}
-              >
-                <Text
-                  style={styles.monthHeader}
-                  testID={`rooznegar-month-header-${month.year}-${month.month}`}
-                >
-                  {month.label}
-                </Text>
-                <View style={styles.weeksRow}>
-                  {month.weeks.map(week => (
-                    <View key={week.weekStartKey} style={styles.weekCol}>
-                      {week.cells.map(cell =>
-                        cell.state === 'empty' ? (
-                          <View
-                            key={cell.logicalDayKey}
-                            style={[styles.tile, styles.tileEmpty]}
-                            testID={`rooznegar-heatmap-empty-${cell.logicalDayKey}`}
-                          />
-                        ) : (
-                          <HeatmapTile
-                            key={cell.logicalDayKey}
-                            logicalDayKey={cell.logicalDayKey}
-                            state={cell.state}
-                            selected={selectedDayKey === cell.logicalDayKey}
-                            onPress={handleTilePress}
-                          />
-                        ),
-                      )}
-                    </View>
-                  ))}
-                </View>
-              </View>
-            ))}
+            {monthRanges.map(range => renderMonth(range))}
           </ScrollView>
-        ) : (
-          <View style={styles.heatmapPlaceholder} />
         )}
       </View>
 
@@ -374,8 +430,8 @@ export function RooznegarScreen({
     [persistedState.completedDays, todayKey],
   );
 
-  const months = useMemo(
-    () => buildShamsiHeatmapMonths(persistedState.completedDays, todayKey),
+  const monthRanges = useMemo(
+    () => getShamsiHeatmapMonthRanges(persistedState.completedDays, todayKey),
     [persistedState.completedDays, todayKey],
   );
 
@@ -403,7 +459,7 @@ export function RooznegarScreen({
         />
         <PaceCard paceMetrics={paceMetrics} />
         <FullShamsiHeatmap
-          months={months}
+          monthRanges={monthRanges}
           completedSet={completedSet}
           todayKey={todayKey}
         />
@@ -603,7 +659,11 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     gap: MONTH_GAP,
   },
+  rtl: { direction: 'rtl' },
+  ltr: { direction: 'ltr' },
+  monthGap: { width: MONTH_GAP },
   monthBlock: {
+    direction: 'rtl',
     alignItems: 'flex-start',
   },
   monthHeader: {

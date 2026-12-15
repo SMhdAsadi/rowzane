@@ -7,6 +7,8 @@ import React, {
   useRef,
   useState,
 } from 'react';
+import { mergeCompletedDays } from '../domain/backup';
+import { LogicalDayKey } from '../domain/logicalDay';
 import {
   computeEndTimestampMs,
   deriveTimerView,
@@ -193,6 +195,33 @@ function useRowzaneStateValue(env: PlatformEnv) {
     }
   }, [commitState, env.clock, env.nativeTimer]);
 
+  const restoreCompletedDays = useCallback(
+    (importedDays: readonly LogicalDayKey[]) => {
+      const current = persistedStateRef.current;
+      const { completedDays, addedCount } = mergeCompletedDays(
+        current.completedDays,
+        importedDays,
+      );
+      if (addedCount === 0) {
+        return;
+      }
+
+      const activeDayCompleted =
+        current.activeDay !== null &&
+        completedDays.includes(current.activeDay.logicalDayKey);
+      commitState({
+        ...current,
+        completedDays,
+        activeDay: activeDayCompleted ? null : current.activeDay,
+      });
+      setNowMs(env.clock.nowMs());
+      if (activeDayCompleted) {
+        env.nativeTimer.stopTimer();
+      }
+    },
+    [commitState, env.clock, env.nativeTimer],
+  );
+
   const timerView = useMemo(
     () => deriveTimerView(persistedState, nowMs),
     [persistedState, nowMs],
@@ -222,6 +251,7 @@ function useRowzaneStateValue(env: PlatformEnv) {
     pause,
     reset,
     undoToday,
+    restoreCompletedDays,
   };
 }
 

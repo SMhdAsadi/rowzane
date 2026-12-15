@@ -4,10 +4,18 @@ import React, { useCallback, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { FA } from '../copy/fa';
+import {
+  mergeCompletedDays,
+  parseBackup,
+  serializeBackup,
+} from '../domain/backup';
+import { LogicalDayKey } from '../domain/logicalDay';
+import { isOversizedBackup } from '../native/backupModule';
 import type { AppStackParamList } from '../navigation/AppNavigator';
 import { ScreenShell } from '../navigation/ScreenShell';
 import { useRowzaneState } from '../state/RowzaneState';
 import { COLORS, FONTS, RADII, SPACING } from '../theme/tokens';
+import { CalmDialog } from './CalmDialog';
 
 function SettingsSection({
   title,
@@ -26,8 +34,18 @@ function SettingsSection({
 const settingsIconPaths = {
   bell: 'M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0',
   info: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Zm-10-1v6m0-10v.1',
-  screen: 'M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm7 14v3m-4 0h8',
+  screen:
+    'M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm7 14v3m-4 0h8',
+  export: 'M12 3v12m-4-4 4 4 4-4m-11 5v4h14v-4',
+  restore: 'M12 15V3m-4 4 4-4 4 4m-11 9v4h14v-4',
 };
+
+const backupActions = [
+  { kind: 'export', label: FA.settings.exportBackup },
+  { kind: 'restore', label: FA.settings.restoreBackup },
+] as const;
+
+type BackupDialog = { message: string } | { days: LogicalDayKey[] };
 
 function SettingsIcon({ kind }: { kind: keyof typeof settingsIconPaths }) {
   return (
@@ -49,7 +67,8 @@ function SettingsIcon({ kind }: { kind: keyof typeof settingsIconPaths }) {
 export function SettingsScreen({
   navigation,
 }: NativeStackScreenProps<AppStackParamList, 'Settings'>) {
-  const { env, persistedState, setKeepScreenAwake } = useRowzaneState();
+  const { env, persistedState, setKeepScreenAwake, restoreCompletedDays } =
+    useRowzaneState();
   const { keepScreenAwake } = persistedState;
   const [notificationsEnabled, setNotificationsEnabled] = useState<
     boolean | null
@@ -61,6 +80,54 @@ export function SettingsScreen({
   const [actionPending, setActionPending] = useState(false);
   const actionInFlight = useRef(false);
   const statusRevision = useRef(0);
+  const [backupPending, setBackupPending] = useState(false);
+  const backupInFlight = useRef(false);
+  const [backupDialog, setBackupDialog] = useState<BackupDialog | null>(null);
+
+  async function handleBackupPress(
+    kind: (typeof backupActions)[number]['kind'],
+  ) {
+    if (backupInFlight.current) {
+      return;
+    }
+    backupInFlight.current = true;
+    setBackupPending(true);
+    try {
+      if (kind === 'export') {
+        const { suggestedFilename, content } = serializeBackup(
+          persistedState.completedDays,
+          env.clock.nowMs(),
+        );
+        const saved = await env.backup.exportJsonFile(
+          suggestedFilename,
+          content,
+        );
+        if (saved && navigation.isFocused()) {
+          setBackupDialog({ message: FA.settings.backupSaved });
+        }
+      } else {
+        const content = await env.backup.pickAndReadJsonFile();
+        if (content !== null && navigation.isFocused()) {
+          const days = parseBackup(content, env.clock.nowMs());
+          setBackupDialog(
+            days === null ? { message: FA.settings.invalidBackup } : { days },
+          );
+        }
+      }
+    } catch (error) {
+      if (navigation.isFocused()) {
+        const message = isOversizedBackup(error)
+          ? FA.settings.invalidBackup
+          : kind === 'export'
+          ? FA.settings.backupSaveError
+          : FA.settings.backupReadError;
+        setBackupDialog({ message });
+      }
+    } finally {
+      backupInFlight.current = false;
+      setBackupPending(false);
+    }
+  }
 
   const refreshNotificationStatus = useCallback(async () => {
     const revision = ++statusRevision.current;
@@ -164,6 +231,37 @@ export function SettingsScreen({
       ? FA.settings.statusOn
       : FA.settings.statusOff;
 
+  const restoreDays =
+    backupDialog && 'days' in backupDialog ? backupDialog.days : null;
+  const addedCount = restoreDays
+    ? mergeCompletedDays(persistedState.completedDays, restoreDays).addedCount
+    : 0;
+  const closeBackupDialog = () => setBackupDialog(null);
+  const restoreConfirmation =
+    restoreDays && addedCount > 0
+      ? {
+          body: FA.settings.confirmBackupRestore(
+            restoreDays.length,
+            addedCount,
+          ),
+          confirmLabel: FA.settings.confirmRestore,
+          cancelLabel: FA.settings.closeBackup,
+          onConfirm: () => {
+            restoreCompletedDays(restoreDays);
+            closeBackupDialog();
+          },
+          onCancel: closeBackupDialog,
+        }
+      : null;
+  const backupNotice = {
+    body:
+      backupDialog && 'message' in backupDialog
+        ? backupDialog.message
+        : FA.settings.noNewBackupDays,
+    confirmLabel: FA.settings.acknowledgeBackup,
+    onConfirm: closeBackupDialog,
+  };
+
   return (
     <ScreenShell
       title={FA.navigation.settings}
@@ -252,6 +350,26 @@ export function SettingsScreen({
             </Text>
           </Pressable>
         </SettingsSection>
+        <SettingsSection title={FA.settings.backupSection}>
+          {backupActions.map(({ kind, label }, index) => (
+            <Pressable
+              key={kind}
+              accessibilityRole="button"
+              accessibilityState={{
+                busy: backupPending,
+                disabled: backupPending,
+              }}
+              android_ripple={{ color: COLORS.border }}
+              disabled={backupPending}
+              onPress={() => handleBackupPress(kind)}
+              style={[styles.row, index > 0 && styles.footer]}
+              testID={`settings-backup-${kind}-button`}
+            >
+              <SettingsIcon kind={kind} />
+              <Text style={[styles.rowCopy, styles.rowTitle]}>{label}</Text>
+            </Pressable>
+          ))}
+        </SettingsSection>
         <SettingsSection title={FA.settings.aboutSection}>
           <Pressable
             accessibilityRole="button"
@@ -287,6 +405,13 @@ export function SettingsScreen({
           </View>
         </SettingsSection>
       </ScrollView>
+      {backupDialog !== null && (
+        <CalmDialog
+          visible
+          title={FA.settings.backupSection}
+          {...(restoreConfirmation ?? backupNotice)}
+        />
+      )}
     </ScreenShell>
   );
 }

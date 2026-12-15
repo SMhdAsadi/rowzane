@@ -119,6 +119,10 @@ export function createTestEnv(
       },
     },
     storage,
+    backup: {
+      exportJsonFile: async () => false,
+      pickAndReadJsonFile: async () => null,
+    },
     nativeTimer: {
       startTimer: endTimestampMs => {
         startTimerCalls.push(endTimestampMs);

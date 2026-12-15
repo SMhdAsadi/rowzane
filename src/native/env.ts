@@ -1,6 +1,7 @@
 import { AppState, PermissionsAndroid, Platform } from 'react-native';
 import { version } from '../../package.json';
 import { KeyValueStorage, createMmkvStorage } from '../storage/mmkv';
+import { BackupAdapter, nativeBackup } from './backupModule';
 import {
   NativeTimerAdapter,
   createNativeTimerAdapter,
@@ -34,6 +35,7 @@ export interface PlatformEnv {
   storage: KeyValueStorage;
   nativeTimer: NativeTimerAdapter;
   permissions: PermissionsAdapter;
+  backup: BackupAdapter;
 }
 
 export function createProductionPlatformEnv(): PlatformEnv {
@@ -65,6 +67,7 @@ export function createProductionPlatformEnv(): PlatformEnv {
     },
     storage: createMmkvStorage(),
     nativeTimer: createNativeTimerAdapter(),
+    backup: nativeBackup,
     permissions: {
       getAndroidApiLevel: () =>
         Platform.OS === 'android' ? Number(Platform.Version) : 0,

@@ -1,5 +1,5 @@
 export const DAILY_HOUR_SECONDS = 3600;
-export const LOGICAL_DAY_OFFSET_MS = 4 * 60 * 60 * 1000;
+const LOGICAL_DAY_START_HOUR = 4;
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
 export type LogicalDayKey = string; // Local ISO Gregorian YYYY-MM-DD
@@ -9,15 +9,24 @@ function pad2(n: number): string {
 }
 
 /**
- * Computes the Logical Day key (`YYYY-MM-DD`) by shifting local wall-clock time
- * backward by 4 hours so 00:00..03:59 belongs to the previous evening's Logical Day.
+ * Assigns local wall-clock times before 04:00 to the previous calendar day,
+ * including when the device's UTC offset changes overnight.
  */
 export function getLogicalDayKey(nowMs: number): LogicalDayKey {
-  const shifted = new Date(nowMs - LOGICAL_DAY_OFFSET_MS);
-  const year = shifted.getFullYear();
-  const month = pad2(shifted.getMonth() + 1);
-  const day = pad2(shifted.getDate());
-  return `${year}-${month}-${day}`;
+  const local = new Date(nowMs);
+  const dayKey = formatLogicalDayKey(
+    local.getFullYear(),
+    local.getMonth() + 1,
+    local.getDate(),
+  );
+  return local.getHours() < LOGICAL_DAY_START_HOUR
+    ? addDaysToLogicalDayKey(dayKey, -1)
+    : dayKey;
+}
+
+function formatLogicalDayKey(year: number, month: number, day: number) {
+  const paddedYear = String(Math.abs(year)).padStart(4, '0');
+  return `${year < 0 ? '-' : ''}${paddedYear}-${pad2(month)}-${pad2(day)}`;
 }
 
 export function parseLogicalDayKey(key: LogicalDayKey): {
@@ -25,13 +34,22 @@ export function parseLogicalDayKey(key: LogicalDayKey): {
   month: number;
   day: number;
 } {
-  const [y, m, d] = key.split('-').map(Number);
-  return { year: y, month: m, day: d };
+  return {
+    year: Number(key.slice(0, -6)),
+    month: Number(key.slice(-5, -3)),
+    day: Number(key.slice(-2)),
+  };
 }
 
-function toUtcEpochDays(key: LogicalDayKey): number {
+function toUtcDate(key: LogicalDayKey, deltaDays = 0): Date {
   const { year, month, day } = parseLogicalDayKey(key);
-  return Math.floor(Date.UTC(year, month - 1, day) / MS_PER_DAY);
+  const date = new Date(0);
+  date.setUTCFullYear(year, month - 1, day + deltaDays);
+  return date;
+}
+
+export function getUtcWeekday(key: LogicalDayKey): number {
+  return toUtcDate(key).getUTCDay();
 }
 
 /**
@@ -42,12 +60,12 @@ export function addDaysToLogicalDayKey(
   key: LogicalDayKey,
   deltaDays: number,
 ): LogicalDayKey {
-  const { year, month, day } = parseLogicalDayKey(key);
-  const utc = new Date(Date.UTC(year, month - 1, day + deltaDays));
-  const y = utc.getUTCFullYear();
-  const m = pad2(utc.getUTCMonth() + 1);
-  const d = pad2(utc.getUTCDate());
-  return `${y}-${m}-${d}`;
+  const utc = toUtcDate(key, deltaDays);
+  return formatLogicalDayKey(
+    utc.getUTCFullYear(),
+    utc.getUTCMonth() + 1,
+    utc.getUTCDate(),
+  );
 }
 
 /**
@@ -57,9 +75,13 @@ export function diffLogicalDays(
   fromKey: LogicalDayKey,
   toKey: LogicalDayKey,
 ): number {
-  return toUtcEpochDays(toKey) - toUtcEpochDays(fromKey);
+  return (
+    (toUtcDate(toKey).getTime() - toUtcDate(fromKey).getTime()) / MS_PER_DAY
+  );
 }
 
-export function sortAndDedupeDays(keys: readonly LogicalDayKey[]): LogicalDayKey[] {
+export function sortAndDedupeDays(
+  keys: readonly LogicalDayKey[],
+): LogicalDayKey[] {
   return Array.from(new Set(keys)).sort();
 }

@@ -1,8 +1,10 @@
 import {
   buildCurrentShamsiWeek,
   buildHeatmapWeeks,
+  buildShamsiHeatmapMonth,
   buildShamsiHeatmapMonths,
   buildTrailing30DayHeatmapMonths,
+  getShamsiHeatmapMonthRanges,
   ShamsiHeatmapMonth,
 } from '../../src/domain/heatmap';
 
@@ -73,6 +75,22 @@ describe('buildCurrentShamsiWeek', () => {
 function getMonthCells(month: ShamsiHeatmapMonth) {
   return month.weeks.flatMap(week => week.cells);
 }
+
+test('retains an imported day from a three-digit Gregorian year in its Shamsi month', () => {
+  const day = '0099-12-31';
+  const today = '2025-12-10';
+  const ranges = getShamsiHeatmapMonthRanges([day], today);
+  const oldestMonth = buildShamsiHeatmapMonth(
+    ranges[ranges.length - 1],
+    today,
+    new Set([day]),
+  );
+  expect(getMonthCells(oldestMonth)).toContainEqual({
+    logicalDayKey: day,
+    state: 'completed',
+    weekday: 5,
+  });
+});
 
 describe('buildShamsiHeatmapMonths', () => {
   test('defaults to four Shamsi months and splits a boundary week with empty cells on each side', () => {

@@ -113,6 +113,19 @@ export const FA = {
 
   settings: {
     sittingSection: 'هنگام نشست',
+    backupSection: 'پشتیبان',
+    exportBackup: 'پشتیبان‌گیری آفلاین',
+    restoreBackup: 'بازیابی از پشتیبان',
+    backupSaved: 'فایل پشتیبان ذخیره شد.',
+    backupSaveError: 'نتوانستیم فایل پشتیبان را ذخیره کنیم.',
+    invalidBackup: 'این فایل پشتیبانِ روزنه نیست.',
+    backupReadError: 'نتوانستیم فایل پشتیبان را بخوانیم.',
+    noNewBackupDays: 'همهٔ روزهای این پشتیبان همین حالا در روزنگارت هست.',
+    confirmBackupRestore: (total: number, added: number): string =>
+      `${toPersianDigits(total)} روز روشن در این فایل است؛ ${toPersianDigits(added)} روز تازه به روزنگارت افزوده می‌شود.`,
+    confirmRestore: 'بازیابی',
+    closeBackup: 'بستن',
+    acknowledgeBackup: 'فهمیدم',
     aboutSection: 'دربارهٔ روزنه',
     notificationLabel: 'اعلان پایان یک ساعت',
     notificationDescription: 'شمارش نشست و زنگ پایان',
