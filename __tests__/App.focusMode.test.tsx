@@ -1,5 +1,4 @@
 import React from 'react';
-import { Switch } from 'react-native';
 import ReactTestRenderer, { ReactTestInstance } from 'react-test-renderer';
 import App from '../App';
 import { LogicalDayKey } from '../src/domain/logicalDay';
@@ -26,11 +25,9 @@ test('keeps the screen awake only for opted-in running Sittings', async () => {
   const press = (testID: string) => pressTestId(renderer.root, testID);
   const advance = (seconds: number) =>
     ReactTestRenderer.act(async () => testEnv.advanceMs(seconds * 1000));
-  const changePreference = async (enabled: boolean) => {
+  const togglePreference = async () => {
     await press('header-settings-button');
-    await ReactTestRenderer.act(async () => {
-      renderer.root.findByType(Switch).props.onValueChange(enabled);
-    });
+    await press('settings-keep-screen-awake-button');
     await press('screen-back-button');
   };
   const expectCalls = (...expected: boolean[]) => {
@@ -49,7 +46,7 @@ test('keeps the screen awake only for opted-in running Sittings', async () => {
     expectCalls();
     await press('reset-action-button');
     expectCalls(false);
-    await changePreference(true);
+    await togglePreference();
     expectCalls();
 
     await press('primary-action-button');
@@ -71,13 +68,13 @@ test('keeps the screen awake only for opted-in running Sittings', async () => {
     await press('undo-today-button');
     await press('dialog-confirm-button');
     expectCalls(false);
-    await changePreference(false);
+    await togglePreference();
     expectCalls(false);
     await press('primary-action-button');
     expectCalls();
 
     await press('primary-action-button');
-    await changePreference(true);
+    await togglePreference();
     await press('primary-action-button');
     expectCalls(true);
   } finally {

@@ -1,5 +1,4 @@
 import React from 'react';
-import { Switch } from 'react-native';
 import ReactTestRenderer from 'react-test-renderer';
 import App from '../App';
 import { PERSISTED_STATE_KEY } from '../src/storage/schema';
@@ -28,24 +27,25 @@ test.each([false, true])(
         : {},
     );
     const options = { storage, welcomeShown: false };
-    const toggle = (root: ReactTestRenderer.ReactTestInstance) =>
-      root.findByType(Switch);
+    const status = (root: ReactTestRenderer.ReactTestInstance) =>
+      getTextContent(findByTestId(root, 'settings-keep-screen-awake-status'));
+    const buttonTestID = 'settings-keep-screen-awake-button';
 
     await withSettings(options, async root => {
-      expect(toggle(root).props.value).toBe(false);
-      expect(toggle(root).props.accessibilityLabel).toBe('روشن ماندن صفحه');
-      await ReactTestRenderer.act(async () => {
-        toggle(root).props.onValueChange(true);
-      });
+      expect(status(root)).toBe('خاموش');
+      expect(findByTestId(root, buttonTestID).props.accessibilityLabel).toBe(
+        'روشن ماندن صفحه',
+      );
+      await pressTestId(root, buttonTestID);
+      expect(status(root)).toBe('روشن');
     });
     await withSettings(options, async root => {
-      expect(toggle(root).props.value).toBe(true);
-      await ReactTestRenderer.act(async () => {
-        toggle(root).props.onValueChange(false);
-      });
+      expect(status(root)).toBe('روشن');
+      await pressTestId(root, buttonTestID);
+      expect(status(root)).toBe('خاموش');
     });
     await withSettings(options, async root => {
-      expect(toggle(root).props.value).toBe(false);
+      expect(status(root)).toBe('خاموش');
     });
   },
 );
