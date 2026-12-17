@@ -1,5 +1,6 @@
 import React from 'react';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 import { FA } from '../copy/fa';
 import { formatCountdown } from '../domain/persian';
 import {
@@ -59,7 +60,7 @@ export function FocusCore({
         <Pressable
           testID={adding ? 'add-five-minutes' : 'subtract-five-minutes'}
           accessibilityRole="button"
-          accessibilityLabel={action.label}
+          accessibilityLabel={action}
           accessibilityState={{ disabled }}
           disabled={disabled}
           onPress={disabled ? undefined : () => onAdjust(delta)}
@@ -68,7 +69,22 @@ export function FocusCore({
             disabled && styles.disabled,
             pressed && styles.buttonPressed,
           ]}>
-          <Text style={styles.adjustText}>{action.text}</Text>
+          <View style={styles.adjustIcon} accessible={false}>
+            <Svg width={24} height={24} viewBox="0 0 24 24">
+              <Path
+                d="M21 12a9 9 0 1 1-1-4m0-5v5h-5"
+                transform={adding ? undefined : 'translate(24 0) scale(-1 1)'}
+                fill="none"
+                stroke={COLORS.textMuted}
+                strokeWidth={1.5}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </Svg>
+            <Text allowFontScaling={false} style={styles.adjustText}>
+              {FA.actions.adjustMinutes}
+            </Text>
+          </View>
         </Pressable>
       </Animated.View>
     );
@@ -184,11 +200,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  adjustIcon: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    opacity: 0.65,
+  },
   adjustText: {
+    position: 'absolute',
+    includeFontPadding: false,
+    lineHeight: 16,
     color: COLORS.textMuted,
     fontFamily: FONTS.semiBold,
-    fontSize: 20,
-    writingDirection: 'ltr',
+    fontSize: 12,
   },
   disabled: {
     opacity: 0.4,
