@@ -1,0 +1,66 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_surface"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:layoutDirection="rtl"
+    android:gravity="center_vertical"
+    android:background="@drawable/widget_surface"
+    android:paddingStart="14dp"
+    android:paddingEnd="14dp"
+    android:orientation="horizontal">
+
+    <ImageView
+        android:id="@+id/widget_slit"
+        android:layout_width="10dp"
+        android:layout_height="38dp"
+        android:layout_marginEnd="2dp"
+        android:src="@drawable/widget_slit_idle" />
+
+    <TextView
+        android:id="@+id/widget_status"
+        style="@style/WidgetTitle.Large"
+        android:layout_width="0dp"
+        android:layout_weight="1.25"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:maxLines="2" />
+
+    <ImageView
+        android:layout_width="1dp"
+        android:layout_height="36dp"
+        android:background="#303540" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_weight="1"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="23dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:id="@+id/widget_orb"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_marginEnd="3dp" />
+
+            <TextView
+                android:id="@+id/widget_metrics"
+                style="@style/WidgetTitle.Large"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/widget_lifetime"
+            style="@style/WidgetDetail.Large"
+            android:layout_width="match_parent"
+            android:layout_height="21dp"
+            android:gravity="center" />
+    </LinearLayout>
+</LinearLayout>

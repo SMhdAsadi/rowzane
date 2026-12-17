@@ -23,8 +23,6 @@ class RowzaneWidgetProvider : AppWidgetProvider() {
   }
 
   companion object {
-    private const val WIDE_MIN_DP = 180
-
     private fun preferences(context: Context) =
       context.getSharedPreferences("rowzane_widget", Context.MODE_PRIVATE)
 
@@ -60,7 +58,7 @@ class RowzaneWidgetProvider : AppWidgetProvider() {
     private fun render(
       context: Context, manager: AppWidgetManager, id: Int, options: Bundle, snapshot: WidgetSnapshot,
     ) {
-      val wide = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH) >= WIDE_MIN_DP
+      val size = WidgetSize.forWidth(options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH))
       val home = Intent(context, MainActivity::class.java).apply {
         action = Intent.ACTION_VIEW
         data = Uri.parse("rowzane://home")
@@ -69,10 +67,13 @@ class RowzaneWidgetProvider : AppWidgetProvider() {
       val openHome = PendingIntent.getActivity(
         context, 0, home, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
       )
-      val views = RemoteViews(context.packageName, R.layout.rowzane_widget).apply {
+      val views = RemoteViews(context.packageName, size.layout).apply {
         setOnClickPendingIntent(R.id.widget_surface, openHome)
-        setTextViewText(R.id.widget_status, snapshot.status(wide))
-        setTextViewText(R.id.widget_metrics, snapshot.metrics(wide))
+        setTextViewText(R.id.widget_status, snapshot.status(size))
+        setTextViewText(R.id.widget_metrics, snapshot.metrics(size))
+        if (size == WidgetSize.EXPANDED) {
+          setTextViewText(R.id.widget_lifetime, snapshot.lifetime())
+        }
         setImageViewResource(R.id.widget_slit, snapshot.displayPhase.slit)
         setImageViewResource(R.id.widget_orb, when (snapshot.glowTier) {
           "spark" -> R.drawable.widget_orb_spark

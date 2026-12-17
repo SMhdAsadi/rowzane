@@ -115,7 +115,7 @@ export const FA = {
   },
 
   notifications: {
-    ongoingTitle: 'روزنه روشن است',
+    ongoingTitle: widget.running,
     ongoingSubtitle: widget.idle,
     completionTitle: 'یک ساعتت پر شد',
     completionBody: 'روزنهٔ امروزت روشن شد.',

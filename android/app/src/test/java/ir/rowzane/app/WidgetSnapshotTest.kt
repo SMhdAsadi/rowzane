@@ -8,27 +8,36 @@ class WidgetSnapshotTest {
   @Test fun runningUsesLocalPersianClockAndShortensOnCompactWidgets() {
     val snapshot = WidgetSnapshot(phase = "running", endTimestampMs = 0L)
     val tehran = TimeZone.getTimeZone("GMT+03:30")
-    assertEquals("روشن تا ۰۳:۳۰", snapshot.status(false, tehran))
-    assertEquals("روزنه روشن است · تا ۰۳:۳۰", snapshot.status(true, tehran))
-    assertEquals("روشن تا ۲۳:۰۰", snapshot.status(false, TimeZone.getTimeZone("GMT-01:00")))
+    assertEquals("روشن تا ۰۳:۳۰", snapshot.status(WidgetSize.COMPACT, tehran))
+    assertEquals("روزنه روشن است · تا ۰۳:۳۰", snapshot.status(WidgetSize.MEDIUM, tehran))
+    assertEquals("روشن تا ۲۳:۰۰", snapshot.status(WidgetSize.COMPACT, TimeZone.getTimeZone("GMT-01:00")))
+  }
+
+  @Test fun expandedSplitsTheDeadlineAndLifetimeOntoTheirOwnLines() {
+    val snapshot = WidgetSnapshot(phase = "running", endTimestampMs = 0L, glowPercentage = 70, totalHours = 14)
+    val size = WidgetSize.forWidth(350)
+    assertEquals("روزنه روشن است\nتا ۰۳:۳۰", snapshot.status(size, TimeZone.getTimeZone("GMT+03:30")))
+    assertEquals("فروغ ۷۰٪", snapshot.metrics(size))
+    assertEquals("۱۴ ساعت", snapshot.lifetime())
+    assertEquals("در انتظار ادامه", WidgetSnapshot(phase = "paused").status(size))
   }
 
   @Test fun missingDeadlineFallsBackToIdle() {
     val snapshot = WidgetSnapshot(phase = "running")
     assertEquals(WidgetPhase.IDLE, snapshot.displayPhase)
-    assertEquals("یک ساعت برای خودت", snapshot.status(true))
+    assertEquals("یک ساعت برای خودت", snapshot.status(WidgetSize.MEDIUM))
   }
 
   @Test fun otherPhasesNeverShowAClock() {
-    assertEquals("یک ساعت برای خودت", WidgetSnapshot().status(false))
-    assertEquals("در انتظار ادامه", WidgetSnapshot(phase = "paused").status(true))
-    assertEquals("روزنهٔ امروزت روشن شد", WidgetSnapshot(phase = "completed").status(false))
+    assertEquals("یک ساعت برای خودت", WidgetSnapshot().status(WidgetSize.COMPACT))
+    assertEquals("در انتظار ادامه", WidgetSnapshot(phase = "paused").status(WidgetSize.MEDIUM))
+    assertEquals("روزنهٔ امروزت روشن شد", WidgetSnapshot(phase = "completed").status(WidgetSize.COMPACT))
   }
 
-  @Test fun lifetimeTotalAppearsOnlyOnWideWidgets() {
+  @Test fun mediumAppendsLifetimeToGlowWhileCompactOmitsIt() {
     val snapshot = WidgetSnapshot(glowPercentage = 93, totalHours = 30)
-    assertEquals("فروغ ۹۳٪", snapshot.metrics(false))
-    assertEquals("فروغ ۹۳٪ · ۳۰ ساعت", snapshot.metrics(true))
-    assertEquals("فروغ ۰٪", WidgetSnapshot().metrics(false))
+    assertEquals("فروغ ۹۳٪", snapshot.metrics(WidgetSize.COMPACT))
+    assertEquals("فروغ ۹۳٪ · ۳۰ ساعت", snapshot.metrics(WidgetSize.MEDIUM))
+    assertEquals("فروغ ۰٪", WidgetSnapshot().metrics(WidgetSize.COMPACT))
   }
 }

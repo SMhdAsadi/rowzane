@@ -26,16 +26,7 @@
             android:id="@+id/widget_status"
             android:layout_width="match_parent"
             android:layout_height="20dp"
-            android:gravity="start|center_vertical"
-            android:textDirection="rtl"
-            android:maxLines="1"
-            android:includeFontPadding="false"
-            android:autoSizeTextType="uniform"
-            android:autoSizeMinTextSize="8sp"
-            android:autoSizeMaxTextSize="13sp"
-            android:autoSizeStepGranularity="1sp"
-            android:textSize="11sp"
-            android:textColor="#F3F4F6"
+            style="@style/WidgetTitle"
             android:text="@string/widget_idle" />
 
         <LinearLayout
@@ -54,16 +45,7 @@
                 android:id="@+id/widget_metrics"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:gravity="start|center_vertical"
-                android:textDirection="rtl"
-                android:maxLines="1"
-                android:includeFontPadding="false"
-                android:autoSizeTextType="uniform"
-                android:autoSizeMinTextSize="8sp"
-                android:autoSizeMaxTextSize="12sp"
-                android:autoSizeStepGranularity="1sp"
-                android:textSize="10sp"
-                android:textColor="#ABB1BF"
+                style="@style/WidgetDetail"
                 android:text="@string/widget_empty_glow" />
         </LinearLayout>
     </LinearLayout>

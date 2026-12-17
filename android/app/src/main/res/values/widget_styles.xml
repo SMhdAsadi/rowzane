@@ -1,0 +1,30 @@
+<resources>
+    <style name="WidgetTitle">
+        <item name="android:gravity">start|center_vertical</item>
+        <item name="android:textDirection">rtl</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:autoSizeTextType">uniform</item>
+        <item name="android:autoSizeMinTextSize">8sp</item>
+        <item name="android:autoSizeMaxTextSize">13sp</item>
+        <item name="android:autoSizeStepGranularity">1sp</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:textColor">#F3F4F6</item>
+    </style>
+
+    <style name="WidgetTitle.Large">
+        <item name="android:autoSizeMaxTextSize">16sp</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <style name="WidgetDetail" parent="WidgetTitle">
+        <item name="android:autoSizeMaxTextSize">12sp</item>
+        <item name="android:textSize">10sp</item>
+        <item name="android:textColor">#ABB1BF</item>
+    </style>
+
+    <style name="WidgetDetail.Large">
+        <item name="android:autoSizeMaxTextSize">14sp</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+</resources>
