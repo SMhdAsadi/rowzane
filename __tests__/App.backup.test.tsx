@@ -146,9 +146,7 @@ test('merges only on confirmation, clears today’s paused Sitting, and refreshe
 
     await pressTestId(root, 'screen-back-button');
     expect(findByTestId(root, 'completed-badge')).toBeDefined();
-    expect(getTextContent(findByTestId(root, 'streak-value'))).toBe(
-      '۳ روز پیوستگی',
-    );
+    expect(getTextContent(findByTestId(root, 'glow-value'))).toBe('فروغ ۲۳٪');
     await pressTestId(root, 'home-proof-card');
     expect(getTextContent(findByTestId(root, 'rooznegar-lifetime-value'))).toBe(
       '۳ ساعت',
@@ -162,6 +160,24 @@ test('merges only on confirmation, clears today’s paused Sitting, and refreshe
     expect(getTextContent(findByTestId(root, 'heatmap-peek-status'))).toBe(
       'روز روشن',
     );
+  });
+});
+
+test('restoring a longer history replaces calibration with the updated Glow tier', async () => {
+  await withBackupSettings(async (root, { env }) => {
+    env.backup.pickAndReadJsonFile = async () =>
+      backupJson([
+        '2025-12-01',
+        '2025-12-02',
+        '2025-12-03',
+        '2025-12-08',
+        '2025-12-10',
+      ]);
+    await pressTestId(root, restoreButton);
+    await pressTestId(root, 'dialog-confirm-button');
+    await pressTestId(root, 'screen-back-button');
+    expect(getTextContent(findByTestId(root, 'glow-value'))).toBe('۳۵٪');
+    expect(getTextContent(findByTestId(root, 'glow-tier'))).toBe('گرم');
   });
 });
 

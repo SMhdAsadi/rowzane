@@ -32,10 +32,11 @@ export const FA = {
   },
 
   hints: {
-    idleFresh: 'یک ساعت برای خودت؛ آرام بنشین و آغاز کن.',
-    idleActiveStreak: (streakDays: number): string =>
-      `${toPersianDigits(streakDays)} روز پیوستگی داری؛ امروز هم نوبت توست.`,
-    idleReturning: 'مهم نیست دیروز چه شد؛ امروز دوباره آغاز کن.',
+    idle: [
+      'یک ساعت برای خودت؛ آرام بنشین و آغاز کن.',
+      'با خیال آسوده به کار دلخواهت بپرداز.',
+      'هر وقت آماده بودی، آرام آغاز کن.',
+    ],
     running: 'در آرامش روی کار خودت بمان.',
     paused: 'هر وقت آماده بودی، ادامه بده.',
     completed: 'کارت برای امروز تمام شد؛ با خیال آسوده استراحت کن.',
@@ -67,8 +68,15 @@ export const FA = {
     bestStreak: (days: number): string =>
       `بهترین: ${toPersianDigits(days)} روز`,
     daysCount: (days: number): string => `${toPersianDigits(days)} روز`,
-    streakDaysSummary: (days: number): string =>
-      `${toPersianDigits(days)} روز پیوستگی`,
+    glowLabel: 'فروغ',
+    glowPercentage: (value: number): string => `${toPersianDigits(value)}٪`,
+    glowTiers: {
+      unlit: 'خاموش',
+      spark: 'سوسو',
+      warm: 'گرم',
+      glowing: 'فروزان',
+      radiant: 'تابان',
+    },
     lifetimeTotalLabel: 'مجموعِ تو',
     hoursCount: (hours: number): string => `${toPersianDigits(hours)} ساعت`,
     sinceShamsiDate: (shamsiDate: string): string => `از ${shamsiDate}`,

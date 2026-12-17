@@ -10,7 +10,7 @@ import { Animated, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FA } from '../copy/fa';
 import { selectSpokenHint } from '../domain/hints';
-import { computePaceMetrics, computeStreakMetrics } from '../domain/metrics';
+import { computePaceMetrics, computeGlow } from '../domain/metrics';
 import { formatShamsiShortDate } from '../domain/shamsi';
 import type { AppStackParamList } from '../navigation/AppNavigator';
 import { useRowzaneState } from '../state/RowzaneState';
@@ -59,12 +59,9 @@ export function RowzaneScreen({
     [timerView.displayLogicalDayKey],
   );
 
-  const streakMetrics = useMemo(
+  const glow = useMemo(
     () =>
-      computeStreakMetrics(
-        persistedState.completedDays,
-        timerView.displayLogicalDayKey,
-      ),
+      computeGlow(persistedState.completedDays, timerView.displayLogicalDayKey),
     [persistedState.completedDays, timerView.displayLogicalDayKey],
   );
 
@@ -81,13 +78,13 @@ export function RowzaneScreen({
     () =>
       selectSpokenHint(
         timerView.phase,
-        streakMetrics.currentStreak,
         persistedState.completedDays.length,
+        timerView.displayLogicalDayKey,
       ),
     [
       persistedState.completedDays.length,
-      streakMetrics.currentStreak,
       timerView.phase,
+      timerView.displayLogicalDayKey,
     ],
   );
 
@@ -196,7 +193,7 @@ export function RowzaneScreen({
         <HomeProofCard
           completedDays={persistedState.completedDays}
           todayKey={timerView.displayLogicalDayKey}
-          streak={streakMetrics}
+          glow={glow}
           pace={paceMetrics}
           onPress={() => {
             if (!isFocusMode) navigation.navigate('Rooznegar');

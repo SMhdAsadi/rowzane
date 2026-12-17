@@ -18,13 +18,14 @@ import {
   buildTrailing30DayHeatmapMonths,
 } from '../domain/heatmap';
 import { LogicalDayKey } from '../domain/logicalDay';
-import { PaceMetrics, StreakMetrics } from '../domain/metrics';
+import { Glow, PaceMetrics } from '../domain/metrics';
 import { COLORS, FONTS, RADII, SPACING } from '../theme/tokens';
+import { GlowOrb } from './GlowOrb';
 
 interface HomeProofCardProps {
   completedDays: readonly LogicalDayKey[];
   todayKey: LogicalDayKey;
-  streak: StreakMetrics;
+  glow: Glow;
   pace: PaceMetrics;
   onPress: () => void;
   disabled?: boolean;
@@ -36,10 +37,6 @@ const MINI_MONTH_HEADER_HEIGHT = 18;
 const MINI_WEEKDAY_LABEL_ROWS = new Set([0, 2, 4, 6]);
 
 type AnyTileState = HeatmapTileState | SplitHeatmapTileState;
-
-function StreakDot({ active }: { active: boolean }) {
-  return <View style={[styles.streakDot, !active && styles.streakDotMuted]} />;
-}
 
 function ProofLinkCue({
   label,
@@ -95,21 +92,21 @@ function ProofTile({
 function CalibrationWeekCard({
   weekCells,
   todayKey,
-  streak,
+  glow,
   elapsedDays,
 }: {
   weekCells: HeatmapCell[];
   todayKey: LogicalDayKey;
-  streak: StreakMetrics;
+  glow: Glow;
   elapsedDays: number;
 }) {
   return (
     <View testID="home-proof-7day">
       <View style={styles.calibrationHeader}>
         <View style={styles.calibrationSummary}>
-          <StreakDot active={streak.currentStreak > 0} />
-          <Text style={styles.calibrationStreak} testID="streak-value">
-            {FA.metrics.streakDaysSummary(streak.currentStreak)}
+          <GlowOrb tier={glow.tier} />
+          <Text style={styles.calibrationGlow} testID="glow-value">
+            {FA.metrics.glowLabel} {FA.metrics.glowPercentage(glow.percentage)}
           </Text>
           <Text style={styles.metaSeparator}>·</Text>
           <Text
@@ -155,11 +152,11 @@ function CalibrationWeekCard({
 
 function AnnualizedProofCard({
   trailingMonths,
-  streak,
+  glow,
   pace,
 }: {
   trailingMonths: ShamsiHeatmapMonth[];
-  streak: StreakMetrics;
+  glow: Glow;
   pace: Extract<PaceMetrics, { mode: 'annualized' }>;
 }) {
   return (
@@ -207,18 +204,16 @@ function AnnualizedProofCard({
 
       <View style={styles.annualizedMetricsCol}>
         <View style={styles.metricBlock}>
-          <Text style={styles.metricLabel}>{FA.metrics.streakLabel}</Text>
+          <Text style={styles.metricLabel}>{FA.metrics.glowLabel}</Text>
           <View style={styles.metricValueRow}>
-            <StreakDot active={streak.currentStreak > 0} />
-            <Text style={styles.metricValue} testID="streak-value">
-              {FA.metrics.daysCount(streak.currentStreak)}
+            <GlowOrb tier={glow.tier} />
+            <Text style={styles.metricValue} testID="glow-value">
+              {FA.metrics.glowPercentage(glow.percentage)}
             </Text>
           </View>
-          {streak.showBestStreak && (
-            <Text style={styles.metricSubValue} testID="best-streak-value">
-              {FA.metrics.bestStreak(streak.bestStreak)}
-            </Text>
-          )}
+          <Text style={styles.metricSubValue} testID="glow-tier">
+            {FA.metrics.glowTiers[glow.tier]}
+          </Text>
         </View>
 
         <View style={styles.metricBlock}>
@@ -252,7 +247,7 @@ function AnnualizedProofCard({
 export function HomeProofCard({
   completedDays,
   todayKey,
-  streak,
+  glow,
   pace,
   onPress,
   disabled = false,
@@ -289,13 +284,13 @@ export function HomeProofCard({
         <CalibrationWeekCard
           weekCells={weekCells}
           todayKey={todayKey}
-          streak={streak}
+          glow={glow}
           elapsedDays={pace.elapsedDays}
         />
       ) : (
         <AnnualizedProofCard
           trailingMonths={trailingMonths}
-          streak={streak}
+          glow={glow}
           pace={pace}
         />
       )}
@@ -329,16 +324,7 @@ const styles = StyleSheet.create({
     gap: 6,
     flexShrink: 1,
   },
-  streakDot: {
-    width: 8,
-    height: 8,
-    borderRadius: RADII.pill,
-    backgroundColor: COLORS.accent,
-  },
-  streakDotMuted: {
-    backgroundColor: COLORS.border,
-  },
-  calibrationStreak: {
+  calibrationGlow: {
     color: COLORS.textPrimary,
     fontFamily: FONTS.semiBold,
     fontSize: 13,

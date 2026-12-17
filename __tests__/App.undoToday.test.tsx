@@ -57,14 +57,14 @@ describe('Ticket 04: Same-Day Undo on Completed Home Screen', () => {
 
   test('opens CalmDialog with pure-Persian copy, cancel (بماند) leaves state unchanged, confirm (از نو بشمار) resets today and updates metrics across cold restart', async () => {
     const storage = createInMemoryStorage();
-    // 10-day window with a gap so Best Streak, Streak, Pace, Lifetime Total, and Heatmap all shift visibly
+    // 10-day window with a gap so Glow, Pace, Lifetime Total, and Heatmap all shift visibly
     savePersistedState(storage, {
       ...createEmptyPersistedState(),
       completedDays: [
         '2025-12-01',
         '2025-12-02',
         '2025-12-03',
-        '2025-12-08',
+        '2025-12-07',
         '2025-12-09',
         '2025-12-10',
       ],
@@ -81,11 +81,13 @@ describe('Ticket 04: Same-Day Undo on Completed Home Screen', () => {
       renderer = ReactTestRenderer.create(<App env={env1.env} />);
     });
 
-    // Before undo: Streak 3 (matches Best 3, so best-streak-value hidden), Pace 6/10 -> 219, Heatmap today lit
-    expect(getTextContent(findByTestId(renderer.root, 'streak-value'))).toBe(
-      '۳ روز',
+    // Before undo: Glow 35%, Pace 6/10 -> 219, Heatmap today lit
+    expect(getTextContent(findByTestId(renderer.root, 'glow-value'))).toBe(
+      '۳۵٪',
     );
-    expect(queryByTestId(renderer.root, 'best-streak-value')).toBeNull();
+    expect(getTextContent(findByTestId(renderer.root, 'glow-tier'))).toBe(
+      'گرم',
+    );
     expect(getTextContent(findByTestId(renderer.root, 'pace-value'))).toBe(
       '۲۱۹ ساعت در سال',
     );
@@ -132,12 +134,12 @@ describe('Ticket 04: Same-Day Undo on Completed Home Screen', () => {
     ).toBe('آغاز');
 
     // Metrics updated immediately
-    expect(getTextContent(findByTestId(renderer.root, 'streak-value'))).toBe(
-      '۲ روز',
+    expect(getTextContent(findByTestId(renderer.root, 'glow-value'))).toBe(
+      '۲۹٪',
     );
-    expect(
-      getTextContent(findByTestId(renderer.root, 'best-streak-value')),
-    ).toBe('بهترین: ۳ روز');
+    expect(getTextContent(findByTestId(renderer.root, 'glow-tier'))).toBe(
+      'سوسو',
+    );
     expect(getTextContent(findByTestId(renderer.root, 'pace-value'))).toBe(
       '۲۰۳ ساعت در سال',
     );
@@ -151,7 +153,7 @@ describe('Ticket 04: Same-Day Undo on Completed Home Screen', () => {
       '2025-12-01',
       '2025-12-02',
       '2025-12-03',
-      '2025-12-08',
+      '2025-12-07',
       '2025-12-09',
     ]);
     expect(computeLifetimeTotal(persistedAfterUndo.completedDays).totalHours).toBe(

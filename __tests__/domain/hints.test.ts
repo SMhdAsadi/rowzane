@@ -1,56 +1,52 @@
 import { selectSpokenHint } from '../../src/domain/hints';
 
 describe('selectSpokenHint', () => {
-  test('returns fresh idle hint when 0 completed days', () => {
-    expect(selectSpokenHint('idle', 0, 0)).toBe(
-      'یک ساعت برای خودت؛ آرام بنشین و آغاز کن.',
-    );
+  test('Day 0 keeps the first invitation on every Logical Day', () => {
+    for (const day of ['2025-12-10', '2025-12-11', '2025-12-12']) {
+      expect(selectSpokenHint('idle', 0, day)).toBe(
+        'یک ساعت برای خودت؛ آرام بنشین و آغاز کن.',
+      );
+    }
   });
 
-  test('returns active streak idle hint with Persian numerals', () => {
-    expect(selectSpokenHint('idle', 1, 1)).toBe(
-      '۱ روز پیوستگی داری؛ امروز هم نوبت توست.',
-    );
-    expect(selectSpokenHint('idle', 14, 20)).toBe(
-      '۱۴ روز پیوستگی داری؛ امروز هم نوبت توست.',
-    );
-    expect(selectSpokenHint('idle', 105, 105)).toBe(
-      '۱۰۵ روز پیوستگی داری؛ امروز هم نوبت توست.',
-    );
+  test('returning days rotate through three invitations regardless of history', () => {
+    for (const count of [1, 105]) {
+      expect(
+        ['2025-12-10', '2025-12-11', '2025-12-12', '2025-12-13'].map(day =>
+          selectSpokenHint('idle', count, day),
+        ),
+      ).toEqual([
+        'با خیال آسوده به کار دلخواهت بپرداز.',
+        'هر وقت آماده بودی، آرام آغاز کن.',
+        'یک ساعت برای خودت؛ آرام بنشین و آغاز کن.',
+        'با خیال آسوده به کار دلخواهت بپرداز.',
+      ]);
+    }
   });
 
-  test('returns returning idle hint when streak is broken but prior completed days exist', () => {
-    expect(selectSpokenHint('idle', 0, 1)).toBe(
-      'مهم نیست دیروز چه شد؛ امروز دوباره آغاز کن.',
-    );
-    expect(selectSpokenHint('idle', 0, 12)).toBe(
-      'مهم نیست دیروز چه شد؛ امروز دوباره آغاز کن.',
-    );
-  });
-
-  test('returns running hint during Focus Mode regardless of streak or history', () => {
-    expect(selectSpokenHint('running', 0, 0)).toBe(
+  test('returns running hint during Focus Mode regardless of history', () => {
+    expect(selectSpokenHint('running', 0, '2025-12-10')).toBe(
       'در آرامش روی کار خودت بمان.',
     );
-    expect(selectSpokenHint('running', 5, 10)).toBe(
+    expect(selectSpokenHint('running', 10, '2025-12-10')).toBe(
       'در آرامش روی کار خودت بمان.',
     );
   });
 
-  test('returns paused hint during درنگ regardless of streak or history', () => {
-    expect(selectSpokenHint('paused', 0, 0)).toBe(
+  test('returns paused hint during درنگ regardless of history', () => {
+    expect(selectSpokenHint('paused', 0, '2025-12-10')).toBe(
       'هر وقت آماده بودی، ادامه بده.',
     );
-    expect(selectSpokenHint('paused', 3, 7)).toBe(
+    expect(selectSpokenHint('paused', 7, '2025-12-10')).toBe(
       'هر وقت آماده بودی، ادامه بده.',
     );
   });
 
-  test('returns completed hint on روز روشن regardless of streak or history', () => {
-    expect(selectSpokenHint('completed', 1, 1)).toBe(
+  test('returns completed hint on روز روشن regardless of history', () => {
+    expect(selectSpokenHint('completed', 1, '2025-12-10')).toBe(
       'کارت برای امروز تمام شد؛ با خیال آسوده استراحت کن.',
     );
-    expect(selectSpokenHint('completed', 30, 45)).toBe(
+    expect(selectSpokenHint('completed', 45, '2025-12-10')).toBe(
       'کارت برای امروز تمام شد؛ با خیال آسوده استراحت کن.',
     );
   });

@@ -6,6 +6,46 @@ import {
 } from './logicalDay';
 import { formatShamsiDateWithYear } from './shamsi';
 
+const GLOW_HALF_LIFE_DAYS = 8;
+const RETENTION = 0.5 ** (1 / GLOW_HALF_LIFE_DAYS);
+const ALPHA = 1 - RETENTION;
+
+export type GlowTier = 'unlit' | 'spark' | 'warm' | 'glowing' | 'radiant';
+
+export interface Glow {
+  percentage: number;
+  tier: GlowTier;
+}
+
+function glowTier(percentage: number): GlowTier {
+  if (percentage >= 90) return 'radiant';
+  if (percentage >= 65) return 'glowing';
+  if (percentage >= 30) return 'warm';
+  if (percentage > 0) return 'spark';
+  return 'unlit';
+}
+
+export function computeGlow(
+  completedDays: readonly LogicalDayKey[],
+  todayKey: LogicalDayKey,
+): Glow {
+  const days = sortAndDedupeDays(completedDays);
+  const windowEnd = days.includes(todayKey)
+    ? todayKey
+    : addDaysToLogicalDayKey(todayKey, -1);
+
+  // Sum each completion's remaining EMA contribution, skipping empty spans.
+  let score = 0;
+  for (const key of days) {
+    const age = diffLogicalDays(key, windowEnd);
+    if (age >= 0) {
+      score += ALPHA * RETENTION ** age;
+    }
+  }
+  const percentage = Math.round(score * 100);
+  return { percentage, tier: glowTier(percentage) };
+}
+
 export interface StreakMetrics {
   currentStreak: number;
   bestStreak: number;

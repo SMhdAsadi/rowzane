@@ -1,6 +1,7 @@
 import React from 'react';
 import ReactTestRenderer, { ReactTestInstance } from 'react-test-renderer';
 import App from '../App';
+import { FA } from '../src/copy/fa';
 import { LogicalDayKey } from '../src/domain/logicalDay';
 import { savePersistedState } from '../src/storage/mmkv';
 import { createEmptyPersistedState } from '../src/storage/schema';
@@ -252,22 +253,19 @@ describe('Slice 03: Focus Mode Dimming, Spoken Hints, and Glowing Amber Slit', (
     });
   });
 
-  test('renders active-streak idle hint with Persian numerals and returning idle hint after broken streak', async () => {
+  test('offers the same invitation on the same Logical Day with or without a break', async () => {
     const activeRenderer = await renderWithCompletedDays([
       '2025-12-08',
       '2025-12-09',
     ]);
-    expect(getHintText(activeRenderer.root)).toBe(
-      '۲ روز پیوستگی داری؛ امروز هم نوبت توست.',
-    );
+    const invitation = getHintText(activeRenderer.root);
+    expect(invitation).toBe(FA.hints.idle[1]);
     await ReactTestRenderer.act(async () => {
       activeRenderer.unmount();
     });
 
     const returningRenderer = await renderWithCompletedDays(['2025-12-07']);
-    expect(getHintText(returningRenderer.root)).toBe(
-      'مهم نیست دیروز چه شد؛ امروز دوباره آغاز کن.',
-    );
+    expect(getHintText(returningRenderer.root)).toBe(invitation);
     await ReactTestRenderer.act(async () => {
       returningRenderer.unmount();
     });
