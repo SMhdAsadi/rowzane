@@ -8,7 +8,8 @@ import React, {
   useState,
 } from 'react';
 import { mergeCompletedDays } from '../domain/backup';
-import { LogicalDayKey } from '../domain/logicalDay';
+import { getLogicalDayKey, LogicalDayKey } from '../domain/logicalDay';
+import { computeGlow } from '../domain/metrics';
 import {
   SittingAdjustment,
   adjustSittingRemaining,
@@ -27,8 +28,7 @@ import { PersistedState } from '../storage/schema';
 function useRowzaneStateValue(env: PlatformEnv) {
   const [nowMs, setNowMs] = useState(() => env.clock.nowMs());
   const [initialState] = useState(() => loadPersistedState(env.storage));
-  const [initialNativeSyncComplete, setInitialNativeSyncComplete] =
-    useState(false);
+  const [nativeSyncCount, setNativeSyncCount] = useState(0);
   const [persistedState, setPersistedState] = useState(
     () => reconcileState(initialState, nowMs).state,
   );
@@ -93,8 +93,8 @@ function useRowzaneStateValue(env: PlatformEnv) {
           env.nativeTimer.startTimer(endMs);
         }
         initialSyncDone = true;
-        setInitialNativeSyncComplete(true);
       }
+      setNativeSyncCount(count => count + 1);
     };
 
     syncWithNativePause().catch(() => {});
@@ -250,8 +250,26 @@ function useRowzaneStateValue(env: PlatformEnv) {
     [persistedState, nowMs],
   );
 
+  const todayKey = getLogicalDayKey(nowMs);
+  const { phase, displayLogicalDayKey } = timerView;
+  useEffect(() => {
+    // Wait for a pending notification pause before publishing a restored Sitting.
+    if (nativeSyncCount === 0) return;
+    const { completedDays } = persistedState;
+    const glow = computeGlow(completedDays, displayLogicalDayKey);
+    env.widget.syncSnapshot({
+      todayKey,
+      todayCompleted: completedDays.includes(todayKey),
+      phase,
+      endTimestampMs: computeEndTimestampMs(persistedState),
+      glowPercentage: glow.percentage,
+      glowTier: glow.tier,
+      totalHours: completedDays.length,
+    });
+  }, [env.widget, nativeSyncCount, persistedState, todayKey, displayLogicalDayKey, phase]);
+
   const shouldKeepScreenAwake =
-    initialNativeSyncComplete &&
+    nativeSyncCount > 0 &&
     persistedState.keepScreenAwake &&
     timerView.phase === 'running';
 

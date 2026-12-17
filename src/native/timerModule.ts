@@ -16,6 +16,7 @@ export interface NativeTimerAdapter {
 
 interface RowzaneTimerNativeModule {
   appVersion: string;
+  syncWidgetSnapshot?: (snapshot: string) => void;
   areNotificationsEnabled(): Promise<boolean>;
   isCompletionChannelEnabled(): Promise<boolean>;
   shouldShowNotificationPermissionRationale(): Promise<boolean>;

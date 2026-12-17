@@ -31,6 +31,11 @@ class RowzaneTimerModule(
     mapOf("appVersion" to BuildConfig.VERSION_NAME)
 
   @ReactMethod
+  fun syncWidgetSnapshot(snapshot: String) {
+    RowzaneWidgetProvider.syncSnapshot(reactApplicationContext, snapshot)
+  }
+
+  @ReactMethod
   fun areNotificationsEnabled(promise: Promise) {
     promise.resolve(NotificationManagerCompat.from(reactApplicationContext).areNotificationsEnabled())
   }

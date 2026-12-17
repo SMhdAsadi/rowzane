@@ -33,6 +33,15 @@ android {
     namespace "ir.rowzane.app"
     defaultConfig {
         applicationId "ir.rowzane.app"
+
+        // Keep launcher previews and native rendering in sync with the app's Persian copy.
+        def copy = new groovy.json.JsonSlurper().parse(file("../../src/copy/widget.fa.json"), "UTF-8")
+        copy.each { key, value ->
+            buildConfigField "String", "WIDGET_" + key.toUpperCase(Locale.ROOT), groovy.json.JsonOutput.toJson(value)
+        }
+        resValue "string", "widget_idle", copy.idle
+        resValue "string", "widget_empty_glow", "${copy.glow} ۰٪"
+
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 2
@@ -90,6 +99,7 @@ android {
 }
 
 dependencies {
+    testImplementation("junit:junit:4.13.2")
     implementation("com.facebook.react:react-android")
 
     if (hermesEnabled.toBoolean()) {

@@ -7,6 +7,7 @@ import {
   createNativeTimerAdapter,
   getRowzaneNativeModule,
 } from './timerModule';
+import { subscribeOpenHome, WidgetAdapter } from './widget';
 
 export interface ClockAdapter {
   nowMs(): number;
@@ -34,6 +35,7 @@ export interface PlatformEnv {
   clock: ClockAdapter;
   storage: KeyValueStorage;
   nativeTimer: NativeTimerAdapter;
+  widget: WidgetAdapter;
   permissions: PermissionsAdapter;
   backup: BackupAdapter;
 }
@@ -67,6 +69,11 @@ export function createProductionPlatformEnv(): PlatformEnv {
     },
     storage: createMmkvStorage(),
     nativeTimer: createNativeTimerAdapter(),
+    widget: {
+      subscribeOpenHome,
+      syncSnapshot: snapshot =>
+        getRowzaneNativeModule()?.syncWidgetSnapshot?.(JSON.stringify(snapshot)),
+    },
     backup: nativeBackup,
     permissions: {
       getAndroidApiLevel: () =>

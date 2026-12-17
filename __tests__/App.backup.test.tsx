@@ -117,7 +117,8 @@ test.each([
 );
 
 test('merges only on confirmation, clears today’s paused Sitting, and refreshes Rooznegar', async () => {
-  await withBackupSettings(async (root, { env, storage, stopTimerCount }) => {
+  await withBackupSettings(async (root, controls) => {
+    const { env, storage, stopTimerCount, widgetSnapshots } = controls;
     env.backup.pickAndReadJsonFile = async () =>
       backupJson(['2025-12-08', '2025-12-10', '2025-12-10']);
     const before = storage.snapshot();
@@ -144,6 +145,12 @@ test('merges only on confirmation, clears today’s paused Sitting, and refreshe
       activeDay: null,
     });
     expect(stopTimerCount()).toBe(1);
+    expect(widgetSnapshots.at(-1)).toMatchObject({
+      phase: 'completed',
+      glowPercentage: 23,
+      glowTier: 'spark',
+      totalHours: 3,
+    });
 
     await pressTestId(root, 'screen-back-button');
     expect(findByTestId(root, 'completed-badge')).toBeDefined();

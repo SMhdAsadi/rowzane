@@ -1,4 +1,5 @@
 import { toPersianDigits } from '../domain/persian';
+import widget from './widget.fa.json';
 
 export const FA = {
   appName: 'روزنه',
@@ -31,7 +32,7 @@ export const FA = {
   },
 
   completion: {
-    badge: 'روزنهٔ امروزت روشن شد',
+    badge: widget.completed,
   },
 
   hints: {
@@ -67,7 +68,7 @@ export const FA = {
   },
 
   metrics: {
-    glowLabel: 'فروغ',
+    glowLabel: widget.glow,
     glowPercentage: (value: number): string => `${toPersianDigits(value)}٪`,
     glowTiers: {
       unlit: 'خاموش',
@@ -77,7 +78,7 @@ export const FA = {
       radiant: 'تابان',
     },
     lifetimeTotalLabel: 'مجموعِ تو',
-    hoursCount: (hours: number): string => `${toPersianDigits(hours)} ساعت`,
+    hoursCount: (hours: number): string => `${toPersianDigits(hours)} ${widget.hours}`,
     sinceShamsiDate: (shamsiDate: string): string => `از ${shamsiDate}`,
     lifetimeEmptySubtitle: 'نخستین روزنه‌ات را امروز روشن کن',
     paceLabel: 'روند سالانه',
@@ -115,7 +116,7 @@ export const FA = {
 
   notifications: {
     ongoingTitle: 'روزنه روشن است',
-    ongoingSubtitle: 'یک ساعت برای خودت',
+    ongoingSubtitle: widget.idle,
     completionTitle: 'یک ساعتت پر شد',
     completionBody: 'روزنهٔ امروزت روشن شد.',
   },

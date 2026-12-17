@@ -1,9 +1,9 @@
-import { DarkTheme, NavigationContainer } from '@react-navigation/native';
+import { DarkTheme, NavigationContainer, useNavigationContainerRef } from '@react-navigation/native';
 import {
   createNativeStackNavigator,
   type NativeStackScreenProps,
 } from '@react-navigation/native-stack';
-import React, { useCallback } from 'react';
+import React, { useCallback, useEffect } from 'react';
 import { Platform } from 'react-native';
 import { RooznegarScreen } from '../components/RooznegarScreen';
 import { RowzaneScreen } from '../components/RowzaneScreen';
@@ -56,11 +56,20 @@ function RulesScreen({
 }
 
 export function AppNavigator() {
-  const { persistedState } = useRowzaneState();
+  const { persistedState, env } = useRowzaneState();
+  const navigation = useNavigationContainerRef<AppStackParamList>();
+  useEffect(() => {
+    return env.widget.subscribeOpenHome(() => {
+      if (navigation.getCurrentRoute()?.name !== 'Home') {
+        navigation.resetRoot({ index: 0, routes: [{ name: 'Home' }] });
+      }
+    });
+  }, [env.widget, navigation]);
+
   const initialRouteName = persistedState.welcomeShown ? 'Home' : 'Welcome';
 
   return (
-    <NavigationContainer direction="rtl" theme={theme}>
+    <NavigationContainer ref={navigation} direction="rtl" theme={theme}>
       <Stack.Navigator
         initialRouteName={initialRouteName}
         screenOptions={{
