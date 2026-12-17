@@ -12,6 +12,7 @@ import {
   pressTestId,
   queryByTestId,
 } from './helpers/createTestEnv';
+import { expectRooznegarGlow } from './helpers/expectRooznegarGlow';
 
 describe('Ticket 07: Dedicated Rooznegar Screen', () => {
   test('navigates from Home proof card to Rooznegar and back, with legacy hidden info dialogs removed', async () => {
@@ -64,10 +65,16 @@ describe('Ticket 07: Dedicated Rooznegar Screen', () => {
         await new Promise<void>(resolve => setTimeout(() => resolve(), 25));
       });
 
+      const screen = findByTestId(renderer.root, 'rooznegar-screen');
+      expect(getTextContent(screen)).not.toMatch(/پیوستگی|بهترین/);
+      const card = findByTestId(screen, 'rooznegar-glow-card');
+      expect(getTextContent(card)).toContain('فروغ');
+      expectRooznegarGlow(card, '۰٪', 'خاموش');
       expect(
-        getTextContent(findByTestId(renderer.root, 'rooznegar-streak-value')),
-      ).toBe('۰ روز');
-      expect(queryByTestId(renderer.root, 'rooznegar-best-streak')).toBeNull();
+        getTextContent(findByTestId(screen, 'rooznegar-glow-explanation')),
+      ).toBe(
+        'هر روز روشن به فروغت می‌افزاید و اگر روزی را جا بیندازی، فروغت کم‌سو می‌شود و یک‌باره خاموش نمی‌شود.',
+      );
 
       const lifetimeValueNode = findByTestId(
         renderer.root,
@@ -116,7 +123,6 @@ describe('Ticket 07: Dedicated Rooznegar Screen', () => {
   test('renders populated metrics, separated Shamsi month blocks, weekday anchors, legend, and tap-to-peek selection', async () => {
     const storage = createInMemoryStorage();
     // 2025-11-01 = 10 Aban 1404; 2025-12-10 = 19 Azar 1404
-    // Best streak = 3 (Nov 1-3), current streak = 2 (Dec 8-9), today Dec 10 open
     savePersistedState(storage, {
       ...createEmptyPersistedState(),
       completedDays: [
@@ -147,12 +153,9 @@ describe('Ticket 07: Dedicated Rooznegar Screen', () => {
         await new Promise<void>(resolve => setTimeout(() => resolve(), 25));
       });
 
-      expect(
-        getTextContent(findByTestId(renderer.root, 'rooznegar-streak-value')),
-      ).toBe('۲ روز');
-      expect(
-        getTextContent(findByTestId(renderer.root, 'rooznegar-best-streak')),
-      ).toBe('بهترین: ۳ روز');
+      const screen = findByTestId(renderer.root, 'rooznegar-screen');
+      expect(getTextContent(screen)).not.toMatch(/پیوستگی|بهترین/);
+      expectRooznegarGlow(screen, '۱۷٪', 'سوسو');
 
       expect(
         getTextContent(findByTestId(renderer.root, 'rooznegar-lifetime-value')),

@@ -4,7 +4,7 @@ Rowzaneh is distributed to Cafe Bazaar as a single Android App Bundle (`.aab`, `
 
 ## 1. Side-by-Side Debug & Release Installs
 
-Debug and release builds use distinct application IDs so you can keep the live release build installed for daily dogfooding without losing your active Sitting or Streak while developing:
+Debug and release builds use distinct application IDs so you can keep the live release build installed for daily dogfooding without losing your active Sitting or Completed Days while developing:
 
 | Variant | Application ID | Launcher Name | Build / Run Command |
 | :--- | :--- | :--- | :--- |

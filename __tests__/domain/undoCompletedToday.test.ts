@@ -1,7 +1,7 @@
 import {
+  computeGlow,
   computeLifetimeTotal,
   computePaceMetrics,
-  computeStreakMetrics,
 } from '../../src/domain/metrics';
 import {
   deriveTimerView,
@@ -28,10 +28,9 @@ describe('undoCompletedToday (domain)', () => {
     expect(view.phase).toBe('idle');
     expect(view.remainingSeconds).toBe(3600);
 
-    expect(computeStreakMetrics(next.completedDays, '2025-12-10')).toEqual({
-      currentStreak: 2,
-      bestStreak: 2,
-      showBestStreak: false,
+    expect(computeGlow(next.completedDays, '2025-12-10')).toEqual({
+      percentage: 16,
+      tier: 'spark',
     });
     expect(computeLifetimeTotal(next.completedDays)).toEqual({
       totalHours: 2,

@@ -9,8 +9,8 @@ import {
   findByTestId,
   getTextContent,
   pressTestId,
-  queryByTestId,
 } from './helpers/createTestEnv';
+import { expectRooznegarGlow } from './helpers/expectRooznegarGlow';
 
 describe('Home Glow', () => {
   test('shows unlit Glow alongside calibration on fresh install', async () => {
@@ -26,7 +26,6 @@ describe('Home Glow', () => {
     expect(getTextContent(findByTestId(renderer.root, 'glow-value'))).toBe(
       'فروغ ۰٪',
     );
-    expect(queryByTestId(renderer.root, 'best-streak-value')).toBeNull();
     expect(getTextContent(findByTestId(renderer.root, 'pace-value'))).toBe(
       'سنجش روند (۰ از ۷)',
     );
@@ -59,7 +58,6 @@ describe('Home Glow', () => {
     expect(getTextContent(findByTestId(renderer.root, 'glow-value'))).toBe(
       'فروغ ۱۶٪',
     );
-    expect(queryByTestId(renderer.root, 'best-streak-value')).toBeNull();
 
     // Complete today's hour
     await pressTestId(renderer.root, 'primary-action-button');
@@ -70,6 +68,8 @@ describe('Home Glow', () => {
     expect(getTextContent(findByTestId(renderer.root, 'glow-value'))).toBe(
       'فروغ ۲۳٪',
     );
+    await pressTestId(renderer.root, 'home-proof-card');
+    expectRooznegarGlow(renderer.root, '۲۳٪', 'سوسو');
 
     await ReactTestRenderer.act(async () => {
       renderer.unmount();

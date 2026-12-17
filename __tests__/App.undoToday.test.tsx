@@ -12,6 +12,7 @@ import {
   pressTestId,
   queryByTestId,
 } from './helpers/createTestEnv';
+import { expectRooznegarGlow } from './helpers/expectRooznegarGlow';
 
 describe('Ticket 04: Same-Day Undo on Completed Home Screen', () => {
   test('renders شمارش از نو only in completed phase (never in idle, running, or paused)', async () => {
@@ -147,6 +148,9 @@ describe('Ticket 04: Same-Day Undo on Completed Home Screen', () => {
       findByTestId(renderer.root, 'heatmap-cell-2025-12-10').props
         .accessibilityState.selected,
     ).toBe(false);
+
+    await pressTestId(renderer.root, 'home-proof-card');
+    expectRooznegarGlow(renderer.root, '۲۹٪', 'سوسو');
 
     const persistedAfterUndo = loadPersistedState(storage);
     expect(persistedAfterUndo.completedDays).toEqual([

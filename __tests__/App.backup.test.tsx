@@ -10,6 +10,7 @@ import {
   pressTestId,
   queryByTestId,
 } from './helpers/createTestEnv';
+import { expectRooznegarGlow } from './helpers/expectRooznegarGlow';
 
 async function withBackupSettings(
   run: (
@@ -178,6 +179,8 @@ test('restoring a longer history replaces calibration with the updated Glow tier
     await pressTestId(root, 'screen-back-button');
     expect(getTextContent(findByTestId(root, 'glow-value'))).toBe('۳۵٪');
     expect(getTextContent(findByTestId(root, 'glow-tier'))).toBe('گرم');
+    await pressTestId(root, 'home-proof-card');
+    expectRooznegarGlow(root, '۳۵٪', 'گرم');
   });
 });
 
@@ -228,7 +231,7 @@ test('shows file errors and lets the user retry', async () => {
   });
 });
 
-test('restores early Gregorian days without losing the current Heatmap or breaking the Best Streak', async () => {
+test('restores early Gregorian days without losing the current Heatmap or inflating Glow', async () => {
   await withBackupSettings(async (root, { env }) => {
     env.backup.pickAndReadJsonFile = async () =>
       backupJson(['0099-12-31', '0100-01-01']);
@@ -244,9 +247,7 @@ test('restores early Gregorian days without losing the current Heatmap or breaki
     expect(getTextContent(findByTestId(root, 'rooznegar-lifetime-value'))).toBe(
       '۳ ساعت',
     );
-    expect(getTextContent(findByTestId(root, 'rooznegar-best-streak'))).toBe(
-      'بهترین: ۲ روز',
-    );
+    expectRooznegarGlow(root, '۸٪', 'سوسو');
     await pressTestId(root, 'rooznegar-heatmap-cell-2025-12-09');
     expect(getTextContent(findByTestId(root, 'heatmap-peek-status'))).toBe(
       'روز روشن',

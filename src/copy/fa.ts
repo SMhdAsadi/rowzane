@@ -64,10 +64,6 @@ export const FA = {
   },
 
   metrics: {
-    streakLabel: 'پیوستگی',
-    bestStreak: (days: number): string =>
-      `بهترین: ${toPersianDigits(days)} روز`,
-    daysCount: (days: number): string => `${toPersianDigits(days)} روز`,
     glowLabel: 'فروغ',
     glowPercentage: (value: number): string => `${toPersianDigits(value)}٪`,
     glowTiers: {
@@ -96,6 +92,8 @@ export const FA = {
   },
 
   rooznegar: {
+    glowExplanation:
+      'هر روز روشن به فروغت می‌افزاید و اگر روزی را جا بیندازی، فروغت کم‌سو می‌شود و یک‌باره خاموش نمی‌شود.',
     paceCalibrationNote:
       'در ۷ روزِ نخست، روند سالانه در حال سنجش است؛ از روزِ هشتم برآورد سالانه روشن می‌شود.',
     paceAnnualizedNote: (windowDays: number): string =>
