@@ -2,17 +2,23 @@ import React from 'react';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { FA } from '../copy/fa';
 import { formatCountdown } from '../domain/persian';
-import { TimerPhase } from '../domain/timer';
+import {
+  canAdjustRemaining,
+  isAdjustablePhase,
+  SittingAdjustment,
+  TimerPhase,
+} from '../domain/timer';
 import { COLORS, FONTS, RADII, SPACING } from '../theme/tokens';
 import { AmberSlit } from './AmberSlit';
 
 interface FocusCoreProps {
   hint: string;
-  hintOpacity?: Animated.Value | number;
+  dimOpacity?: Animated.Value | number;
   phase: TimerPhase;
   elapsedSeconds: number;
   remainingSeconds: number;
   progress: number;
+  onAdjust: (deltaSeconds: SittingAdjustment) => void;
   onPrimaryPress: () => void;
   onResetPress: () => void;
   onUndoPress: () => void;
@@ -20,11 +26,12 @@ interface FocusCoreProps {
 
 export function FocusCore({
   hint,
-  hintOpacity = 1,
+  dimOpacity = 1,
   phase,
   elapsedSeconds,
   remainingSeconds,
   progress,
+  onAdjust,
   onPrimaryPress,
   onResetPress,
   onUndoPress,
@@ -38,6 +45,34 @@ export function FocusCore({
       : phase === 'paused'
         ? FA.actions.resume
         : FA.actions.start;
+
+  function adjustmentButton(delta: SittingAdjustment) {
+    if (!isAdjustablePhase(phase)) {
+      return null;
+    }
+
+    const adding = delta > 0;
+    const action = adding ? FA.actions.addFive : FA.actions.subtractFive;
+    const disabled = !canAdjustRemaining(remainingSeconds, delta);
+    return (
+      <Animated.View style={{ opacity: dimOpacity }}>
+        <Pressable
+          testID={adding ? 'add-five-minutes' : 'subtract-five-minutes'}
+          accessibilityRole="button"
+          accessibilityLabel={action.label}
+          accessibilityState={{ disabled }}
+          disabled={disabled}
+          onPress={disabled ? undefined : () => onAdjust(delta)}
+          style={({ pressed }) => [
+            styles.adjustButton,
+            disabled && styles.disabled,
+            pressed && styles.buttonPressed,
+          ]}>
+          <Text style={styles.adjustText}>{action.text}</Text>
+        </Pressable>
+      </Animated.View>
+    );
+  }
 
   const secondaryAction = showReset
     ? {
@@ -56,7 +91,7 @@ export function FocusCore({
   return (
     <View style={styles.container} testID="focus-core">
       <Animated.Text
-        style={[styles.hint, { opacity: hintOpacity }]}
+        style={[styles.hint, { opacity: dimOpacity }]}
         numberOfLines={1}
         adjustsFontSizeToFit
         accessibilityState={{ disabled: isRunning }}
@@ -66,9 +101,17 @@ export function FocusCore({
 
       <AmberSlit progress={progress} />
 
-      <Text style={styles.countdown} testID="countdown-display">
-        {formatCountdown(remainingSeconds)}
-      </Text>
+      <View style={styles.countdownRow}>
+        {adjustmentButton(300)}
+        <Text
+          style={styles.countdown}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          testID="countdown-display">
+          {formatCountdown(remainingSeconds)}
+        </Text>
+        {adjustmentButton(-300)}
+      </View>
 
       {isCompleted ? (
         <View style={styles.completedBadge} testID="completed-badge">
@@ -128,13 +171,35 @@ const styles = StyleSheet.create({
     writingDirection: 'rtl',
     marginBottom: SPACING.md,
   },
+  countdownRow: {
+    flexDirection: 'row',
+    direction: 'rtl',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: SPACING.xl,
+  },
+  adjustButton: {
+    width: 48,
+    height: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  adjustText: {
+    color: COLORS.textMuted,
+    fontFamily: FONTS.semiBold,
+    fontSize: 20,
+    writingDirection: 'ltr',
+  },
+  disabled: {
+    opacity: 0.4,
+  },
   countdown: {
+    flexShrink: 1,
     color: COLORS.textPrimary,
     fontFamily: FONTS.bold,
     fontSize: 64,
     lineHeight: 80,
     fontVariant: ['tabular-nums'],
-    marginBottom: SPACING.xl,
   },
   primaryButton: {
     minWidth: 168,

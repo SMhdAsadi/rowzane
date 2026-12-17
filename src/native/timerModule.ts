@@ -1,6 +1,6 @@
 import { NativeEventEmitter, NativeModules } from 'react-native';
 
-export type HapticKind = 'start' | 'pause' | 'resume';
+export type HapticKind = 'start' | 'pause' | 'resume' | 'adjust';
 
 export const NATIVE_PAUSE_EVENT = 'RowzaneNativePause';
 

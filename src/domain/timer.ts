@@ -222,6 +222,61 @@ export function pauseSitting(
   };
 }
 
+export type SittingAdjustment = -300 | 300;
+
+const MIN_ADJUSTED_SECONDS = 60;
+
+export function isAdjustablePhase(phase: TimerPhase): boolean {
+  return phase === 'running' || phase === 'paused';
+}
+
+export function canAdjustRemaining(
+  remainingSeconds: number,
+  deltaSeconds: SittingAdjustment,
+): boolean {
+  return deltaSeconds > 0
+    ? remainingSeconds < DAILY_HOUR_SECONDS
+    : remainingSeconds > MIN_ADJUSTED_SECONDS;
+}
+
+export function adjustSittingRemaining(
+  state: PersistedState,
+  deltaSeconds: SittingAdjustment,
+  nowMs: number,
+): PersistedState {
+  const reconciled = reconcileState(state, nowMs).state;
+  const { activeDay } = reconciled;
+  if (!activeDay) {
+    return reconciled;
+  }
+
+  const { phase, remainingSeconds } = deriveTimerView(reconciled, nowMs);
+  if (
+    !isAdjustablePhase(phase) ||
+    !canAdjustRemaining(remainingSeconds, deltaSeconds)
+  ) {
+    return reconciled;
+  }
+
+  const remaining = Math.max(
+    MIN_ADJUSTED_SECONDS,
+    Math.min(DAILY_HOUR_SECONDS, remainingSeconds + deltaSeconds),
+  );
+  const accumulatedSeconds = DAILY_HOUR_SECONDS - remaining;
+  if (phase === 'paused' && accumulatedSeconds === 0) {
+    return resetActiveDay(reconciled);
+  }
+
+  return {
+    ...reconciled,
+    activeDay: {
+      ...activeDay,
+      accumulatedSeconds,
+      activeSittingStartMs: phase === 'running' ? nowMs : null,
+    },
+  };
+}
+
 export function resetActiveDay(state: PersistedState): PersistedState {
   if (!state.activeDay) {
     return state;

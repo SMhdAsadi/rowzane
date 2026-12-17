@@ -19,6 +19,8 @@ export const FA = {
 
   actions: {
     start: 'آغاز',
+    addFive: { text: '+۵', label: 'افزودن ۵ دقیقه' },
+    subtractFive: { text: '-۵', label: 'کاهش ۵ دقیقه' },
     pause: 'درنگ',
     resume: 'ادامه',
     reset: 'از نو',

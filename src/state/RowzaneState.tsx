@@ -10,6 +10,8 @@ import React, {
 import { mergeCompletedDays } from '../domain/backup';
 import { LogicalDayKey } from '../domain/logicalDay';
 import {
+  SittingAdjustment,
+  adjustSittingRemaining,
   computeEndTimestampMs,
   deriveTimerView,
   pauseSitting,
@@ -178,6 +180,27 @@ function useRowzaneStateValue(env: PlatformEnv) {
     env.nativeTimer.stopTimer();
   }, [commitState, env.clock, env.nativeTimer, reconcileAt]);
 
+  const adjustSitting = useCallback(
+    (deltaSeconds: SittingAdjustment) => {
+      const now = env.clock.nowMs();
+      const { state } = reconcileAt(now);
+      const next = adjustSittingRemaining(state, deltaSeconds, now);
+      if (next === state) {
+        return;
+      }
+
+      commitState(next);
+      env.nativeTimer.triggerSubtleHaptic('adjust');
+      const endMs = computeEndTimestampMs(next);
+      if (endMs !== null) {
+        env.nativeTimer.startTimer(endMs);
+      } else if (!next.activeDay) {
+        env.nativeTimer.stopTimer();
+      }
+    },
+    [commitState, env.clock, env.nativeTimer, reconcileAt],
+  );
+
   const reset = useCallback(() => {
     commitState(resetActiveDay(persistedStateRef.current));
     env.nativeTimer.setKeepScreenAwake(false);
@@ -249,6 +272,7 @@ function useRowzaneStateValue(env: PlatformEnv) {
     setKeepScreenAwake,
     startOrResume,
     pause,
+    adjustSitting,
     reset,
     undoToday,
     restoreCompletedDays,

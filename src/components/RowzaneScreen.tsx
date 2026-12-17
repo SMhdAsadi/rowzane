@@ -34,6 +34,7 @@ export function RowzaneScreen({
     markNotificationPrePromptShown,
     startOrResume,
     pause,
+    adjustSitting,
     reset,
     undoToday,
   } = useRowzaneState();
@@ -174,11 +175,12 @@ export function RowzaneScreen({
       <View style={styles.middleZone}>
         <FocusCore
           hint={spokenHint}
-          hintOpacity={dimOpacity}
+          dimOpacity={dimOpacity}
           phase={timerView.phase}
           elapsedSeconds={timerView.elapsedSeconds}
           remainingSeconds={timerView.remainingSeconds}
           progress={timerView.progress}
+          onAdjust={adjustSitting}
           onPrimaryPress={handlePrimaryPress}
           onResetPress={handleResetPress}
           onUndoPress={() => setUndoDialogVisible(true)}
