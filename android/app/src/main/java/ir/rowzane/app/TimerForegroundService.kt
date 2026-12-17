@@ -37,6 +37,7 @@ class TimerForegroundService : Service() {
       // Service, alarm, and bridge requests all share the main thread. Clear the
       // saved Sitting before posting so only the first completion can alert.
       stopTimer(context)
+      RowzaneWidgetProvider.refresh(context)
       TimerNotifications.postCompletionNotification(context)
       (context.applicationContext as? MainApplication)?.performTimerCompletionHaptic()
     }
@@ -56,6 +57,7 @@ class TimerForegroundService : Service() {
         .commit()
 
       stopTimer(context)
+      RowzaneWidgetProvider.refresh(context, pause = true, nowMs = pausedAtMs)
       (context.applicationContext as? MainApplication)?.emitNativePauseEvent(pausedAtMs)
     }
 
@@ -72,7 +74,8 @@ class TimerForegroundService : Service() {
         try {
           ContextCompat.startForegroundService(context, serviceIntent)
         } catch (_: Exception) {
-          // Degrade gracefully on Android 14+ if FGS start from boot is restricted.
+          // A restricted foreground service still needs a completion alarm after reboot.
+          scheduleBackupAlarm(context, endTimestampMs)
         }
       } else {
         completeTimer(context)
@@ -102,6 +105,15 @@ class TimerForegroundService : Service() {
     private fun getSavedEndTimestamp(context: Context): Long {
       return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         .getLong(KEY_END_TIMESTAMP_MS, -1L)
+    }
+
+    private fun scheduleBackupAlarm(context: Context, endTimestampMs: Long) {
+      val alarms = context.getSystemService(AlarmManager::class.java)
+      try {
+        alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, endTimestampMs, createAlarmPendingIntent(context))
+      } catch (_: SecurityException) {
+        // Restricted OEMs may deny scheduling. The service handler still runs when available.
+      }
     }
 
     private fun createAlarmPendingIntent(context: Context): PendingIntent {
@@ -175,7 +187,7 @@ class TimerForegroundService : Service() {
     }
 
     cancelCompletionCallback()
-    scheduleBackupAlarm(endTimestampMs)
+    scheduleBackupAlarm(this, endTimestampMs)
     scheduleCompletionCallback(endTimestampMs)
   }
 
@@ -194,24 +206,6 @@ class TimerForegroundService : Service() {
   private fun cancelCompletionCallback() {
     completionRunnable?.let { handler.removeCallbacks(it) }
     completionRunnable = null
-  }
-
-  private fun scheduleBackupAlarm(endTimestampMs: Long) {
-    val alarmManager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
-    val pendingIntent = createAlarmPendingIntent(this)
-    try {
-      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-        alarmManager.setAndAllowWhileIdle(
-          AlarmManager.RTC_WAKEUP,
-          endTimestampMs,
-          pendingIntent,
-        )
-      } else {
-        alarmManager.set(AlarmManager.RTC_WAKEUP, endTimestampMs, pendingIntent)
-      }
-    } catch (_: Exception) {
-      // Ignore alarm scheduling failures on restricted OEMs; Handler remains active.
-    }
   }
 
   private fun saveEndTimestamp(endTimestampMs: Long) {

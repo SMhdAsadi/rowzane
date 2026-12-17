@@ -9,50 +9,56 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.widget.RemoteViews
-import org.json.JSONObject
 
 class RowzaneWidgetProvider : AppWidgetProvider() {
+  override fun onEnabled(context: Context) {
+    WidgetRollover.schedule(context, enabled = true)
+  }
+
+  override fun onDisabled(context: Context) {
+    WidgetRollover.schedule(context, enabled = false)
+  }
+
+  override fun onReceive(context: Context, intent: Intent) {
+    when (intent.action) {
+      WidgetRollover.ACTION, Intent.ACTION_TIMEZONE_CHANGED, Intent.ACTION_TIME_CHANGED ->
+        refresh(context, rearm = true)
+      else -> super.onReceive(context, intent)
+    }
+  }
+
   override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
-    updateWidgets(context, manager, ids)
+    refresh(context, rearm = true)
   }
 
   override fun onAppWidgetOptionsChanged(
     context: Context, manager: AppWidgetManager, id: Int, options: Bundle,
   ) {
-    render(context, manager, id, options, loadSnapshot(context))
+    refresh(context)
   }
 
   companion object {
-    private fun preferences(context: Context) =
-      context.getSharedPreferences("rowzane_widget", Context.MODE_PRIVATE)
-
-    fun syncSnapshot(context: Context, json: String) {
-      preferences(context).edit().putString("snapshot", json).apply()
+    fun refresh(
+      context: Context,
+      incoming: WidgetState? = null,
+      pause: Boolean = false,
+      rearm: Boolean = false,
+      nowMs: Long = System.currentTimeMillis(),
+    ) {
       val manager = AppWidgetManager.getInstance(context)
       val ids = manager.getAppWidgetIds(ComponentName(context, RowzaneWidgetProvider::class.java))
-      updateWidgets(context, manager, ids)
-    }
+      if (rearm && ids.isEmpty()) return
 
-    private fun updateWidgets(context: Context, manager: AppWidgetManager, ids: IntArray) {
+      val store = WidgetStore(context)
+      val previous = incoming ?: store.load()
+      val today = logicalDayKey(nowMs)
+      val state = previous.reconcile(today, nowMs, pause)
+      if (incoming != null || state != previous) store.save(state)
+
+      if (rearm) WidgetRollover.schedule(context, enabled = true)
       if (ids.isEmpty()) return
-      val snapshot = loadSnapshot(context)
+      val snapshot = state.snapshot(today)
       for (id in ids) render(context, manager, id, manager.getAppWidgetOptions(id), snapshot)
-    }
-
-    private fun loadSnapshot(context: Context): WidgetSnapshot {
-      val json = preferences(context).getString("snapshot", null) ?: return WidgetSnapshot()
-      return try {
-        val data = JSONObject(json)
-        WidgetSnapshot(
-          phase = data.getString("phase"),
-          endTimestampMs = if (data.isNull("endTimestampMs")) null else data.getLong("endTimestampMs"),
-          glowPercentage = data.getInt("glowPercentage"),
-          glowTier = data.getString("glowTier"),
-          totalHours = data.getInt("totalHours"),
-        )
-      } catch (_: org.json.JSONException) {
-        WidgetSnapshot()
-      }
     }
 
     private fun render(

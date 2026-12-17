@@ -8,5 +8,6 @@ class TimerBootReceiver : BroadcastReceiver() {
   override fun onReceive(context: Context, intent: Intent?) {
     if (intent?.action != Intent.ACTION_BOOT_COMPLETED) return
     TimerForegroundService.restoreAfterBoot(context)
+    RowzaneWidgetProvider.refresh(context, rearm = true)
   }
 }

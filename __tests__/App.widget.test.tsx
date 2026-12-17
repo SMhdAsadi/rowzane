@@ -31,20 +31,17 @@ afterEach(async () => {
 test('publishes on launch, foreground and Logical Day rollover, without per-tick redraws', async () => {
   const app = await mount();
   expect(app.latest()).toEqual({
+    completedDays: [],
+    anchoredLogicalDayKey: null,
     phase: 'idle',
     endTimestampMs: null,
-    todayKey: '2025-12-10',
-    todayCompleted: false,
-    glowPercentage: 0,
-    glowTier: 'unlit',
-    totalHours: 0,
   });
   await app.advance(1000);
   expect(app.widgetSnapshots).toHaveLength(1);
   await act(async () => app.triggerForeground());
   expect(app.widgetSnapshots).toHaveLength(2);
   await app.advance(9 * 3600_000);
-  expect(app.latest()?.todayKey).toBe('2025-12-11');
+  expect(app.widgetSnapshots).toHaveLength(3);
 });
 
 test('Sitting changes publish corrected deadlines, pauses, resume and reset', async () => {
@@ -76,17 +73,15 @@ test('Sitting changes publish corrected deadlines, pauses, resume and reset', as
   expect(app.latest()).toMatchObject({ phase: 'idle', endTimestampMs: null });
 });
 
-test('completion and undo refresh Glow and Lifetime Total together', async () => {
+test('completion and undo publish the Completed Days used for Glow and Lifetime Total', async () => {
   const app = await mount();
   await app.press(primary);
   await app.advance(3600000);
   expect(app.latest()).toMatchObject({
+    completedDays: ['2025-12-10'],
+    anchoredLogicalDayKey: null,
     phase: 'completed',
-    todayCompleted: true,
     endTimestampMs: null,
-    glowPercentage: 8,
-    glowTier: 'spark',
-    totalHours: 1,
   });
   await app.press('undo-today-button');
   await app.press('dialog-confirm-button');

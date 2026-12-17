@@ -146,10 +146,8 @@ test('merges only on confirmation, clears today’s paused Sitting, and refreshe
     });
     expect(stopTimerCount()).toBe(1);
     expect(widgetSnapshots.at(-1)).toMatchObject({
+      completedDays: ['2025-12-08', '2025-12-09', '2025-12-10'],
       phase: 'completed',
-      glowPercentage: 23,
-      glowTier: 'spark',
-      totalHours: 3,
     });
 
     await pressTestId(root, 'screen-back-button');

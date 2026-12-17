@@ -6,7 +6,7 @@ import org.junit.Test
 
 class WidgetSnapshotTest {
   @Test fun runningUsesLocalPersianClockAndShortensOnCompactWidgets() {
-    val snapshot = WidgetSnapshot(phase = "running", endTimestampMs = 0L)
+    val snapshot = WidgetSnapshot(phase = WidgetPhase.RUNNING, endTimestampMs = 0L)
     val tehran = TimeZone.getTimeZone("GMT+03:30")
     assertEquals("روشن تا ۰۳:۳۰", snapshot.status(WidgetSize.COMPACT, tehran))
     assertEquals("روزنه روشن است · تا ۰۳:۳۰", snapshot.status(WidgetSize.MEDIUM, tehran))
@@ -14,24 +14,24 @@ class WidgetSnapshotTest {
   }
 
   @Test fun expandedSplitsTheDeadlineAndLifetimeOntoTheirOwnLines() {
-    val snapshot = WidgetSnapshot(phase = "running", endTimestampMs = 0L, glowPercentage = 70, totalHours = 14)
+    val snapshot = WidgetSnapshot(phase = WidgetPhase.RUNNING, endTimestampMs = 0L, glowPercentage = 70, totalHours = 14)
     val size = WidgetSize.forWidth(350)
     assertEquals("روزنه روشن است\nتا ۰۳:۳۰", snapshot.status(size, TimeZone.getTimeZone("GMT+03:30")))
     assertEquals("فروغ ۷۰٪", snapshot.metrics(size))
     assertEquals("۱۴ ساعت", snapshot.lifetime())
-    assertEquals("در انتظار ادامه", WidgetSnapshot(phase = "paused").status(size))
+    assertEquals("در انتظار ادامه", WidgetSnapshot(phase = WidgetPhase.PAUSED).status(size))
   }
 
   @Test fun missingDeadlineFallsBackToIdle() {
-    val snapshot = WidgetSnapshot(phase = "running")
+    val snapshot = WidgetSnapshot(phase = WidgetPhase.RUNNING)
     assertEquals(WidgetPhase.IDLE, snapshot.displayPhase)
     assertEquals("یک ساعت برای خودت", snapshot.status(WidgetSize.MEDIUM))
   }
 
   @Test fun otherPhasesNeverShowAClock() {
     assertEquals("یک ساعت برای خودت", WidgetSnapshot().status(WidgetSize.COMPACT))
-    assertEquals("در انتظار ادامه", WidgetSnapshot(phase = "paused").status(WidgetSize.MEDIUM))
-    assertEquals("روزنهٔ امروزت روشن شد", WidgetSnapshot(phase = "completed").status(WidgetSize.COMPACT))
+    assertEquals("در انتظار ادامه", WidgetSnapshot(phase = WidgetPhase.PAUSED).status(WidgetSize.MEDIUM))
+    assertEquals("روزنهٔ امروزت روشن شد", WidgetSnapshot(phase = WidgetPhase.COMPLETED).status(WidgetSize.COMPACT))
   }
 
   @Test fun mediumAppendsLifetimeToGlowWhileCompactOmitsIt() {

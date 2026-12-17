@@ -23,26 +23,17 @@ enum class WidgetPhase(val slit: Int) {
   IDLE(R.drawable.widget_slit_idle),
   RUNNING(R.drawable.widget_slit_active),
   PAUSED(R.drawable.widget_slit_active),
-  COMPLETED(R.drawable.widget_slit_completed);
-
-  companion object {
-    fun decode(value: String, deadline: Long?): WidgetPhase = when (value) {
-      "running" -> if (deadline != null) RUNNING else IDLE
-      "paused" -> PAUSED
-      "completed" -> COMPLETED
-      else -> IDLE
-    }
-  }
+  COMPLETED(R.drawable.widget_slit_completed),
 }
 
 data class WidgetSnapshot(
-  val phase: String = "idle",
+  val phase: WidgetPhase = WidgetPhase.IDLE,
   val endTimestampMs: Long? = null,
   val glowPercentage: Int = 0,
   val glowTier: String = "unlit",
   val totalHours: Int = 0,
 ) {
-  val displayPhase = WidgetPhase.decode(phase, endTimestampMs)
+  val displayPhase = if (phase == WidgetPhase.RUNNING && endTimestampMs == null) WidgetPhase.IDLE else phase
 
   fun status(size: WidgetSize, zone: TimeZone = TimeZone.getDefault()): String = when (displayPhase) {
     WidgetPhase.RUNNING -> {

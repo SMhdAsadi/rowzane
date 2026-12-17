@@ -53,6 +53,10 @@ test('running corrections replace the native deadline and preserve the original 
   await app.advance(300_000);
   await app.press(subtract);
   expect(app.countdown()).toBe('۵۰:۰۰');
+  expect(app.widgetSnapshots.at(-1)).toMatchObject({
+    anchoredLogicalDayKey: '2026-12-17',
+    endTimestampMs: start + 3_420_000,
+  });
   expect(app.startTimerCalls).toEqual([
     start + 3_600_000,
     start + 3_720_000,

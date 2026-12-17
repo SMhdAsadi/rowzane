@@ -1,16 +1,12 @@
 import { Linking } from 'react-native';
 import type { LogicalDayKey } from '../domain/logicalDay';
-import type { GlowTier } from '../domain/metrics';
 import type { TimerPhase } from '../domain/timer';
 
 export interface WidgetSnapshot {
-  todayKey: LogicalDayKey;
-  todayCompleted: boolean;
+  completedDays: readonly LogicalDayKey[];
+  anchoredLogicalDayKey: LogicalDayKey | null;
   phase: TimerPhase;
   endTimestampMs: number | null;
-  glowPercentage: number;
-  glowTier: GlowTier;
-  totalHours: number;
 }
 
 export interface WidgetAdapter {

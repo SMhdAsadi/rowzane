@@ -32,7 +32,10 @@ class RowzaneTimerModule(
 
   @ReactMethod
   fun syncWidgetSnapshot(snapshot: String) {
-    RowzaneWidgetProvider.syncSnapshot(reactApplicationContext, snapshot)
+    val state = WidgetStore.decode(snapshot) ?: return
+    UiThreadUtil.runOnUiThread {
+      RowzaneWidgetProvider.refresh(reactApplicationContext, incoming = state)
+    }
   }
 
   @ReactMethod

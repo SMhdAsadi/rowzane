@@ -9,7 +9,6 @@ import React, {
 } from 'react';
 import { mergeCompletedDays } from '../domain/backup';
 import { getLogicalDayKey, LogicalDayKey } from '../domain/logicalDay';
-import { computeGlow } from '../domain/metrics';
 import {
   SittingAdjustment,
   adjustSittingRemaining,
@@ -251,22 +250,18 @@ function useRowzaneStateValue(env: PlatformEnv) {
   );
 
   const todayKey = getLogicalDayKey(nowMs);
-  const { phase, displayLogicalDayKey } = timerView;
+  const { phase } = timerView;
   useEffect(() => {
     // Wait for a pending notification pause before publishing a restored Sitting.
     if (nativeSyncCount === 0) return;
     const { completedDays } = persistedState;
-    const glow = computeGlow(completedDays, displayLogicalDayKey);
     env.widget.syncSnapshot({
-      todayKey,
-      todayCompleted: completedDays.includes(todayKey),
+      completedDays,
+      anchoredLogicalDayKey: persistedState.activeDay?.logicalDayKey ?? null,
       phase,
       endTimestampMs: computeEndTimestampMs(persistedState),
-      glowPercentage: glow.percentage,
-      glowTier: glow.tier,
-      totalHours: completedDays.length,
     });
-  }, [env.widget, nativeSyncCount, persistedState, todayKey, displayLogicalDayKey, phase]);
+  }, [env.widget, nativeSyncCount, persistedState, todayKey, phase]);
 
   const shouldKeepScreenAwake =
     nativeSyncCount > 0 &&
