@@ -8,8 +8,10 @@ import React, {
   useState,
 } from 'react';
 import { mergeCompletedDays } from '../domain/backup';
-import { LogicalDayKey } from '../domain/logicalDay';
+import { getLogicalDayKey, LogicalDayKey } from '../domain/logicalDay';
 import {
+  SittingAdjustment,
+  adjustSittingRemaining,
   computeEndTimestampMs,
   deriveTimerView,
   pauseSitting,
@@ -25,8 +27,7 @@ import { PersistedState } from '../storage/schema';
 function useRowzaneStateValue(env: PlatformEnv) {
   const [nowMs, setNowMs] = useState(() => env.clock.nowMs());
   const [initialState] = useState(() => loadPersistedState(env.storage));
-  const [initialNativeSyncComplete, setInitialNativeSyncComplete] =
-    useState(false);
+  const [nativeSyncCount, setNativeSyncCount] = useState(0);
   const [persistedState, setPersistedState] = useState(
     () => reconcileState(initialState, nowMs).state,
   );
@@ -91,8 +92,8 @@ function useRowzaneStateValue(env: PlatformEnv) {
           env.nativeTimer.startTimer(endMs);
         }
         initialSyncDone = true;
-        setInitialNativeSyncComplete(true);
       }
+      setNativeSyncCount(count => count + 1);
     };
 
     syncWithNativePause().catch(() => {});
@@ -178,6 +179,27 @@ function useRowzaneStateValue(env: PlatformEnv) {
     env.nativeTimer.stopTimer();
   }, [commitState, env.clock, env.nativeTimer, reconcileAt]);
 
+  const adjustSitting = useCallback(
+    (deltaSeconds: SittingAdjustment) => {
+      const now = env.clock.nowMs();
+      const { state } = reconcileAt(now);
+      const next = adjustSittingRemaining(state, deltaSeconds, now);
+      if (next === state) {
+        return;
+      }
+
+      commitState(next);
+      env.nativeTimer.triggerSubtleHaptic('adjust');
+      const endMs = computeEndTimestampMs(next);
+      if (endMs !== null) {
+        env.nativeTimer.startTimer(endMs);
+      } else if (!next.activeDay) {
+        env.nativeTimer.stopTimer();
+      }
+    },
+    [commitState, env.clock, env.nativeTimer, reconcileAt],
+  );
+
   const reset = useCallback(() => {
     commitState(resetActiveDay(persistedStateRef.current));
     env.nativeTimer.setKeepScreenAwake(false);
@@ -227,8 +249,22 @@ function useRowzaneStateValue(env: PlatformEnv) {
     [persistedState, nowMs],
   );
 
+  const todayKey = getLogicalDayKey(nowMs);
+  const { phase } = timerView;
+  useEffect(() => {
+    // Wait for a pending notification pause before publishing a restored Sitting.
+    if (nativeSyncCount === 0) return;
+    const { completedDays } = persistedState;
+    env.widget.syncSnapshot({
+      completedDays,
+      anchoredLogicalDayKey: persistedState.activeDay?.logicalDayKey ?? null,
+      phase,
+      endTimestampMs: computeEndTimestampMs(persistedState),
+    });
+  }, [env.widget, nativeSyncCount, persistedState, todayKey, phase]);
+
   const shouldKeepScreenAwake =
-    initialNativeSyncComplete &&
+    nativeSyncCount > 0 &&
     persistedState.keepScreenAwake &&
     timerView.phase === 'running';
 
@@ -249,6 +285,7 @@ function useRowzaneStateValue(env: PlatformEnv) {
     setKeepScreenAwake,
     startOrResume,
     pause,
+    adjustSitting,
     reset,
     undoToday,
     restoreCompletedDays,

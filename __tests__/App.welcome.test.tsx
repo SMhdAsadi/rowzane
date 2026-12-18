@@ -113,8 +113,8 @@ describe('Ticket 02: First-Launch Welcome Screen and 1.0.0 Upgrade Detection', (
     try {
       expect(findByTestId(renderer.root, 'rowzane-screen')).toBeDefined();
       expect(queryByTestId(renderer.root, 'welcome-screen')).toBeNull();
-      expect(getTextContent(findByTestId(renderer.root, 'streak-value'))).toBe(
-        '۲ روز پیوستگی',
+      expect(getTextContent(findByTestId(renderer.root, 'glow-value'))).toBe(
+        'فروغ ۱۶٪',
       );
     } finally {
       await ReactTestRenderer.act(async () => {

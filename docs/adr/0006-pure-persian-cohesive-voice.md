@@ -1,6 +1,6 @@
 # Pure Persian Vocabulary and Cohesive Warm Written Voice
 
-All user-facing copy in Rowzaneh uses genuine, natural Persian vocabulary and a single cohesive register: calm, warm standard-written Persian addressing the user as `تو`. Avoidable Arabic and foreign loanwords (`شروع`, `توقف موقت`, `شروع مجدد`, `تداوم`, `ثبت`, `انصراف`, `لغو`, `رکورد`, `فعال`, `زمان`, `تقویم`) are banned in favor of idiomatic Persian equivalents (`آغاز`, `درنگ`, `از نو`, `پیوستگی`, `بماند`, `بستن`, `بهترین`, `روزنگار`), while universally everyday words such as `ساعت` and `ادامه` remain so copy never feels archaic.
+All user-facing copy in Rowzaneh uses genuine, natural Persian vocabulary and a single cohesive register: calm, warm standard-written Persian addressing the user as `تو`. Avoidable Arabic and foreign loanwords (`شروع`, `توقف موقت`, `شروع مجدد`, `تداوم`, `ثبت`, `انصراف`, `لغو`, `رکورد`, `فعال`, `زمان`, `تقویم`) are banned in favor of idiomatic Persian equivalents (`آغاز`, `درنگ`, `از نو`, `فروغ`, `بماند`, `بستن`, `روزنگار`), while universally everyday words such as `ساعت` and `ادامه` remain so copy never feels archaic.
 
 ## Consequences
 

@@ -15,7 +15,7 @@ The fixed 60-minute focus goal for a Logical Day, strictly binary (either comple
 _Avoid_: Target, session, goal, quota, `هدف روزانه`
 
 **Sitting** (`نشست`):
-A single uninterrupted start-to-pause or start-to-complete interval of the timer; a Daily Hour can span multiple Sittings, and an active Sitting remains anchored to the Logical Day in which it began even if it crosses 04:00.
+A single uninterrupted start-to-pause or start-to-complete interval of the timer; a Daily Hour can span multiple Sittings, an active or paused Sitting can be adjusted in 5-minute steps to stay honest to real focus time, and an active Sitting remains anchored to the Logical Day in which it began even if it crosses 04:00.
 _Avoid_: Session, run, interval, `جلسه`
 
 **Completed Day** (`روز روشن`):
@@ -28,13 +28,9 @@ _Avoid_: Active state, running mode, `حالت تمرکز`
 
 ### Progress & Metrics
 
-**Streak** (`پیوستگی`):
-The count of consecutive Completed Days ending on today or yesterday; it stays alive while today is still open and resets strictly to zero when a Logical Day is missed.
-_Avoid_: Chain, run, count, `تداوم`
-
-**Best Streak** (`بهترین`):
-The user's highest historical Streak, shown muted beneath the current Streak only when strictly greater than the current Streak.
-_Avoid_: High score, record, `بهترین رکورد`
+**Glow** (`فروغ`):
+The progressive measure of recent daily consistency (`۰–۱۰۰٪`) and its matching visual warmth cue, rising with each Completed Day and softening gently on missed days rather than resetting to zero.
+_Avoid_: Streak, best streak, habit score, chain, `پیوستگی`, `بهترین`, `تداوم`, `نمره`
 
 **Lifetime Total** (`مجموعِ تو`):
 The cumulative count of all Completed Days (total dedicated hours) since the user's first Completed Day.

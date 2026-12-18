@@ -10,6 +10,7 @@ import {
   pressTestId,
   queryByTestId,
 } from './helpers/createTestEnv';
+import { expectRooznegarGlow } from './helpers/expectRooznegarGlow';
 
 async function withBackupSettings(
   run: (
@@ -116,7 +117,8 @@ test.each([
 );
 
 test('merges only on confirmation, clears today’s paused Sitting, and refreshes Rooznegar', async () => {
-  await withBackupSettings(async (root, { env, storage, stopTimerCount }) => {
+  await withBackupSettings(async (root, controls) => {
+    const { env, storage, stopTimerCount, widgetSnapshots } = controls;
     env.backup.pickAndReadJsonFile = async () =>
       backupJson(['2025-12-08', '2025-12-10', '2025-12-10']);
     const before = storage.snapshot();
@@ -143,12 +145,14 @@ test('merges only on confirmation, clears today’s paused Sitting, and refreshe
       activeDay: null,
     });
     expect(stopTimerCount()).toBe(1);
+    expect(widgetSnapshots.at(-1)).toMatchObject({
+      completedDays: ['2025-12-08', '2025-12-09', '2025-12-10'],
+      phase: 'completed',
+    });
 
     await pressTestId(root, 'screen-back-button');
     expect(findByTestId(root, 'completed-badge')).toBeDefined();
-    expect(getTextContent(findByTestId(root, 'streak-value'))).toBe(
-      '۳ روز پیوستگی',
-    );
+    expect(getTextContent(findByTestId(root, 'glow-value'))).toBe('فروغ ۲۳٪');
     await pressTestId(root, 'home-proof-card');
     expect(getTextContent(findByTestId(root, 'rooznegar-lifetime-value'))).toBe(
       '۳ ساعت',
@@ -162,6 +166,26 @@ test('merges only on confirmation, clears today’s paused Sitting, and refreshe
     expect(getTextContent(findByTestId(root, 'heatmap-peek-status'))).toBe(
       'روز روشن',
     );
+  });
+});
+
+test('restoring a longer history replaces calibration with the updated Glow tier', async () => {
+  await withBackupSettings(async (root, { env }) => {
+    env.backup.pickAndReadJsonFile = async () =>
+      backupJson([
+        '2025-12-01',
+        '2025-12-02',
+        '2025-12-03',
+        '2025-12-08',
+        '2025-12-10',
+      ]);
+    await pressTestId(root, restoreButton);
+    await pressTestId(root, 'dialog-confirm-button');
+    await pressTestId(root, 'screen-back-button');
+    expect(getTextContent(findByTestId(root, 'glow-value'))).toBe('۳۵٪');
+    expect(getTextContent(findByTestId(root, 'glow-tier'))).toBe('گرم');
+    await pressTestId(root, 'home-proof-card');
+    expectRooznegarGlow(root, '۳۵٪', 'گرم');
   });
 });
 
@@ -212,7 +236,7 @@ test('shows file errors and lets the user retry', async () => {
   });
 });
 
-test('restores early Gregorian days without losing the current Heatmap or breaking the Best Streak', async () => {
+test('restores early Gregorian days without losing the current Heatmap or inflating Glow', async () => {
   await withBackupSettings(async (root, { env }) => {
     env.backup.pickAndReadJsonFile = async () =>
       backupJson(['0099-12-31', '0100-01-01']);
@@ -228,9 +252,7 @@ test('restores early Gregorian days without losing the current Heatmap or breaki
     expect(getTextContent(findByTestId(root, 'rooznegar-lifetime-value'))).toBe(
       '۳ ساعت',
     );
-    expect(getTextContent(findByTestId(root, 'rooznegar-best-streak'))).toBe(
-      'بهترین: ۲ روز',
-    );
+    expectRooznegarGlow(root, '۸٪', 'سوسو');
     await pressTestId(root, 'rooznegar-heatmap-cell-2025-12-09');
     expect(getTextContent(findByTestId(root, 'heatmap-peek-status'))).toBe(
       'روز روشن',

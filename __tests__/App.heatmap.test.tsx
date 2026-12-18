@@ -1,6 +1,7 @@
 import React from 'react';
 import ReactTestRenderer from 'react-test-renderer';
 import App from '../App';
+import { FA } from '../src/copy/fa';
 import { savePersistedState } from '../src/storage/mmkv';
 import { createEmptyPersistedState } from '../src/storage/schema';
 import { COLORS } from '../src/theme/tokens';
@@ -29,8 +30,8 @@ describe('Ticket 06: Home Dynamic Bottom Anchor (7-Day Strip to Cohesive 1-Month
       expect(queryByTestId(renderer.root, 'home-proof-7day')).not.toBeNull();
       expect(queryByTestId(renderer.root, 'home-proof-1month')).toBeNull();
 
-      expect(getTextContent(findByTestId(renderer.root, 'streak-value'))).toBe(
-        '۰ روز پیوستگی',
+      expect(getTextContent(findByTestId(renderer.root, 'glow-value'))).toBe(
+        'فروغ ۰٪',
       );
       expect(getTextContent(findByTestId(renderer.root, 'pace-value'))).toBe(
         'سنجش روند (۰ از ۷)',
@@ -78,8 +79,8 @@ describe('Ticket 06: Home Dynamic Bottom Anchor (7-Day Strip to Cohesive 1-Month
       });
 
       expect(getTileState('2025-12-10')).toBe('completed');
-      expect(getTextContent(findByTestId(renderer.root, 'streak-value'))).toBe(
-        '۱ روز پیوستگی',
+      expect(getTextContent(findByTestId(renderer.root, 'glow-value'))).toBe(
+        'فروغ ۸٪',
       );
       expect(getTextContent(findByTestId(renderer.root, 'pace-value'))).toBe(
         'سنجش روند (۱ از ۷)',
@@ -116,29 +117,38 @@ describe('Ticket 06: Home Dynamic Bottom Anchor (7-Day Strip to Cohesive 1-Month
       expect(queryByTestId(renderer.root, 'home-proof-7day')).not.toBeNull();
       expect(queryByTestId(renderer.root, 'home-proof-1month')).toBeNull();
 
+      const hint = () =>
+        getTextContent(findByTestId(renderer.root, 'spoken-hint'));
+      expect(hint()).toBe(FA.hints.idle[1]);
+
       // Rollover past 04:00 into 2025-12-08 (Day 8) -> automatic graduation!
       await ReactTestRenderer.act(async () => {
         testEnv.advanceMs(2 * 60 * 1000);
       });
 
+      expect(hint()).toBe(FA.hints.idle[2]);
       expect(queryByTestId(renderer.root, 'home-proof-7day')).toBeNull();
       expect(queryByTestId(renderer.root, 'home-proof-1month')).not.toBeNull();
       expect(queryByTestId(renderer.root, 'home-mini-heatmap')).not.toBeNull();
 
       // Trailing 30 days from 2025-12-08 spans Azar (1404/9) and Aban (1404/8)
       expect(
-        getTextContent(findByTestId(renderer.root, 'mini-heatmap-month-1404-9')),
+        getTextContent(
+          findByTestId(renderer.root, 'mini-heatmap-month-1404-9'),
+        ),
       ).toContain('آذر');
       expect(
-        getTextContent(findByTestId(renderer.root, 'mini-heatmap-month-1404-8')),
+        getTextContent(
+          findByTestId(renderer.root, 'mini-heatmap-month-1404-8'),
+        ),
       ).toContain('آبان');
 
-      expect(getTextContent(findByTestId(renderer.root, 'streak-value'))).toBe(
-        '۰ روز',
+      expect(getTextContent(findByTestId(renderer.root, 'glow-value'))).toBe(
+        '۲۵٪',
       );
-      expect(
-        getTextContent(findByTestId(renderer.root, 'best-streak-value')),
-      ).toBe('بهترین: ۲ روز');
+      expect(getTextContent(findByTestId(renderer.root, 'glow-tier'))).toBe(
+        'سوسو',
+      );
       expect(getTextContent(findByTestId(renderer.root, 'pace-value'))).toBe(
         '۲۰۹ ساعت در سال',
       );
@@ -162,8 +172,8 @@ describe('Ticket 06: Home Dynamic Bottom Anchor (7-Day Strip to Cohesive 1-Month
         findByTestId(renderer.root, 'heatmap-cell-2025-12-08').props
           .accessibilityHint,
       ).toBe('completed');
-      expect(getTextContent(findByTestId(renderer.root, 'streak-value'))).toBe(
-        '۱ روز',
+      expect(getTextContent(findByTestId(renderer.root, 'glow-value'))).toBe(
+        '۳۲٪',
       );
       expect(
         getTextContent(findByTestId(renderer.root, 'pace-window-value')),

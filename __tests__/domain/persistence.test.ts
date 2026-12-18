@@ -1,4 +1,5 @@
 import { FA } from '../../src/copy/fa';
+import { computeGlow } from '../../src/domain/metrics';
 import { loadPersistedState } from '../../src/storage/mmkv';
 import {
   PERSISTED_STATE_KEY,
@@ -129,5 +130,45 @@ describe('Ticket 02: PersistedState 1.0.0 -> 1.1.0 Normalization and Copy Audit'
     for (const banned of ADR_0006_BANNED_WORDS) {
       expect(allWelcomeCopy).not.toContain(banned);
     }
+  });
+});
+
+describe('1.1.0 -> 1.2.0 Upgrade Compatibility', () => {
+  test('loads 1.1.0 persisted state cleanly with zero data loss and accurate glow', () => {
+    const v110Payload = {
+      schemaVersion: 1,
+      completedDays: ['2026-12-17', '2026-12-15', '2026-12-16', '2026-12-14'],
+      activeDay: {
+        logicalDayKey: '2026-12-17',
+        accumulatedSeconds: 1800,
+        activeSittingStartMs: 1797500000000,
+      },
+      notificationPrePromptShown: true,
+      welcomeShown: true,
+      keepScreenAwake: true,
+    };
+    const storage = createInMemoryStorage({
+      [PERSISTED_STATE_KEY]: JSON.stringify(v110Payload),
+    });
+
+    const loaded = loadPersistedState(storage);
+    expect(loaded).toEqual({
+      schemaVersion: 1,
+      completedDays: ['2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17'],
+      activeDay: {
+        logicalDayKey: '2026-12-17',
+        accumulatedSeconds: 1800,
+        activeSittingStartMs: 1797500000000,
+      },
+      notificationPrePromptShown: true,
+      welcomeShown: true,
+      keepScreenAwake: true,
+    });
+
+    // 4 consecutive days up to today with 8-day half-life: 1 - 0.5^(4/8) ≈ 29.29%
+    expect(computeGlow(loaded.completedDays, '2026-12-17')).toEqual({
+      percentage: 29,
+      tier: 'spark',
+    });
   });
 });

@@ -1,6 +1,6 @@
 import { NativeEventEmitter, NativeModules } from 'react-native';
 
-export type HapticKind = 'start' | 'pause' | 'resume';
+export type HapticKind = 'start' | 'pause' | 'resume' | 'adjust';
 
 export const NATIVE_PAUSE_EVENT = 'RowzaneNativePause';
 
@@ -16,6 +16,7 @@ export interface NativeTimerAdapter {
 
 interface RowzaneTimerNativeModule {
   appVersion: string;
+  syncWidgetSnapshot?: (snapshot: string) => void;
   areNotificationsEnabled(): Promise<boolean>;
   isCompletionChannelEnabled(): Promise<boolean>;
   shouldShowNotificationPermissionRationale(): Promise<boolean>;

@@ -25,12 +25,12 @@ import {
 } from '../domain/heatmap';
 import { LogicalDayKey } from '../domain/logicalDay';
 import {
+  Glow,
   LifetimeTotal,
   PaceMetrics,
-  StreakMetrics,
+  computeGlow,
   computeLifetimeTotal,
   computePaceMetrics,
-  computeStreakMetrics,
 } from '../domain/metrics';
 import {
   formatPersianWeekdayName,
@@ -40,6 +40,7 @@ import type { AppStackParamList } from '../navigation/AppNavigator';
 import { ScreenShell } from '../navigation/ScreenShell';
 import { useRowzaneState } from '../state/RowzaneState';
 import { COLORS, FONTS, RADII, SPACING } from '../theme/tokens';
+import { GlowOrb } from './GlowOrb';
 
 const TILE_SIZE = 18;
 const TILE_GAP = 5;
@@ -71,27 +72,25 @@ function StatusDot({ active }: { active: boolean }) {
 }
 
 function SummaryMetricsRow({
-  streakMetrics,
+  glow,
   lifetimeTotal,
 }: {
-  streakMetrics: StreakMetrics;
+  glow: Glow;
   lifetimeTotal: LifetimeTotal;
 }) {
   return (
     <View style={styles.summaryRow}>
-      <View style={styles.summaryCard} testID="rooznegar-streak-card">
-        <Text style={styles.cardLabel}>{FA.metrics.streakLabel}</Text>
-        <View style={styles.streakValueRow}>
-          <StatusDot active={streakMetrics.currentStreak > 0} />
-          <Text style={styles.summaryValue} testID="rooznegar-streak-value">
-            {FA.metrics.daysCount(streakMetrics.currentStreak)}
+      <View style={styles.summaryCard} testID="rooznegar-glow-card">
+        <Text style={styles.cardLabel}>{FA.metrics.glowLabel}</Text>
+        <View style={styles.glowValueRow}>
+          <GlowOrb tier={glow.tier} />
+          <Text style={styles.summaryValue} testID="rooznegar-glow-value">
+            {FA.metrics.glowPercentage(glow.percentage)}
           </Text>
         </View>
-        {streakMetrics.showBestStreak && (
-          <Text style={styles.summarySubtext} testID="rooznegar-best-streak">
-            {FA.metrics.bestStreak(streakMetrics.bestStreak)}
-          </Text>
-        )}
+        <Text style={styles.summarySubtext} testID="rooznegar-glow-tier">
+          {FA.metrics.glowTiers[glow.tier]}
+        </Text>
       </View>
 
       <View style={styles.summaryCard} testID="rooznegar-lifetime-card">
@@ -136,7 +135,10 @@ function PaceCard({ paceMetrics }: { paceMetrics: PaceMetrics }) {
           : FA.metrics.annualizedPace(paceMetrics.hoursPerYear)}
       </Text>
 
-      <Text style={styles.paceExplanation} testID="rooznegar-pace-explanation">
+      <Text
+        style={styles.metricExplanation}
+        testID="rooznegar-pace-explanation"
+      >
         {paceMetrics.mode === 'calibration'
           ? FA.rooznegar.paceCalibrationNote
           : FA.rooznegar.paceAnnualizedNote(paceMetrics.windowDays)}
@@ -415,8 +417,8 @@ export function RooznegarScreen({
   const { persistedState, timerView } = useRowzaneState();
   const todayKey = timerView.displayLogicalDayKey;
 
-  const streakMetrics = useMemo(
-    () => computeStreakMetrics(persistedState.completedDays, todayKey),
+  const glow = useMemo(
+    () => computeGlow(persistedState.completedDays, todayKey),
     [persistedState.completedDays, todayKey],
   );
 
@@ -453,10 +455,13 @@ export function RooznegarScreen({
         showsVerticalScrollIndicator={false}
         testID="rooznegar-screen"
       >
-        <SummaryMetricsRow
-          streakMetrics={streakMetrics}
-          lifetimeTotal={lifetimeTotal}
-        />
+        <SummaryMetricsRow glow={glow} lifetimeTotal={lifetimeTotal} />
+        <Text
+          style={styles.metricExplanation}
+          testID="rooznegar-glow-explanation"
+        >
+          {FA.rooznegar.glowExplanation}
+        </Text>
         <PaceCard paceMetrics={paceMetrics} />
         <FullShamsiHeatmap
           monthRanges={monthRanges}
@@ -510,7 +515,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
     writingDirection: 'rtl',
   },
-  streakValueRow: {
+  glowValueRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: SPACING.sm,
@@ -573,7 +578,7 @@ const styles = StyleSheet.create({
     fontSize: 22,
     writingDirection: 'rtl',
   },
-  paceExplanation: {
+  metricExplanation: {
     color: COLORS.textMuted,
     fontFamily: FONTS.regular,
     fontSize: 13,

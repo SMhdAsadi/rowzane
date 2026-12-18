@@ -9,11 +9,11 @@ import {
   findByTestId,
   getTextContent,
   pressTestId,
-  queryByTestId,
 } from './helpers/createTestEnv';
+import { expectRooznegarGlow } from './helpers/expectRooznegarGlow';
 
-describe('Slice 07: Streak and Best Streak Metric Card', () => {
-  test('shows ۰ روز and hides بهترین on fresh install', async () => {
+describe('Home Glow', () => {
+  test('shows unlit Glow alongside calibration on fresh install', async () => {
     const testEnv = createTestEnv({
       initialNowMs: new Date(2025, 11, 10, 19, 0, 0).getTime(),
     });
@@ -23,10 +23,9 @@ describe('Slice 07: Streak and Best Streak Metric Card', () => {
       renderer = ReactTestRenderer.create(<App env={testEnv.env} />);
     });
 
-    expect(getTextContent(findByTestId(renderer.root, 'streak-value'))).toBe(
-      '۰ روز پیوستگی',
+    expect(getTextContent(findByTestId(renderer.root, 'glow-value'))).toBe(
+      'فروغ ۰٪',
     );
-    expect(queryByTestId(renderer.root, 'best-streak-value')).toBeNull();
     expect(getTextContent(findByTestId(renderer.root, 'pace-value'))).toBe(
       'سنجش روند (۰ از ۷)',
     );
@@ -36,7 +35,7 @@ describe('Slice 07: Streak and Best Streak Metric Card', () => {
     });
   });
 
-  test('preserves streak while today is open and increments live on completion', async () => {
+  test('preserves Glow while today is open and increments live on completion', async () => {
     const storage = createInMemoryStorage();
     savePersistedState(storage, {
       ...createEmptyPersistedState(),
@@ -56,27 +55,28 @@ describe('Slice 07: Streak and Best Streak Metric Card', () => {
       renderer = ReactTestRenderer.create(<App env={testEnv.env} />);
     });
 
-    expect(getTextContent(findByTestId(renderer.root, 'streak-value'))).toBe(
-      '۲ روز پیوستگی',
+    expect(getTextContent(findByTestId(renderer.root, 'glow-value'))).toBe(
+      'فروغ ۱۶٪',
     );
-    expect(queryByTestId(renderer.root, 'best-streak-value')).toBeNull();
 
-    // Complete today's hour -> increments immediately to ۳ روز پیوستگی
+    // Complete today's hour
     await pressTestId(renderer.root, 'primary-action-button');
     await ReactTestRenderer.act(async () => {
       testEnv.advanceMs(3600 * 1000);
     });
 
-    expect(getTextContent(findByTestId(renderer.root, 'streak-value'))).toBe(
-      '۳ روز پیوستگی',
+    expect(getTextContent(findByTestId(renderer.root, 'glow-value'))).toBe(
+      'فروغ ۲۳٪',
     );
+    await pressTestId(renderer.root, 'home-proof-card');
+    expectRooznegarGlow(renderer.root, '۲۳٪', 'سوسو');
 
     await ReactTestRenderer.act(async () => {
       renderer.unmount();
     });
   });
 
-  test('shows muted بهترین: X روز only when bestStreak > currentStreak', async () => {
+  test('pairs Glow with its warmth tier after calibration', async () => {
     const storage = createInMemoryStorage();
     savePersistedState(storage, {
       ...createEmptyPersistedState(),
@@ -96,12 +96,15 @@ describe('Slice 07: Streak and Best Streak Metric Card', () => {
       renderer = ReactTestRenderer.create(<App env={testEnv.env} />);
     });
 
-    expect(getTextContent(findByTestId(renderer.root, 'streak-value'))).toBe(
-      '۱ روز',
+    expect(getTextContent(findByTestId(renderer.root, 'glow-value'))).toBe(
+      '۲۱٪',
     );
-    expect(
-      getTextContent(findByTestId(renderer.root, 'best-streak-value')),
-    ).toBe('بهترین: ۳ روز');
+    const card = findByTestId(renderer.root, 'home-proof-1month');
+    expect(getTextContent(card)).toContain('فروغ');
+    expect(getTextContent(card)).not.toMatch(/پیوستگی|بهترین/);
+    expect(getTextContent(findByTestId(renderer.root, 'glow-tier'))).toBe(
+      'سوسو',
+    );
 
     await ReactTestRenderer.act(async () => {
       renderer.unmount();

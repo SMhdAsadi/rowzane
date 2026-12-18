@@ -1,6 +1,6 @@
 # Rowzaneh (`روزنه`) — v1+ Product Review & Roadmap
 
-**Status:** Research & planning (v1.0.0 is submitted and in review on Cafe Bazaar and Myket; all items below target `v1.1+`)
+**Status:** Archived planning snapshot — superseded by the living roadmap at `docs/ROADMAP.md` (`v1.1.0` shipped on `main`).
 
 ---
 

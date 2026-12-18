@@ -9,6 +9,7 @@ import {
   PERSISTED_STATE_KEY,
   createEmptyPersistedState,
 } from '../../src/storage/schema';
+import type { WidgetSnapshot } from '../../src/native/widget';
 
 export interface InMemoryStorage extends KeyValueStorage {
   snapshot(): Record<string, string>;
@@ -32,6 +33,8 @@ export function createInMemoryStorage(
 
 export interface TestEnvControls {
   env: PlatformEnv;
+  widgetSnapshots: WidgetSnapshot[];
+  tapWidget: () => void;
   storage: InMemoryStorage;
   setNowMs: (ms: number) => void;
   advanceMs: (deltaMs: number) => void;
@@ -101,8 +104,17 @@ export function createTestEnv(
     }
   };
 
+  const widgetSnapshots: WidgetSnapshot[] = [];
+  const widgetListeners = new Set<() => void>();
   const env: PlatformEnv = {
-    appVersion: '1.1.0',
+    widget: {
+      syncSnapshot: snapshot => widgetSnapshots.push(snapshot),
+      subscribeOpenHome: cb => {
+        widgetListeners.add(cb);
+        return () => widgetListeners.delete(cb);
+      },
+    },
+    appVersion: '1.2.0',
     clock: {
       nowMs: () => currentNowMs,
       subscribeTick: cb => {
@@ -167,6 +179,8 @@ export function createTestEnv(
 
   return {
     env,
+    widgetSnapshots,
+    tapWidget: () => widgetListeners.forEach(cb => cb()),
     storage,
     setNowMs: ms => {
       currentNowMs = ms;

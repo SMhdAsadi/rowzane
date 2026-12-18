@@ -1,4 +1,5 @@
 import { toPersianDigits } from '../domain/persian';
+import widget from './widget.fa.json';
 
 export const FA = {
   appName: 'روزنه',
@@ -19,6 +20,9 @@ export const FA = {
 
   actions: {
     start: 'آغاز',
+    adjustMinutes: '۵',
+    addFive: 'افزودن ۵ دقیقه',
+    subtractFive: 'کاهش ۵ دقیقه',
     pause: 'درنگ',
     resume: 'ادامه',
     reset: 'از نو',
@@ -28,14 +32,15 @@ export const FA = {
   },
 
   completion: {
-    badge: 'روزنهٔ امروزت روشن شد',
+    badge: widget.completed,
   },
 
   hints: {
-    idleFresh: 'یک ساعت برای خودت؛ آرام بنشین و آغاز کن.',
-    idleActiveStreak: (streakDays: number): string =>
-      `${toPersianDigits(streakDays)} روز پیوستگی داری؛ امروز هم نوبت توست.`,
-    idleReturning: 'مهم نیست دیروز چه شد؛ امروز دوباره آغاز کن.',
+    idle: [
+      'یک ساعت برای خودت؛ آرام بنشین و آغاز کن.',
+      'با خیال آسوده به کار دلخواهت بپرداز.',
+      'هر وقت آماده بودی، آرام آغاز کن.',
+    ],
     running: 'در آرامش روی کار خودت بمان.',
     paused: 'هر وقت آماده بودی، ادامه بده.',
     completed: 'کارت برای امروز تمام شد؛ با خیال آسوده استراحت کن.',
@@ -63,14 +68,17 @@ export const FA = {
   },
 
   metrics: {
-    streakLabel: 'پیوستگی',
-    bestStreak: (days: number): string =>
-      `بهترین: ${toPersianDigits(days)} روز`,
-    daysCount: (days: number): string => `${toPersianDigits(days)} روز`,
-    streakDaysSummary: (days: number): string =>
-      `${toPersianDigits(days)} روز پیوستگی`,
+    glowLabel: widget.glow,
+    glowPercentage: (value: number): string => `${toPersianDigits(value)}٪`,
+    glowTiers: {
+      unlit: 'خاموش',
+      spark: 'سوسو',
+      warm: 'گرم',
+      glowing: 'فروزان',
+      radiant: 'تابان',
+    },
     lifetimeTotalLabel: 'مجموعِ تو',
-    hoursCount: (hours: number): string => `${toPersianDigits(hours)} ساعت`,
+    hoursCount: (hours: number): string => `${toPersianDigits(hours)} ${widget.hours}`,
     sinceShamsiDate: (shamsiDate: string): string => `از ${shamsiDate}`,
     lifetimeEmptySubtitle: 'نخستین روزنه‌ات را امروز روشن کن',
     paceLabel: 'روند سالانه',
@@ -88,6 +96,8 @@ export const FA = {
   },
 
   rooznegar: {
+    glowExplanation:
+      'هر روز روشن به فروغت می‌افزاید و اگر روزی را جا بیندازی، فروغت کم‌سو می‌شود و یک‌باره خاموش نمی‌شود.',
     paceCalibrationNote:
       'در ۷ روزِ نخست، روند سالانه در حال سنجش است؛ از روزِ هشتم برآورد سالانه روشن می‌شود.',
     paceAnnualizedNote: (windowDays: number): string =>
@@ -105,8 +115,8 @@ export const FA = {
   },
 
   notifications: {
-    ongoingTitle: 'روزنه روشن است',
-    ongoingSubtitle: 'یک ساعت برای خودت',
+    ongoingTitle: widget.running,
+    ongoingSubtitle: widget.idle,
     completionTitle: 'یک ساعتت پر شد',
     completionBody: 'روزنهٔ امروزت روشن شد.',
   },

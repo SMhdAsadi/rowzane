@@ -30,6 +30,19 @@
         </intent-filter>
       </activity>
 
+      <receiver
+        android:name=".RowzaneWidgetProvider"
+        android:exported="false">
+        <intent-filter>
+          <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+          <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+          <action android:name="android.intent.action.TIME_SET" />
+        </intent-filter>
+        <meta-data
+          android:name="android.appwidget.provider"
+          android:resource="@xml/rowzane_widget_info" />
+      </receiver>
+
       <service
         android:name=".TimerForegroundService"
         android:exported="false"
