@@ -14,6 +14,7 @@ import com.facebook.react.bridge.ReadableMap
 import com.facebook.react.uimanager.SimpleViewManager
 import com.facebook.react.uimanager.ThemedReactContext
 import com.facebook.react.uimanager.annotations.ReactProp
+import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sin
@@ -56,6 +57,11 @@ class HomeLensView(context: Context) : View(context) {
     const val ROLL_MINUTES_MS = 345f
     const val ROLL_STAGGER_MS = 30
     const val ROLL_ACTIVE_MS = 450L
+    const val BLOOM_RISE_MS = 320f
+    const val BLOOM_DECAY_MS = 4880f
+    const val BLOOM_ACTIVE_MS = 5200L
+    const val ANTICIPATION_START_S = 4f
+    const val ANTICIPATION_SCHEDULE_S = 4.1f
     const val PAUSED_LEVEL = 0.74f
   }
 
@@ -96,6 +102,7 @@ class HomeLensView(context: Context) : View(context) {
   private var presented = false
 
   private var startAt = 0L
+  private var bloomAt = 0L
   private var levelAt = 0L
   private var levelFrom = 0f
   private var levelTo = 0f
@@ -134,11 +141,22 @@ class HomeLensView(context: Context) : View(context) {
     }
 
     if (transition || !animate) {
-      levelFrom = if (animate) currentPower(now) else targetLevel(phase)
+      val prevRemainingSec = if (this.phase == "running" && this.deadlineMs != null) {
+        max(0f, (this.deadlineMs!! - System.currentTimeMillis()) / 1000f)
+      } else {
+        Float.MAX_VALUE
+      }
+      val liveCompletion = animate && phase == "completed" && this.phase == "running"
+      levelFrom = when {
+        !animate -> targetLevel(phase)
+        liveCompletion -> (level(now) * reveal(now)).coerceAtLeast(0f)
+        else -> currentPower(now, prevRemainingSec)
+      }
       levelTo = targetLevel(phase)
       levelDuration = if (animate && phase == "idle" && transition) RESET_DURATION_MS else LEVEL_DURATION_MS
       levelAt = now
       startAt = if (animate && phase == "running" && this.phase == "idle") now else 0L
+      bloomAt = if (liveCompletion) now else 0L
     }
 
     if (countdown != this.countdown || transition) {
@@ -180,6 +198,7 @@ class HomeLensView(context: Context) : View(context) {
   private fun resetTransientState() {
     presented = false
     startAt = 0L
+    bloomAt = 0L
     moveDuration = 0f
     levelFrom = levelTo
     previous = countdown
@@ -208,39 +227,64 @@ class HomeLensView(context: Context) : View(context) {
   private fun reveal(now: Long) =
     if (startAt == 0L) 1f else ease((now - startAt - 300f) / 720f)
 
-  private fun breath(now: Long, running: Boolean) = if (running) {
-    ease((now - levelAt - 3000f) / 1500f) * sin((now - levelAt) / 1130f)
+  private fun breath(now: Long, running: Boolean, remainingSec: Float) = if (running) {
+    ease((remainingSec - ANTICIPATION_START_S) / 2f) *
+      ease((now - levelAt - 3000f) / 1500f) *
+      sin((now - levelAt) / 1130f)
   } else {
     0f
   }
 
-  private fun currentPower(now: Long) =
-    (level(now) * reveal(now) * (1f + 0.075f * breath(now, phase == "running"))).coerceAtLeast(0f)
+  private fun anticipationLift(running: Boolean, remainingSec: Float) = if (running) {
+    0.16f * ease((ANTICIPATION_START_S - remainingSec) / ANTICIPATION_START_S) +
+      0.06f * ease((2f - remainingSec) / 0.12f) +
+      0.08f * ease((1f - remainingSec) / 0.12f)
+  } else {
+    0f
+  }
+
+  private fun currentPower(now: Long, remainingSec: Float): Float {
+    val bloomAlive = bloomAt != 0L && now - bloomAt < BLOOM_ACTIVE_MS
+    val decay = if (bloomAlive) 1f - ease((now - bloomAt - BLOOM_RISE_MS) / BLOOM_DECAY_MS) else 0f
+    val lift = anticipationLift(phase == "running", remainingSec)
+    val breathWave = breath(now, phase == "running", remainingSec)
+    return (level(now) * reveal(now) * (1f + lift + 0.30f * decay + 0.075f * breathWave)).coerceAtLeast(0f)
+  }
 
   override fun onDraw(canvas: Canvas) {
-    if (!homeVisible || !windowVisible || countdown.length != 5 || phase.isEmpty()) return
+    if (!homeVisible || !windowVisible || phase.isEmpty() || (phase != "completed" && countdown.length != 5)) return
     val now = SystemClock.uptimeMillis()
     val running = phase == "running"
     val remainingMs = if (running) deadlineMs?.minus(System.currentTimeMillis()) else null
+    val remainingSec = if (remainingMs != null) max(0f, remainingMs / 1000f) else Float.MAX_VALUE
     val fill = currentFill(now, remainingMs)
     val widthDp = width / density
+
+    val bloomAlive = bloomAt != 0L && now - bloomAt < BLOOM_ACTIVE_MS
+    val decay = if (bloomAlive) 1f - ease((now - bloomAt - BLOOM_RISE_MS) / BLOOM_DECAY_MS) else 0f
+    val bloom = ease((now - bloomAt) / BLOOM_RISE_MS) * decay
+    val lift = anticipationLift(running, remainingSec)
 
     val ignition = if (startAt == 0L) 0f else {
       ease((now - startAt - 100f) / 110f) * (1f - ease((now - startAt - 300f) / 1400f))
     }
-    val breathWave = breath(now, running)
-    val power = (level(now) * reveal(now) * (1f + 0.075f * breathWave)).coerceAtLeast(0f)
+    val breathWave = breath(now, running, remainingSec)
+    val power = (level(now) * reveal(now) * (1f + lift + 0.30f * decay + 0.075f * breathWave)).coerceAtLeast(0f)
     val spread = 1f + 0.065f * breathWave
 
     canvas.save()
     canvas.translate(width / 2f, SLIT_CENTER_Y * density)
     canvas.scale(density, density)
-    drawSlit(canvas, fill, power, spread, ignition, min(MAX_SLIT_WIDTH, widthDp - 48f))
-    drawCountdown(canvas, now, fill, widthDp - 144f)
+    drawSlit(canvas, fill, power, bloom, spread, ignition, min(MAX_SLIT_WIDTH, widthDp - 48f))
+    if (phase != "completed" && countdown.length == 5) {
+      drawCountdown(canvas, now, fill, widthDp - 144f)
+    }
     canvas.restore()
 
     presented = true
-    val animating = (startAt != 0L && now - startAt < START_ACTIVE_MS) ||
+    val animating = bloomAlive ||
+      (running && remainingSec <= ANTICIPATION_SCHEDULE_S) ||
+      (startAt != 0L && now - startAt < START_ACTIVE_MS) ||
       (moveDuration > 0f && now - moveAt < moveDuration) ||
       (now - levelAt < levelDuration) ||
       (previous != countdown && now - rollAt < ROLL_ACTIVE_MS)
@@ -295,6 +339,7 @@ class HomeLensView(context: Context) : View(context) {
     canvas: Canvas,
     fill: Float,
     power: Float,
+    bloom: Float,
     spread: Float,
     ignition: Float,
     span: Float,
@@ -311,6 +356,7 @@ class HomeLensView(context: Context) : View(context) {
     flare(canvas, orangeGlow, center, -6f, (length * .68f + 18f) * spread, 50f * spread, intensity * .40f)
     flare(canvas, orangeGlow, head, -6f, 65f * spread, 58f * spread, intensity * .74f * (1 - finish))
     flare(canvas, orangeGlow, center, -6f, length * .68f * spread, 60f * spread, finish * intensity * .45f)
+    flare(canvas, orangeGlow, center, -8f, length * .70f * spread, 67f * spread, bloom * .72f)
     flare(canvas, amberGlow, head, 0f, 30f * spread, 16f * spread, intensity * .82f * (1 - finish) + ignition)
     flare(canvas, orangeGlow, center, 4f, length * .66f * spread, 7f * spread, intensity * .50f)
     flare(canvas, orangeGlow, right, 0f, 24f * spread, 22f * spread, intensity * .60f)
@@ -330,7 +376,7 @@ class HomeLensView(context: Context) : View(context) {
     paint.alpha = (255 * power).roundToInt().coerceIn(0, 255)
     canvas.drawRect(edge, -1.6f, right, 1.6f, paint)
     paint.color = 0xffffe1b8.toInt()
-    paint.alpha = (95 * power).roundToInt().coerceIn(0, 255)
+    paint.alpha = (95 * power + 50 * bloom).roundToInt().coerceIn(0, 255)
     canvas.drawRect(edge, -.55f, right, .55f, paint)
 
     flare(canvas, amberGlow, center, 3.5f, length * .62f, 2.4f, intensity * .70f)

@@ -152,42 +152,51 @@ export function FocusCore({
         )}
         <View style={styles.countdownRow}>
           {adjustmentButton(300)}
-          <Text
-            accessible
-            style={[styles.countdown, HomeLens && styles.canvasCountdown]}
-            numberOfLines={1}
-            adjustsFontSizeToFit
-            testID="countdown-display">
-            {countdown}
-          </Text>
+          {isCompleted ? (
+            <Text
+              accessible
+              style={styles.completionMessage}
+              numberOfLines={2}
+              adjustsFontSizeToFit
+              testID="completed-badge">
+              {FA.completion.badge}
+            </Text>
+          ) : (
+            <Text
+              accessible
+              style={[styles.countdown, HomeLens && styles.canvasCountdown]}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              testID="countdown-display">
+              {countdown}
+            </Text>
+          )}
           {adjustmentButton(-300)}
         </View>
         <AmberSlit progress={progress} drawTrack={!HomeLens} />
       </View>
 
-      {isCompleted ? (
-        <View style={styles.completedBadge} testID="completed-badge">
-          <Text style={styles.completedBadgeText}>{FA.completion.badge}</Text>
-        </View>
-      ) : (
-        <Pressable
-          onPress={onPrimaryPress}
-          style={({ pressed }) => [
-            styles.primaryButton,
-            isRunning ? styles.outlinedButton : styles.filledButton,
-            pressed && styles.buttonPressed,
-          ]}
-          accessibilityRole="button"
-          testID="primary-action-button">
-          <Text
-            style={[
-              styles.primaryButtonText,
-              isRunning ? styles.outlinedButtonText : styles.filledButtonText,
-            ]}>
-            {buttonLabel}
-          </Text>
-        </Pressable>
-      )}
+      <View style={styles.primaryActionSlot}>
+        {!isCompleted && (
+          <Pressable
+            onPress={onPrimaryPress}
+            style={({ pressed }) => [
+              styles.primaryButton,
+              isRunning ? styles.outlinedButton : styles.filledButton,
+              pressed && styles.buttonPressed,
+            ]}
+            accessibilityRole="button"
+            testID="primary-action-button">
+            <Text
+              style={[
+                styles.primaryButtonText,
+                isRunning ? styles.outlinedButtonText : styles.filledButtonText,
+              ]}>
+              {buttonLabel}
+            </Text>
+          </Pressable>
+        )}
+      </View>
 
       <View style={styles.resetSlot}>
         {secondaryAction && (
@@ -323,21 +332,19 @@ const styles = StyleSheet.create({
     fontFamily: FONTS.regular,
     fontSize: 15,
   },
-  completedBadge: {
-    minWidth: 200,
-    height: 52,
-    borderRadius: RADII.button,
-    backgroundColor: COLORS.surface,
-    borderWidth: 1,
-    borderColor: COLORS.accent,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: SPACING.lg,
-  },
-  completedBadgeText: {
+  completionMessage: {
+    flex: 1,
     color: COLORS.accent,
     fontFamily: FONTS.semiBold,
-    fontSize: 16,
+    fontSize: 22,
+    lineHeight: 34,
+    textAlign: 'center',
     writingDirection: 'rtl',
+    paddingHorizontal: SPACING.sm,
+  },
+  primaryActionSlot: {
+    height: 52,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 });
