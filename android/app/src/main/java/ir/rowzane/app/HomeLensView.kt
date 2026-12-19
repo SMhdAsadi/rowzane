@@ -9,6 +9,7 @@ import android.graphics.RadialGradient
 import android.graphics.Shader
 import android.graphics.Typeface
 import android.os.SystemClock
+import android.provider.Settings
 import android.view.View
 import com.facebook.react.bridge.ReadableMap
 import com.facebook.react.uimanager.SimpleViewManager
@@ -36,6 +37,11 @@ class HomeLensManager : SimpleViewManager<HomeLensView>() {
     } else {
       0
     }
+    val reducedMotion = if (scene?.hasKey("reducedMotion") == true && !scene.isNull("reducedMotion")) {
+      scene.getBoolean("reducedMotion")
+    } else {
+      null
+    }
     view.present(
       phase = scene?.getString("phase").orEmpty(),
       countdown = scene?.getString("countdown").orEmpty(),
@@ -43,6 +49,7 @@ class HomeLensManager : SimpleViewManager<HomeLensView>() {
       deadlineMs = deadlineMs,
       visible = scene?.getBoolean("visible") ?: false,
       completionSeq = completionSeq,
+      reducedMotion = reducedMotion,
     )
   }
 }
@@ -66,9 +73,20 @@ class HomeLensView(context: Context) : View(context) {
     const val BLOOM_RISE_MS = 320f
     const val BLOOM_DECAY_MS = 4880f
     const val BLOOM_ACTIVE_MS = 5200L
+    const val BLOOM_POWER_BOOST = 0.30f
+    const val GENTLE_BLOOM_RISE_MS = 600f
+    const val GENTLE_BLOOM_DECAY_MS = 1800f
+    const val GENTLE_BLOOM_ACTIVE_MS = 2400L
+    const val GENTLE_BLOOM_POWER_BOOST = 0.10f
+    const val GENTLE_SLIT_BLOOM_SCALE = 0.22f
+    const val REDUCED_LIGHT_UPDATE_MS = 1000L
     const val ANTICIPATION_START_S = 4f
     const val ANTICIPATION_SCHEDULE_S = 4.1f
     const val PAUSED_LEVEL = 0.74f
+  }
+
+  init {
+    importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
   }
 
   private val density = resources.displayMetrics.density
@@ -107,6 +125,7 @@ class HomeLensView(context: Context) : View(context) {
   private var windowVisible = false
   private var presented = false
   private var completionSeq = 0
+  private var reducedMotionOverride: Boolean? = null
 
   private var startAt = 0L
   private var bloomAt = 0L
@@ -120,6 +139,33 @@ class HomeLensView(context: Context) : View(context) {
   private var rollAt = 0L
   private val redraw = Runnable { invalidate() }
 
+  private fun isSystemReducedMotion(): Boolean {
+    val resolver = context.contentResolver
+    return Settings.Global.getFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f ||
+      Settings.Global.getFloat(resolver, Settings.Global.TRANSITION_ANIMATION_SCALE, 1f) == 0f
+  }
+
+  private fun isReducedMotion(): Boolean =
+    reducedMotionOverride == true || isSystemReducedMotion()
+
+  private fun bloomActiveMs(reduced: Boolean) =
+    if (reduced) GENTLE_BLOOM_ACTIVE_MS else BLOOM_ACTIVE_MS
+
+  private fun bloomRiseMs(reduced: Boolean) =
+    if (reduced) GENTLE_BLOOM_RISE_MS else BLOOM_RISE_MS
+
+  private fun powerFor(
+    level: Float,
+    reveal: Float,
+    lift: Float,
+    decay: Float,
+    breathWave: Float,
+    reduced: Boolean,
+  ): Float {
+    val bloomBoost = if (reduced) GENTLE_BLOOM_POWER_BOOST else BLOOM_POWER_BOOST
+    return (level * reveal * (1f + lift + bloomBoost * decay + 0.075f * breathWave)).coerceAtLeast(0f)
+  }
+
   fun present(
     phase: String,
     countdown: String,
@@ -127,7 +173,10 @@ class HomeLensView(context: Context) : View(context) {
     deadlineMs: Long?,
     visible: Boolean,
     completionSeq: Int = 0,
+    reducedMotion: Boolean? = null,
   ) {
+    reducedMotionOverride = reducedMotion
+    val reduced = isReducedMotion()
     val now = SystemClock.uptimeMillis()
     val clampedProgress = progress.coerceIn(0f, 1f)
     val animate = presented && homeVisible && windowVisible && visible
@@ -141,10 +190,10 @@ class HomeLensView(context: Context) : View(context) {
 
     if (transition || correction || !animate) {
       val midRetreat = moveDuration > 0f && now - moveAt < moveDuration
-      fillFrom = if (priorDayCompletion) 1f else currentFill(now)
+      fillFrom = if (priorDayCompletion) 1f else currentFill(now, reduced = reduced)
       moveAt = now
       moveDuration = when {
-        !animate || priorDayCompletion -> 0f
+        !animate || priorDayCompletion || reduced -> 0f
         phase == "idle" -> RESET_DURATION_MS
         correction || (transition && phase == "running" && midRetreat) -> CORRECTION_DURATION_MS
         else -> 0f
@@ -159,22 +208,23 @@ class HomeLensView(context: Context) : View(context) {
       }
       levelFrom = when {
         !animate -> targetLevel(phase)
-        liveCompletion -> (level(now) * reveal(now)).coerceAtLeast(0f)
-        else -> currentPower(now, prevRemainingSec)
+        liveCompletion -> (level(now) * reveal(now, reduced)).coerceAtLeast(0f)
+        else -> currentPower(now, prevRemainingSec, reduced)
       }
       levelTo = targetLevel(phase)
       levelDuration = when {
-        priorDayCompletion -> BLOOM_ACTIVE_MS.toFloat()
+        priorDayCompletion -> bloomActiveMs(reduced).toFloat()
+        reduced -> 0f
         animate && phase == "idle" && transition -> RESET_DURATION_MS
         else -> LEVEL_DURATION_MS
       }
       levelAt = now
-      startAt = if (animate && phase == "running" && this.phase == "idle") now else 0L
+      startAt = if (animate && !reduced && phase == "running" && this.phase == "idle") now else 0L
       bloomAt = if (liveCompletion) now else 0L
     }
 
     if (countdown != this.countdown || transition) {
-      previous = if (animate && !transition && this.countdown.length == 5) this.countdown else countdown
+      previous = if (animate && !reduced && !transition && this.countdown.length == 5) this.countdown else countdown
       direction = if (countdown > this.countdown) -1 else 1
       this.countdown = countdown
       rollAt = now
@@ -228,100 +278,113 @@ class HomeLensView(context: Context) : View(context) {
   private fun targetFill(remainingMs: Long? = null): Float =
     if (remainingMs == null) progress else (1f - remainingMs / DAILY_HOUR_MS).coerceIn(0f, 1f)
 
-  private fun bloomDecay(now: Long): Float =
-    if (bloomAt != 0L && now - bloomAt < BLOOM_ACTIVE_MS) {
-      1f - ease((now - bloomAt - BLOOM_RISE_MS) / BLOOM_DECAY_MS)
+  private fun bloomDecay(now: Long, reduced: Boolean): Float {
+    val activeMs = bloomActiveMs(reduced)
+    val riseMs = bloomRiseMs(reduced)
+    val decayMs = if (reduced) GENTLE_BLOOM_DECAY_MS else BLOOM_DECAY_MS
+    return if (bloomAt != 0L && now - bloomAt < activeMs) {
+      1f - ease((now - bloomAt - riseMs) / decayMs)
     } else {
       0f
     }
+  }
 
   private fun currentFill(
     now: Long,
     remainingMs: Long? = if (phase == "running") deadlineMs?.minus(System.currentTimeMillis()) else null,
+    reduced: Boolean = isReducedMotion(),
   ): Float {
-    if (phase == "idle" && bloomAt != 0L && now - bloomAt < BLOOM_ACTIVE_MS) {
-      return bloomDecay(now)
+    if (phase == "idle" && bloomAt != 0L && now - bloomAt < bloomActiveMs(reduced)) {
+      return bloomDecay(now, reduced)
     }
     val end = targetFill(remainingMs)
-    return if (moveDuration == 0f) end else fillFrom + (end - fillFrom) * ease((now - moveAt) / moveDuration)
+    return if (moveDuration == 0f || reduced) end else fillFrom + (end - fillFrom) * ease((now - moveAt) / moveDuration)
   }
 
   private fun level(now: Long) =
-    levelFrom + (levelTo - levelFrom) * ease((now - levelAt) / levelDuration)
+    if (levelDuration <= 0f) levelTo else levelFrom + (levelTo - levelFrom) * ease((now - levelAt) / levelDuration)
 
-  private fun reveal(now: Long) =
-    if (startAt == 0L) 1f else ease((now - startAt - 300f) / 720f)
+  private fun reveal(now: Long, reduced: Boolean) =
+    if (reduced || startAt == 0L) 1f else ease((now - startAt - 300f) / 720f)
 
-  private fun breath(now: Long, running: Boolean, remainingSec: Float) = if (running) {
-    ease((remainingSec - ANTICIPATION_START_S) / 2f) *
-      ease((now - levelAt - 3000f) / 1500f) *
-      sin((now - levelAt) / 1130f)
-  } else {
-    0f
-  }
+  private fun breath(now: Long, running: Boolean, remainingSec: Float, reduced: Boolean) =
+    if (running && !reduced) {
+      ease((remainingSec - ANTICIPATION_START_S) / 2f) *
+        ease((now - levelAt - 3000f) / 1500f) *
+        sin((now - levelAt) / 1130f)
+    } else {
+      0f
+    }
 
-  private fun anticipationLift(running: Boolean, remainingSec: Float) = if (running) {
-    0.16f * ease((ANTICIPATION_START_S - remainingSec) / ANTICIPATION_START_S) +
-      0.06f * ease((2f - remainingSec) / 0.12f) +
-      0.08f * ease((1f - remainingSec) / 0.12f)
-  } else {
-    0f
-  }
+  private fun anticipationLift(running: Boolean, remainingSec: Float, reduced: Boolean) =
+    if (running && !reduced) {
+      0.16f * ease((ANTICIPATION_START_S - remainingSec) / ANTICIPATION_START_S) +
+        0.06f * ease((2f - remainingSec) / 0.12f) +
+        0.08f * ease((1f - remainingSec) / 0.12f)
+    } else {
+      0f
+    }
 
-  private fun currentPower(now: Long, remainingSec: Float): Float {
-    val decay = bloomDecay(now)
-    val lift = anticipationLift(phase == "running", remainingSec)
-    val breathWave = breath(now, phase == "running", remainingSec)
-    return (level(now) * reveal(now) * (1f + lift + 0.30f * decay + 0.075f * breathWave)).coerceAtLeast(0f)
-  }
+  private fun currentPower(now: Long, remainingSec: Float, reduced: Boolean): Float = powerFor(
+    level = level(now),
+    reveal = reveal(now, reduced),
+    lift = anticipationLift(phase == "running", remainingSec, reduced),
+    decay = bloomDecay(now, reduced),
+    breathWave = breath(now, phase == "running", remainingSec, reduced),
+    reduced = reduced,
+  )
 
   override fun onDraw(canvas: Canvas) {
     if (!homeVisible || !windowVisible || phase.isEmpty() || (phase != "completed" && countdown.length != 5)) return
     val now = SystemClock.uptimeMillis()
+    val reduced = isReducedMotion()
     val running = phase == "running"
     val remainingMs = if (running) deadlineMs?.minus(System.currentTimeMillis()) else null
     val remainingSec = if (remainingMs != null) max(0f, remainingMs / 1000f) else Float.MAX_VALUE
-    val fill = currentFill(now, remainingMs)
+    val fill = currentFill(now, remainingMs, reduced)
     val widthDp = width / density
 
-    val bloomAlive = bloomAt != 0L && now - bloomAt < BLOOM_ACTIVE_MS
-    val decay = bloomDecay(now)
-    val bloom = ease((now - bloomAt) / BLOOM_RISE_MS) * decay
-    val lift = anticipationLift(running, remainingSec)
+    val bloomAlive = bloomAt != 0L && now - bloomAt < bloomActiveMs(reduced)
+    val decay = bloomDecay(now, reduced)
+    val bloom = ease((now - bloomAt) / bloomRiseMs(reduced)) * decay
+    val slitBloom = if (reduced) bloom * GENTLE_SLIT_BLOOM_SCALE else bloom
+    val lift = anticipationLift(running, remainingSec, reduced)
 
-    val ignition = if (startAt == 0L) 0f else {
+    val ignition = if (reduced || startAt == 0L) 0f else {
       ease((now - startAt - 100f) / 110f) * (1f - ease((now - startAt - 300f) / 1400f))
     }
-    val breathWave = breath(now, running, remainingSec)
-    val power = (level(now) * reveal(now) * (1f + lift + 0.30f * decay + 0.075f * breathWave)).coerceAtLeast(0f)
+    val breathWave = breath(now, running, remainingSec, reduced)
+    val power = powerFor(level(now), reveal(now, reduced), lift, decay, breathWave, reduced)
     val spread = 1f + 0.065f * breathWave
 
     canvas.save()
     canvas.translate(width / 2f, SLIT_CENTER_Y * density)
     canvas.scale(density, density)
-    drawSlit(canvas, fill, power, bloom, spread, ignition, min(MAX_SLIT_WIDTH, widthDp - 48f))
+    drawSlit(canvas, fill, power, slitBloom, spread, ignition, min(MAX_SLIT_WIDTH, widthDp - 48f))
     if (phase != "completed" && countdown.length == 5) {
-      drawCountdown(canvas, now, fill, widthDp - 144f)
+      drawCountdown(canvas, now, fill, widthDp - 144f, reduced)
     }
     canvas.restore()
 
     presented = true
-    val animating = bloomAlive ||
+    val animating = bloomAlive || (!reduced && (
       (running && remainingSec <= ANTICIPATION_SCHEDULE_S) ||
-      (startAt != 0L && now - startAt < START_ACTIVE_MS) ||
-      (moveDuration > 0f && now - moveAt < moveDuration) ||
-      (now - levelAt < levelDuration) ||
-      (previous != countdown && now - rollAt < ROLL_ACTIVE_MS)
+        (startAt != 0L && now - startAt < START_ACTIVE_MS) ||
+        (moveDuration > 0f && now - moveAt < moveDuration) ||
+        (now - levelAt < levelDuration) ||
+        (previous != countdown && now - rollAt < ROLL_ACTIVE_MS)
+    ))
 
     if (animating) {
       postInvalidateOnAnimation()
     } else if (running) {
-      val delay = if (remainingMs != null && remainingMs > 0) min(LIGHT_UPDATE_MS, remainingMs) else LIGHT_UPDATE_MS
+      val interval = if (reduced) REDUCED_LIGHT_UPDATE_MS else LIGHT_UPDATE_MS
+      val delay = if (remainingMs != null && remainingMs > 0) min(interval, remainingMs) else interval
       postDelayed(redraw, delay)
     }
   }
 
-  private fun drawCountdown(canvas: Canvas, now: Long, fill: Float, available: Float) {
+  private fun drawCountdown(canvas: Canvas, now: Long, fill: Float, available: Float, reduced: Boolean) {
     if (available <= 0) return
     val scale = min(1f, available / countdownWidth)
     val size = COUNTDOWN_SIZE * scale
@@ -342,7 +405,7 @@ class HomeLensView(context: Context) : View(context) {
         else -> 0f // The colon stays centered as the digits change.
       } * scale
 
-      if (index == 2 || previous.length != 5 || previous[index] == countdown[index]) {
+      if (reduced || index == 2 || previous.length != 5 || previous[index] == countdown[index]) {
         canvas.drawText(countdown, index, index + 1, center, baseline, digitsPaint)
       } else {
         val duration = if (index < 2) ROLL_MINUTES_MS else ROLL_SECONDS_MS

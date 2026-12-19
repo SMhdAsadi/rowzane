@@ -30,6 +30,7 @@ const HomeLens = Platform.OS === 'android'
         deadlineMs: number | null;
         visible: boolean;
         completionSeq: number;
+        reducedMotion?: boolean | null;
       };
     }>('RowzaneHomeLens')
   : null;
@@ -44,6 +45,7 @@ interface FocusCoreProps {
   deadlineMs: number | null;
   visible: boolean;
   completionSeq: number;
+  reducedMotion?: boolean | null;
   onAdjust: (deltaSeconds: SittingAdjustment) => void;
   onPrimaryPress: () => void;
   onResetPress: () => void;
@@ -60,6 +62,7 @@ export function FocusCore({
   deadlineMs,
   visible,
   completionSeq,
+  reducedMotion = null,
   onAdjust,
   onPrimaryPress,
   onResetPress,
@@ -98,7 +101,10 @@ export function FocusCore({
             disabled && styles.disabled,
             pressed && styles.buttonPressed,
           ]}>
-          <View style={styles.adjustIcon} accessible={false}>
+          <View
+            style={styles.adjustIcon}
+            accessible={false}
+            importantForAccessibility="no-hide-descendants">
             <Svg width={24} height={24} viewBox="0 0 24 24">
               <Path
                 d="M21 12a9 9 0 1 1-1-4m0-5v5h-5"
@@ -157,6 +163,7 @@ export function FocusCore({
               deadlineMs,
               visible,
               completionSeq,
+              reducedMotion,
             }}
           />
         )}
@@ -165,6 +172,8 @@ export function FocusCore({
           {isCompleted ? (
             <Text
               accessible
+              accessibilityRole="text"
+              accessibilityLiveRegion="polite"
               style={styles.completionMessage}
               numberOfLines={2}
               adjustsFontSizeToFit
@@ -174,6 +183,7 @@ export function FocusCore({
           ) : (
             <Text
               accessible
+              accessibilityLiveRegion="none"
               style={[styles.countdown, HomeLens && styles.canvasCountdown]}
               numberOfLines={1}
               adjustsFontSizeToFit
@@ -255,7 +265,7 @@ const styles = StyleSheet.create({
   },
   countdownRow: {
     width: '100%',
-    height: 80,
+    minHeight: 80,
     flexDirection: 'row',
     direction: 'rtl',
     alignItems: 'center',
@@ -300,11 +310,12 @@ const styles = StyleSheet.create({
   },
   primaryButton: {
     minWidth: 168,
-    height: 52,
+    minHeight: 52,
     borderRadius: RADII.button,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: SPACING.xl,
+    paddingVertical: SPACING.sm,
   },
   filledButton: {
     backgroundColor: COLORS.accent,
@@ -328,7 +339,7 @@ const styles = StyleSheet.create({
     color: COLORS.textPrimary,
   },
   resetSlot: {
-    height: 44,
+    minHeight: 44,
     marginTop: SPACING.md,
     justifyContent: 'center',
     alignItems: 'center',
@@ -353,7 +364,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.sm,
   },
   primaryActionSlot: {
-    height: 52,
+    minHeight: 52,
     justifyContent: 'center',
     alignItems: 'center',
   },
