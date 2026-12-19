@@ -1,3 +1,4 @@
+import { useIsFocused } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import React, {
   useCallback,
@@ -12,6 +13,7 @@ import { FA } from '../copy/fa';
 import { selectSpokenHint } from '../domain/hints';
 import { computePaceMetrics, computeGlow } from '../domain/metrics';
 import { formatShamsiShortDate } from '../domain/shamsi';
+import { computeEndTimestampMs } from '../domain/timer';
 import type { AppStackParamList } from '../navigation/AppNavigator';
 import { useRowzaneState } from '../state/RowzaneState';
 import { COLORS, SPACING } from '../theme/tokens';
@@ -42,6 +44,7 @@ export function RowzaneScreen({
   const [undoDialogVisible, setUndoDialogVisible] = useState(false);
   const [prePromptVisible, setPrePromptVisible] = useState(false);
 
+  const isFocused = useIsFocused();
   const isFocusMode = timerView.phase === 'running';
   const dimOpacity = useRef(
     new Animated.Value(isFocusMode ? FOCUS_DIM_OPACITY : FULL_OPACITY),
@@ -180,6 +183,8 @@ export function RowzaneScreen({
           elapsedSeconds={timerView.elapsedSeconds}
           remainingSeconds={timerView.remainingSeconds}
           progress={timerView.progress}
+          deadlineMs={computeEndTimestampMs(persistedState)}
+          visible={isFocused}
           onAdjust={adjustSitting}
           onPrimaryPress={handlePrimaryPress}
           onResetPress={handleResetPress}

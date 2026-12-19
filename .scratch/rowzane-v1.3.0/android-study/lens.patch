@@ -1,0 +1,411 @@
+--- a/src/components/RowzaneScreen.tsx
++++ b/src/components/RowzaneScreen.tsx
+@@ -8,6 +8,7 @@
+ } from 'react';
+ import { Animated, StyleSheet, View } from 'react-native';
+ import { SafeAreaView } from 'react-native-safe-area-context';
++import { computeEndTimestampMs } from '../domain/timer';
+ import { FA } from '../copy/fa';
+ import { selectSpokenHint } from '../domain/hints';
+ import { computePaceMetrics, computeGlow } from '../domain/metrics';
+@@ -47,13 +48,19 @@
+     new Animated.Value(isFocusMode ? FOCUS_DIM_OPACITY : FULL_OPACITY),
+   ).current;
+ 
++  const lastPhase = useRef(timerView.phase);
+   useEffect(() => {
+-    Animated.timing(dimOpacity, {
++    const starting = lastPhase.current === 'idle' && isFocusMode;
++    lastPhase.current = timerView.phase;
++    const fade = Animated.timing(dimOpacity, {
+       toValue: isFocusMode ? FOCUS_DIM_OPACITY : FULL_OPACITY,
+-      duration: 320,
++      delay: starting ? 600 : 0,
++      duration: starting ? 900 : 320,
+       useNativeDriver: true,
+-    }).start();
+-  }, [dimOpacity, isFocusMode]);
++    });
++    fade.start();
++    return () => fade.stop();
++  }, [dimOpacity, isFocusMode, timerView.phase]);
+ 
+   const shamsiDate = useMemo(
+     () => formatShamsiShortDate(timerView.displayLogicalDayKey),
+@@ -180,6 +187,7 @@
+           elapsedSeconds={timerView.elapsedSeconds}
+           remainingSeconds={timerView.remainingSeconds}
+           progress={timerView.progress}
++          deadline={computeEndTimestampMs(persistedState) ?? 0}
+           onAdjust={adjustSitting}
+           onPrimaryPress={handlePrimaryPress}
+           onResetPress={handleResetPress}
+--- a/src/components/FocusCore.tsx
++++ b/src/components/FocusCore.tsx
+@@ -1,5 +1,13 @@
+ import React from 'react';
+-import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
++import {
++  Animated,
++  Pressable,
++  StyleSheet,
++  Text,
++  View,
++  requireNativeComponent,
++  ViewProps,
++} from 'react-native';
+ import Svg, { Path } from 'react-native-svg';
+ import { FA } from '../copy/fa';
+ import { formatCountdown } from '../domain/persian';
+@@ -10,7 +18,16 @@
+   TimerPhase,
+ } from '../domain/timer';
+ import { COLORS, FONTS, RADII, SPACING } from '../theme/tokens';
+-import { AmberSlit } from './AmberSlit';
++const Lens = requireNativeComponent<
++  ViewProps & {
++    scene: {
++      phase: TimerPhase;
++      deadline: number;
++      progress: number;
++      digits: string;
++    };
++  }
++>('RowzaneLens');
+ 
+ interface FocusCoreProps {
+   hint: string;
+@@ -18,6 +35,7 @@
+   phase: TimerPhase;
+   elapsedSeconds: number;
+   remainingSeconds: number;
++  deadline: number;
+   progress: number;
+   onAdjust: (deltaSeconds: SittingAdjustment) => void;
+   onPrimaryPress: () => void;
+@@ -32,6 +50,7 @@
+   elapsedSeconds,
+   remainingSeconds,
+   progress,
++  deadline,
+   onAdjust,
+   onPrimaryPress,
+   onResetPress,
+@@ -44,8 +63,8 @@
+     phase === 'running'
+       ? FA.actions.pause
+       : phase === 'paused'
+-        ? FA.actions.resume
+-        : FA.actions.start;
++      ? FA.actions.resume
++      : FA.actions.start;
+ 
+   function adjustmentButton(delta: SittingAdjustment) {
+     if (!isAdjustablePhase(phase)) {
+@@ -68,7 +87,8 @@
+             styles.adjustButton,
+             disabled && styles.disabled,
+             pressed && styles.buttonPressed,
+-          ]}>
++          ]}
++        >
+           <View style={styles.adjustIcon} accessible={false}>
+             <Svg width={24} height={24} viewBox="0 0 24 24">
+               <Path
+@@ -97,12 +117,12 @@
+         onPress: onResetPress,
+       }
+     : isCompleted
+-      ? {
+-          label: FA.actions.undoToday,
+-          testID: 'undo-today-button',
+-          onPress: onUndoPress,
+-        }
+-      : null;
++    ? {
++        label: FA.actions.undoToday,
++        testID: 'undo-today-button',
++        onPress: onUndoPress,
++      }
++    : null;
+ 
+   return (
+     <View style={styles.container} testID="focus-core">
+@@ -111,28 +131,61 @@
+         numberOfLines={1}
+         adjustsFontSizeToFit
+         accessibilityState={{ disabled: isRunning }}
+-        testID="spoken-hint">
++        testID="spoken-hint"
++      >
+         {hint}
+       </Animated.Text>
+ 
+-      <AmberSlit progress={progress} />
+-
+-      <View style={styles.countdownRow}>
+-        {adjustmentButton(300)}
+-        <Text
+-          style={styles.countdown}
+-          numberOfLines={1}
+-          adjustsFontSizeToFit
+-          testID="countdown-display">
+-          {formatCountdown(remainingSeconds)}
+-        </Text>
+-        {adjustmentButton(-300)}
++      <View style={styles.scene}>
++        <Lens
++          pointerEvents="none"
++          importantForAccessibility="no"
++          style={styles.lens}
++          scene={{
++            phase,
++            deadline,
++            progress,
++            digits: formatCountdown(remainingSeconds),
++          }}
++        />
++        <View style={styles.countdownRow}>
++          {adjustmentButton(300)}
++          {isCompleted ? (
++            <Text
++              style={styles.completedBadgeText}
++              adjustsFontSizeToFit
++              numberOfLines={1}
++              testID="completed-badge"
++            >
++              {FA.completion.badge}
++            </Text>
++          ) : (
++            <Text
++              accessible
++              style={styles.countdown}
++              numberOfLines={1}
++              testID="countdown-display"
++            >
++              {formatCountdown(remainingSeconds)}
++            </Text>
++          )}
++          {adjustmentButton(-300)}
++        </View>
++        <View
++          accessible
++          accessibilityRole="progressbar"
++          testID="amber-slit"
++          style={{ height: 20 }}
++          accessibilityValue={{
++            min: 0,
++            max: 100,
++            now: Math.round(progress * 100),
++          }}
++        />
+       </View>
+ 
+       {isCompleted ? (
+-        <View style={styles.completedBadge} testID="completed-badge">
+-          <Text style={styles.completedBadgeText}>{FA.completion.badge}</Text>
+-        </View>
++        <View style={{ height: 52 }} />
+       ) : (
+         <Pressable
+           onPress={onPrimaryPress}
+@@ -142,12 +195,14 @@
+             pressed && styles.buttonPressed,
+           ]}
+           accessibilityRole="button"
+-          testID="primary-action-button">
++          testID="primary-action-button"
++        >
+           <Text
+             style={[
+               styles.primaryButtonText,
+               isRunning ? styles.outlinedButtonText : styles.filledButtonText,
+-            ]}>
++            ]}
++          >
+             {buttonLabel}
+           </Text>
+         </Pressable>
+@@ -162,7 +217,8 @@
+               pressed && styles.buttonPressed,
+             ]}
+             accessibilityRole="button"
+-            testID={secondaryAction.testID}>
++            testID={secondaryAction.testID}
++          >
+             <Text style={styles.resetButtonText}>{secondaryAction.label}</Text>
+           </Pressable>
+         )}
+@@ -187,12 +243,15 @@
+     writingDirection: 'rtl',
+     marginBottom: SPACING.md,
+   },
++  scene: { width: '100%', height: 136 },
++  lens: { position: 'absolute', top: -10, left: -24, right: -24, height: 180 },
+   countdownRow: {
++    height: 80,
+     flexDirection: 'row',
+     direction: 'rtl',
+     alignItems: 'center',
+     justifyContent: 'center',
+-    marginBottom: SPACING.xl,
++    marginBottom: 12,
+   },
+   adjustButton: {
+     width: 48,
+@@ -217,12 +276,9 @@
+     opacity: 0.4,
+   },
+   countdown: {
+-    flexShrink: 1,
+-    color: COLORS.textPrimary,
+-    fontFamily: FONTS.bold,
+-    fontSize: 64,
+-    lineHeight: 80,
+-    fontVariant: ['tabular-nums'],
++    flex: 1,
++    height: 80,
++    color: 'transparent',
+   },
+   primaryButton: {
+     minWidth: 168,
+@@ -268,21 +324,10 @@
+     fontFamily: FONTS.regular,
+     fontSize: 15,
+   },
+-  completedBadge: {
+-    minWidth: 200,
+-    height: 52,
+-    borderRadius: RADII.button,
+-    backgroundColor: COLORS.surface,
+-    borderWidth: 1,
+-    borderColor: COLORS.accent,
+-    alignItems: 'center',
+-    justifyContent: 'center',
+-    paddingHorizontal: SPACING.lg,
+-  },
+   completedBadgeText: {
+     color: COLORS.accent,
+     fontFamily: FONTS.semiBold,
+-    fontSize: 16,
++    fontSize: 26,
+     writingDirection: 'rtl',
+   },
+ });
+--- a/__tests__/App.completion.test.tsx
++++ b/__tests__/App.completion.test.tsx
+@@ -30,9 +30,7 @@
+       env1.advanceMs(3600 * 1000);
+     });
+ 
+-    expect(getTextContent(findByTestId(renderer.root, 'countdown-display'))).toBe(
+-      '۰۰:۰۰',
+-    );
++    expect(queryByTestId(renderer.root, 'countdown-display')).toBeNull();
+     expect(findByTestId(renderer.root, 'amber-slit').props.accessibilityValue.now).toBe(
+       100,
+     );
+--- a/android/app/src/main/java/ir/rowzane/app/TimerNotifications.kt
++++ b/android/app/src/main/java/ir/rowzane/app/TimerNotifications.kt
+@@ -9,6 +9,8 @@
+ import android.content.Intent
+ import android.content.pm.PackageManager
+ import android.os.Build
++import android.media.AudioAttributes
++import android.net.Uri
+ import androidx.core.app.NotificationCompat
+ import androidx.core.app.NotificationManagerCompat
+ import androidx.core.content.ContextCompat
+@@ -19,6 +21,10 @@
+   const val ONGOING_NOTIFICATION_ID = 1001
+   const val COMPLETE_NOTIFICATION_ID = 1002
+   private const val PAUSE_REQUEST_CODE = 1003
++
++  private val pulse = longArrayOf(0, 38, 95, 45)
++  private fun santur(context: Context): Uri =
++    Uri.parse("android.resource://${context.packageName}/raw/${context.resources.getResourceEntryName(R.raw.santur)}")
+ 
+   fun ensureChannels(context: Context) {
+     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+@@ -40,6 +46,11 @@
+       "پایان یک ساعت",
+       NotificationManager.IMPORTANCE_HIGH,
+     ).apply {
++      setSound(santur(context), AudioAttributes.Builder()
++        .setUsage(AudioAttributes.USAGE_NOTIFICATION)
++        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
++        .build())
++      vibrationPattern = pulse
+       enableVibration(true)
+     }
+ 
+@@ -109,7 +120,8 @@
+       .setContentTitle("یک ساعتت پر شد")
+       .setContentText("روزنهٔ امروزت روشن شد.")
+       .setAutoCancel(true)
+-      .setDefaults(NotificationCompat.DEFAULT_ALL)
++      .setSound(santur(context))
++      .setVibrate(pulse)
+       .setPriority(NotificationCompat.PRIORITY_HIGH)
+       .setCategory(NotificationCompat.CATEGORY_REMINDER)
+       .setContentIntent(createOpenAppIntent(context))
+--- a/android/app/src/main/java/ir/rowzane/app/TimerForegroundService.kt
++++ b/android/app/src/main/java/ir/rowzane/app/TimerForegroundService.kt
+@@ -39,7 +39,6 @@
+       stopTimer(context)
+       RowzaneWidgetProvider.refresh(context)
+       TimerNotifications.postCompletionNotification(context)
+-      (context.applicationContext as? MainApplication)?.performTimerCompletionHaptic()
+     }
+ 
+     @MainThread
+--- a/android/app/src/main/java/ir/rowzane/app/MainApplication.kt
++++ b/android/app/src/main/java/ir/rowzane/app/MainApplication.kt
+@@ -1,12 +1,10 @@
+ package ir.rowzane.app
+ 
+ import android.app.Application
+-import android.view.HapticFeedbackConstants
+ import com.facebook.react.PackageList
+ import com.facebook.react.ReactApplication
+ import com.facebook.react.ReactHost
+ import com.facebook.react.ReactNativeApplicationEntryPoint.loadReactNative
+-import com.facebook.react.common.LifecycleState
+ import com.facebook.react.defaults.DefaultReactHost.getDefaultReactHost
+ import com.facebook.react.modules.core.DeviceEventManagerModule
+ import com.facebook.react.modules.i18nmanager.I18nUtil
+@@ -24,14 +22,6 @@
+   }
+ 
+   override val reactHost: ReactHost by reactHostDelegate
+-
+-  internal fun performTimerCompletionHaptic() {
+-    if (!reactHostDelegate.isInitialized() || reactHost.lifecycleState != LifecycleState.RESUMED) {
+-      return
+-    }
+-    reactHost.currentReactContext?.currentActivity?.window?.decorView
+-      ?.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+-  }
+ 
+   internal fun emitNativePauseEvent(pausedAtMs: Long) {
+     if (!reactHostDelegate.isInitialized()) {
+--- a/android/app/src/main/java/ir/rowzane/app/RowzanePackage.kt
++++ b/android/app/src/main/java/ir/rowzane/app/RowzanePackage.kt
+@@ -12,5 +12,5 @@
+ 
+   override fun createViewManagers(
+     reactContext: ReactApplicationContext,
+-  ): List<ViewManager<*, *>> = emptyList()
++  ): List<ViewManager<*, *>> = listOf(LensManager())
+ }
+--- a/android/app/src/main/java/ir/rowzane/app/RowzaneTimerModule.kt
++++ b/android/app/src/main/java/ir/rowzane/app/RowzaneTimerModule.kt
+@@ -163,6 +163,8 @@
+   fun triggerSubtleHaptic(kind: String) {
+     val activity = reactApplicationContext.currentActivity ?: return
+     val feedbackConstant = when (kind) {
++      "start" -> HapticFeedbackConstants.LONG_PRESS
++      "resume" -> HapticFeedbackConstants.VIRTUAL_KEY
+       "pause" -> {
+         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+           HapticFeedbackConstants.CONTEXT_CLICK

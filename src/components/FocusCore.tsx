@@ -1,5 +1,14 @@
 import React from 'react';
-import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
+import {
+  Animated,
+  Platform,
+  Pressable,
+  requireNativeComponent,
+  StyleSheet,
+  Text,
+  View,
+  ViewProps,
+} from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { FA } from '../copy/fa';
 import { formatCountdown } from '../domain/persian';
@@ -12,6 +21,17 @@ import {
 import { COLORS, FONTS, RADII, SPACING } from '../theme/tokens';
 import { AmberSlit } from './AmberSlit';
 
+const HomeLens = Platform.OS === 'android'
+  ? requireNativeComponent<ViewProps & {
+      scene: {
+        countdown: string;
+        progress: number;
+        deadlineMs: number | null;
+        visible: boolean;
+      };
+    }>('RowzaneHomeLens')
+  : null;
+
 interface FocusCoreProps {
   hint: string;
   dimOpacity?: Animated.Value | number;
@@ -19,6 +39,8 @@ interface FocusCoreProps {
   elapsedSeconds: number;
   remainingSeconds: number;
   progress: number;
+  deadlineMs: number | null;
+  visible: boolean;
   onAdjust: (deltaSeconds: SittingAdjustment) => void;
   onPrimaryPress: () => void;
   onResetPress: () => void;
@@ -32,11 +54,14 @@ export function FocusCore({
   elapsedSeconds,
   remainingSeconds,
   progress,
+  deadlineMs,
+  visible,
   onAdjust,
   onPrimaryPress,
   onResetPress,
   onUndoPress,
 }: FocusCoreProps) {
+  const countdown = formatCountdown(remainingSeconds);
   const isRunning = phase === 'running';
   const isCompleted = phase === 'completed';
   const showReset = phase === 'paused' && elapsedSeconds > 0;
@@ -115,18 +140,28 @@ export function FocusCore({
         {hint}
       </Animated.Text>
 
-      <AmberSlit progress={progress} />
-
-      <View style={styles.countdownRow}>
-        {adjustmentButton(300)}
-        <Text
-          style={styles.countdown}
-          numberOfLines={1}
-          adjustsFontSizeToFit
-          testID="countdown-display">
-          {formatCountdown(remainingSeconds)}
-        </Text>
-        {adjustmentButton(-300)}
+      <View style={styles.scene}>
+        {HomeLens && (
+          <HomeLens
+            pointerEvents="none"
+            importantForAccessibility="no-hide-descendants"
+            style={styles.lens}
+            scene={{ countdown, progress, deadlineMs, visible }}
+          />
+        )}
+        <View style={styles.countdownRow}>
+          {adjustmentButton(300)}
+          <Text
+            accessible
+            style={[styles.countdown, HomeLens && styles.canvasCountdown]}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            testID="countdown-display">
+            {countdown}
+          </Text>
+          {adjustmentButton(-300)}
+        </View>
+        <AmberSlit progress={progress} drawTrack={!HomeLens} />
       </View>
 
       {isCompleted ? (
@@ -187,12 +222,25 @@ const styles = StyleSheet.create({
     writingDirection: 'rtl',
     marginBottom: SPACING.md,
   },
+  scene: {
+    width: '100%',
+    alignItems: 'center',
+  },
+  lens: {
+    position: 'absolute',
+    top: -10,
+    left: -SPACING.lg,
+    right: -SPACING.lg,
+    height: 180,
+  },
   countdownRow: {
+    width: '100%',
+    height: 80,
     flexDirection: 'row',
     direction: 'rtl',
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: SPACING.xl,
+    marginBottom: 12,
   },
   adjustButton: {
     width: 48,
@@ -222,7 +270,13 @@ const styles = StyleSheet.create({
     fontFamily: FONTS.bold,
     fontSize: 64,
     lineHeight: 80,
+    textAlign: 'center',
     fontVariant: ['tabular-nums'],
+  },
+  canvasCountdown: {
+    flex: 1,
+    height: '100%',
+    color: 'transparent',
   },
   primaryButton: {
     minWidth: 168,

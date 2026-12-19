@@ -1,6 +1,16 @@
 # Rowzaneh v1.3 · From Lens to Android
 
-## Start here
+## Current scope · 19 December 2026
+
+Read the [v1.3 spec](spec.md) first. The [Android study](android-study/README.md) records the isolated Canvas experiment. Production integration and tickets remain pending. The original brief below is historical.
+
+The user dropped the ten-minute viewing test, cross-screen review and notification upgrade test matrix. Use the physical M2007J20CG for all Android checks. Skip emulators and additional device profiles. These decisions supersede the earlier review requirements below and in the roadmap.
+
+The spec carries forward the recommendations for Q60, Q63 and Q65–67. Keep orange Lens, the fixed layout and Santur. Default new completion channels to Santur and leave existing channels alone. Upgraded users may retain their old sound. Coverage of other phones, Android versions and upgrade configurations remains unknown.
+
+The user selected native Android Canvas after the phone experiment. Use the spec for production acceptance and the study for matched frames and measurements. Keep the fixture isolated. Ordinary countdown pacing, battery drain, accessibility, physical feedback and lifecycle behavior still need verification.
+
+## Original pre-session brief (historical)
 
 **Start with a grilling session.** Use the `grilling` skill to stress-test the v1.3 plan with the user before writing code, installing dependencies or choosing a renderer. Read the references below, then ask the first round of questions and wait for answers.
 

@@ -1,0 +1,209 @@
+package ir.rowzane.app
+
+import android.content.Context
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.LinearGradient
+import android.graphics.Paint
+import android.graphics.RadialGradient
+import android.graphics.Shader
+import android.graphics.Typeface
+import android.view.View
+import com.facebook.react.bridge.ReadableMap
+import com.facebook.react.uimanager.SimpleViewManager
+import com.facebook.react.uimanager.ThemedReactContext
+import com.facebook.react.uimanager.annotations.ReactProp
+import kotlin.math.min
+import kotlin.math.roundToInt
+
+class HomeLensManager : SimpleViewManager<HomeLensView>() {
+  override fun getName() = "RowzaneHomeLens"
+
+  override fun createViewInstance(context: ThemedReactContext) = HomeLensView(context)
+
+  @ReactProp(name = "scene")
+  fun setScene(view: HomeLensView, scene: ReadableMap?) {
+    val deadlineMs = if (scene?.hasKey("deadlineMs") == true && !scene.isNull("deadlineMs")) {
+      scene.getDouble("deadlineMs").toLong()
+    } else {
+      null
+    }
+    view.present(
+      countdown = scene?.getString("countdown").orEmpty(),
+      progress = scene?.getDouble("progress")?.toFloat() ?: 0f,
+      deadlineMs = deadlineMs,
+      visible = scene?.getBoolean("visible") ?: false,
+    )
+  }
+}
+
+/** Draws the Home scene in dp. The countdown and deadline both come from the app timer. */
+class HomeLensView(context: Context) : View(context) {
+  private companion object {
+    const val DAILY_HOUR_MS = 3_600_000f
+    const val SLIT_CENTER_Y = 112f
+    const val MAX_SLIT_WIDTH = 280f
+    const val COUNTDOWN_SIZE = 64f
+    const val LIGHT_UPDATE_MS = 80L
+  }
+
+  private val density = resources.displayMetrics.density
+  private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+  private val digitsPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+    typeface = Typeface.createFromAsset(context.assets, "fonts/Vazirmatn-FD-NL-Bold.ttf")
+    textAlign = Paint.Align.CENTER
+    textSize = COUNTDOWN_SIZE
+    fontFeatureSettings = "tnum"
+    color = Color.WHITE
+  }
+  private val digitWidth = ('۰'..'۹').maxOf { digitsPaint.measureText(it.toString()) }
+  private val colonWidth = digitsPaint.measureText(":")
+  private val slotWidth = maxOf(COUNTDOWN_SIZE * .68f, digitWidth)
+  private val innerDigitCenter = maxOf(COUNTDOWN_SIZE * .52f, (digitWidth + colonWidth) / 2)
+  private val countdownWidth = 2 * (innerDigitCenter + slotWidth) + digitWidth
+
+  private val orangeGlow = radial(0xfff68426.toInt())
+  private val amberGlow = radial(0xffffc16f.toInt())
+  private val reflection = LinearGradient(
+    0f, -62f, 0f, -35f, Color.WHITE, 0xffffd8ba.toInt(), Shader.TileMode.CLAMP,
+  )
+  private val bevel = LinearGradient(
+    0f, -4f, 0f, 4f,
+    intArrayOf(0xff30343c.toInt(), 0xff06070a.toInt(), 0xff06070a.toInt(), 0xff383c46.toInt()),
+    floatArrayOf(0f, .24f, .78f, 1f), Shader.TileMode.CLAMP,
+  )
+
+  private var countdown = ""
+  private var progress = 0f
+  private var deadlineMs: Long? = null
+  private var homeVisible = false
+  private var windowVisible = false
+  private val redraw = Runnable { invalidate() }
+
+  fun present(countdown: String, progress: Float, deadlineMs: Long?, visible: Boolean) {
+    this.countdown = countdown
+    this.progress = progress.coerceIn(0f, 1f)
+    this.deadlineMs = deadlineMs
+    homeVisible = visible
+    removeCallbacks(redraw)
+    if (homeVisible && windowVisible) invalidate()
+  }
+
+  override fun onVisibilityAggregated(isVisible: Boolean) {
+    super.onVisibilityAggregated(isVisible)
+    windowVisible = isVisible
+    if (isVisible && homeVisible) invalidate() else removeCallbacks(redraw)
+  }
+
+  override fun onDetachedFromWindow() {
+    removeCallbacks(redraw)
+    super.onDetachedFromWindow()
+  }
+
+  override fun onDraw(canvas: Canvas) {
+    if (!homeVisible || !windowVisible || countdown.length != 5) return
+    val remainingMs = deadlineMs?.minus(System.currentTimeMillis())
+    val fill = if (remainingMs == null) progress else (1f - remainingMs / DAILY_HOUR_MS).coerceIn(0f, 1f)
+    val widthDp = width / density
+
+    canvas.save()
+    canvas.translate(width / 2f, SLIT_CENTER_Y * density)
+    canvas.scale(density, density)
+    drawSlit(canvas, fill, min(MAX_SLIT_WIDTH, widthDp - 48f))
+    drawCountdown(canvas, fill, widthDp - 144f)
+    canvas.restore()
+
+    if (remainingMs != null && remainingMs > 0) {
+      postDelayed(redraw, min(LIGHT_UPDATE_MS, remainingMs))
+    }
+  }
+
+  private fun drawCountdown(canvas: Canvas, fill: Float, available: Float) {
+    if (available <= 0) return
+    val scale = min(1f, available / countdownWidth)
+    val size = COUNTDOWN_SIZE * scale
+    val baseline = -62f + size * .32f
+    digitsPaint.textSize = size
+    digitsPaint.shader = if (fill > .05f) reflection else null
+    for (index in countdown.indices) {
+      val center = when (index) {
+        0 -> -innerDigitCenter - slotWidth
+        1 -> -innerDigitCenter
+        3 -> innerDigitCenter
+        4 -> innerDigitCenter + slotWidth
+        else -> 0f // The colon stays centered as the digits change.
+      }
+      canvas.drawText(countdown, index, index + 1, center * scale, baseline, digitsPaint)
+    }
+  }
+
+  private fun drawSlit(canvas: Canvas, fill: Float, span: Float) {
+    if (span <= 0) return
+    val right = span / 2
+    val length = span * fill
+    val edge = right - length
+    val head = edge + min(7f, length / 3)
+    val center = right - length / 2
+    val finish = ease((fill - .94f) / .06f)
+    val intensity = if (length > 0) .18f + .82f * ease(fill / .055f) else 0f
+
+    flare(canvas, orangeGlow, center, -6f, length * .68f + 18f, 50f, intensity * .40f)
+    flare(canvas, orangeGlow, head, -6f, 65f, 58f, intensity * .74f * (1 - finish))
+    flare(canvas, orangeGlow, center, -6f, length * .68f, 60f, finish * intensity * .45f)
+    flare(canvas, amberGlow, head, 0f, 30f, 16f, intensity * .82f * (1 - finish))
+    flare(canvas, orangeGlow, center, 4f, length * .66f, 7f, intensity * .50f)
+    flare(canvas, orangeGlow, right, 0f, 24f, 22f, intensity * .60f)
+    flare(canvas, amberGlow, center, 0f, length * .62f, 14f, intensity * .44f)
+
+    paint.shader = bevel
+    paint.alpha = 255
+    canvas.drawRoundRect(-right, -4f, right, 4f, 4f, 4f, paint)
+    if (length <= 0) return
+
+    paint.shader = null
+    paint.color = Color.rgb(
+      (217 + 25 * ease(fill / .52f)).toInt(),
+      (104 + 28 * ease(fill / .52f) + 37 * ease((fill - .52f) / .48f)).toInt(),
+      (33 + 26 * fill).toInt(),
+    )
+    canvas.drawRect(edge, -1.6f, right, 1.6f, paint)
+    paint.color = 0x5fffe1b8
+    canvas.drawRect(edge, -.55f, right, .55f, paint)
+
+    flare(canvas, amberGlow, center, 3.5f, length * .62f, 2.4f, intensity * .70f)
+    canvas.save()
+    canvas.clipRect(edge, -1.6f, right, 1.6f)
+    flare(canvas, amberGlow, head, .2f, 15f, 3.5f, intensity * .72f * (1 - finish))
+    canvas.restore()
+  }
+
+  private fun flare(
+    canvas: Canvas,
+    shader: Shader,
+    x: Float,
+    y: Float,
+    radiusX: Float,
+    radiusY: Float,
+    intensity: Float,
+  ) {
+    if (intensity <= 0) return
+    canvas.save()
+    canvas.translate(x, y)
+    canvas.scale(radiusX, radiusY)
+    paint.shader = shader
+    paint.alpha = (255 * intensity).roundToInt()
+    canvas.drawCircle(0f, 0f, 1f, paint)
+    canvas.restore()
+  }
+
+  private fun radial(color: Int) = RadialGradient(
+    0f, 0f, 1f,
+    intArrayOf(color, color and 0x7fffffff, color and 0x22ffffff, color and 0xffffff),
+    floatArrayOf(0f, .28f, .62f, 1f), Shader.TileMode.CLAMP,
+  )
+
+  private fun ease(value: Float): Float {
+    val t = value.coerceIn(0f, 1f)
+    return t * t * (3 - 2 * t)
+  }
+}

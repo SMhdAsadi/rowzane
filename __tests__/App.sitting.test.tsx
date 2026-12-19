@@ -20,7 +20,16 @@ describe('Slice 02: Sitting Start, Pause, Resume, and Timestamp Persistence', ()
       renderer = ReactTestRenderer.create(<App env={env1.env} />);
     });
 
+    const dailyHourProgress = () => {
+      const { accessibilityLabel, accessibilityRole, accessibilityValue } =
+        findByTestId(renderer.root, 'amber-slit').props;
+      expect(accessibilityLabel).toBe('پیشرفت یک ساعت امروز');
+      expect(accessibilityRole).toBe('progressbar');
+      return accessibilityValue.now;
+    };
+
     // Idle -> Start
+    expect(dailyHourProgress()).toBe(0);
     expect(getTextContent(findByTestId(renderer.root, 'countdown-display'))).toBe(
       '۶۰:۰۰',
     );
@@ -45,6 +54,8 @@ describe('Slice 02: Sitting Start, Pause, Resume, and Timestamp Persistence', ()
       '۴۵:۰۰',
     );
 
+    expect(dailyHourProgress()).toBe(25);
+
     // Pause -> button becomes ادامه
     await pressTestId(renderer.root, 'primary-action-button');
     expect(
@@ -59,11 +70,25 @@ describe('Slice 02: Sitting Start, Pause, Resume, and Timestamp Persistence', ()
       '۴۵:۰۰',
     );
 
+    expect(dailyHourProgress()).toBe(25);
+
     // Resume second Sitting -> button becomes درنگ
     await pressTestId(renderer.root, 'primary-action-button');
     expect(
       getTextContent(findByTestId(renderer.root, 'primary-action-button')),
     ).toBe('درنگ');
+
+    // Reach half of the Daily Hour across two Sittings, then pause again.
+    await ReactTestRenderer.act(async () => {
+      env1.advanceMs(15 * 60 * 1000);
+    });
+    expect(getTextContent(findByTestId(renderer.root, 'countdown-display'))).toBe(
+      '۳۰:۰۰',
+    );
+    expect(dailyHourProgress()).toBe(50);
+    await pressTestId(renderer.root, 'primary-action-button');
+    expect(dailyHourProgress()).toBe(50);
+    await pressTestId(renderer.root, 'primary-action-button');
 
     // Unmount (simulate process kill) and advance 5 minutes while killed
     await ReactTestRenderer.act(async () => {
@@ -77,22 +102,23 @@ describe('Slice 02: Sitting Start, Pause, Resume, and Timestamp Persistence', ()
       renderer = ReactTestRenderer.create(<App env={env2.env} />);
     });
 
-    // Cold launch restores 40:00 remaining and running state
+    // Cold launch restores 25:00 remaining and running state
     expect(getTextContent(findByTestId(renderer.root, 'countdown-display'))).toBe(
-      '۴۰:۰۰',
+      '۲۵:۰۰',
     );
     expect(
       getTextContent(findByTestId(renderer.root, 'primary-action-button')),
     ).toBe('درنگ');
 
-    // Simulate background time jump + foreground event (10 more minutes -> 30:00 remaining)
+    // Simulate background time jump + foreground event (10 more minutes -> 15:00 remaining)
     await ReactTestRenderer.act(async () => {
       env2.setNowMs(tColdLaunch + 10 * 60 * 1000);
       env2.triggerForeground();
     });
     expect(getTextContent(findByTestId(renderer.root, 'countdown-display'))).toBe(
-      '۳۰:۰۰',
+      '۱۵:۰۰',
     );
+    expect(dailyHourProgress()).toBe(75);
 
     await ReactTestRenderer.act(async () => {
       renderer.unmount();
