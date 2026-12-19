@@ -31,6 +31,7 @@ function useRowzaneStateValue(env: PlatformEnv) {
   const [persistedState, setPersistedState] = useState(
     () => reconcileState(initialState, nowMs).state,
   );
+  const [completionSeq, setCompletionSeq] = useState(0);
   const persistedStateRef = useRef(initialState);
 
   const commitState = useCallback(
@@ -42,40 +43,51 @@ function useRowzaneStateValue(env: PlatformEnv) {
     [env.storage],
   );
 
+  const notifyCompleted = useCallback(
+    (live: boolean) => {
+      if (live) {
+        setCompletionSeq(seq => seq + 1);
+      }
+      env.nativeTimer.completeTimer();
+    },
+    [env.nativeTimer],
+  );
+
   const reconcileAt = useCallback(
-    (currentNow: number) => {
+    (currentNow: number, { liveCompletion = true } = {}) => {
       setNowMs(currentNow);
       const reconciled = reconcileState(persistedStateRef.current, currentNow);
       if (reconciled.changed) {
         commitState(reconciled.state);
         if (reconciled.justCompletedDayKey !== null) {
-          env.nativeTimer.completeTimer();
+          notifyCompleted(liveCompletion);
         }
       }
       return reconciled;
     },
-    [commitState, env.nativeTimer],
+    [commitState, notifyCompleted],
   );
 
   const applyNativePause = useCallback(
-    (pausedAtMs: number) => {
+    (pausedAtMs: number, { liveCompletion = false } = {}) => {
       const current = persistedStateRef.current;
       const beforeCompleted = current.completedDays.length;
       const next = pauseSitting(current, pausedAtMs);
       if (next !== current) {
         commitState(next);
         if (next.completedDays.length > beforeCompleted) {
-          env.nativeTimer.completeTimer();
+          notifyCompleted(liveCompletion);
         }
       }
     },
-    [commitState, env.nativeTimer],
+    [commitState, notifyCompleted],
   );
 
   useEffect(() => {
     let cancelled = false;
     let initialSyncDone = false;
-    const syncWithClock = () => reconcileAt(env.clock.nowMs());
+    const syncWithClock = (liveCompletion = true) =>
+      reconcileAt(env.clock.nowMs(), { liveCompletion });
 
     const syncWithNativePause = async () => {
       const pendingPauseMs = await env.nativeTimer.consumePendingNativePause();
@@ -83,9 +95,9 @@ function useRowzaneStateValue(env: PlatformEnv) {
         return;
       }
       if (pendingPauseMs !== null) {
-        applyNativePause(pendingPauseMs);
+        applyNativePause(pendingPauseMs, { liveCompletion: false });
       }
-      syncWithClock();
+      syncWithClock(false);
       if (!initialSyncDone) {
         const endMs = computeEndTimestampMs(persistedStateRef.current);
         if (endMs !== null) {
@@ -99,7 +111,7 @@ function useRowzaneStateValue(env: PlatformEnv) {
     syncWithNativePause().catch(() => {});
 
     const unsubNativePause = env.nativeTimer.subscribeNativePause(pausedAtMs => {
-      applyNativePause(pausedAtMs);
+      applyNativePause(pausedAtMs, { liveCompletion: true });
       setNowMs(env.clock.nowMs());
       env.nativeTimer.consumePendingNativePause().catch(() => {});
     });
@@ -280,6 +292,7 @@ function useRowzaneStateValue(env: PlatformEnv) {
     env,
     persistedState,
     timerView,
+    completionSeq,
     markNotificationPrePromptShown,
     completeWelcome,
     setKeepScreenAwake,

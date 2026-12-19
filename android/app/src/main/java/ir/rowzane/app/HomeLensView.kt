@@ -31,12 +31,18 @@ class HomeLensManager : SimpleViewManager<HomeLensView>() {
     } else {
       null
     }
+    val completionSeq = if (scene?.hasKey("completionSeq") == true && !scene.isNull("completionSeq")) {
+      scene.getInt("completionSeq")
+    } else {
+      0
+    }
     view.present(
       phase = scene?.getString("phase").orEmpty(),
       countdown = scene?.getString("countdown").orEmpty(),
       progress = scene?.getDouble("progress")?.toFloat() ?: 0f,
       deadlineMs = deadlineMs,
       visible = scene?.getBoolean("visible") ?: false,
+      completionSeq = completionSeq,
     )
   }
 }
@@ -100,6 +106,7 @@ class HomeLensView(context: Context) : View(context) {
   private var homeVisible = false
   private var windowVisible = false
   private var presented = false
+  private var completionSeq = 0
 
   private var startAt = 0L
   private var bloomAt = 0L
@@ -119,21 +126,25 @@ class HomeLensView(context: Context) : View(context) {
     progress: Float,
     deadlineMs: Long?,
     visible: Boolean,
+    completionSeq: Int = 0,
   ) {
     val now = SystemClock.uptimeMillis()
     val clampedProgress = progress.coerceIn(0f, 1f)
     val animate = presented && homeVisible && windowVisible && visible
     val transition = phase != this.phase
+    val completedNow = completionSeq != this.completionSeq
+    val priorDayCompletion = animate && phase == "idle" && this.phase == "running" && completedNow
+    val liveCompletion = animate && this.phase == "running" && (phase == "completed" || priorDayCompletion)
     val correction = !transition && (
       if (phase == "running") deadlineMs != this.deadlineMs else clampedProgress != this.progress
     )
 
     if (transition || correction || !animate) {
       val midRetreat = moveDuration > 0f && now - moveAt < moveDuration
-      fillFrom = currentFill(now)
+      fillFrom = if (priorDayCompletion) 1f else currentFill(now)
       moveAt = now
       moveDuration = when {
-        !animate -> 0f
+        !animate || priorDayCompletion -> 0f
         phase == "idle" -> RESET_DURATION_MS
         correction || (transition && phase == "running" && midRetreat) -> CORRECTION_DURATION_MS
         else -> 0f
@@ -146,14 +157,17 @@ class HomeLensView(context: Context) : View(context) {
       } else {
         Float.MAX_VALUE
       }
-      val liveCompletion = animate && phase == "completed" && this.phase == "running"
       levelFrom = when {
         !animate -> targetLevel(phase)
         liveCompletion -> (level(now) * reveal(now)).coerceAtLeast(0f)
         else -> currentPower(now, prevRemainingSec)
       }
       levelTo = targetLevel(phase)
-      levelDuration = if (animate && phase == "idle" && transition) RESET_DURATION_MS else LEVEL_DURATION_MS
+      levelDuration = when {
+        priorDayCompletion -> BLOOM_ACTIVE_MS.toFloat()
+        animate && phase == "idle" && transition -> RESET_DURATION_MS
+        else -> LEVEL_DURATION_MS
+      }
       levelAt = now
       startAt = if (animate && phase == "running" && this.phase == "idle") now else 0L
       bloomAt = if (liveCompletion) now else 0L
@@ -169,6 +183,7 @@ class HomeLensView(context: Context) : View(context) {
     this.phase = phase
     this.progress = clampedProgress
     this.deadlineMs = deadlineMs
+    this.completionSeq = completionSeq
     homeVisible = visible
     removeCallbacks(redraw)
     if (!visible) {
@@ -213,10 +228,20 @@ class HomeLensView(context: Context) : View(context) {
   private fun targetFill(remainingMs: Long? = null): Float =
     if (remainingMs == null) progress else (1f - remainingMs / DAILY_HOUR_MS).coerceIn(0f, 1f)
 
+  private fun bloomDecay(now: Long): Float =
+    if (bloomAt != 0L && now - bloomAt < BLOOM_ACTIVE_MS) {
+      1f - ease((now - bloomAt - BLOOM_RISE_MS) / BLOOM_DECAY_MS)
+    } else {
+      0f
+    }
+
   private fun currentFill(
     now: Long,
     remainingMs: Long? = if (phase == "running") deadlineMs?.minus(System.currentTimeMillis()) else null,
   ): Float {
+    if (phase == "idle" && bloomAt != 0L && now - bloomAt < BLOOM_ACTIVE_MS) {
+      return bloomDecay(now)
+    }
     val end = targetFill(remainingMs)
     return if (moveDuration == 0f) end else fillFrom + (end - fillFrom) * ease((now - moveAt) / moveDuration)
   }
@@ -244,8 +269,7 @@ class HomeLensView(context: Context) : View(context) {
   }
 
   private fun currentPower(now: Long, remainingSec: Float): Float {
-    val bloomAlive = bloomAt != 0L && now - bloomAt < BLOOM_ACTIVE_MS
-    val decay = if (bloomAlive) 1f - ease((now - bloomAt - BLOOM_RISE_MS) / BLOOM_DECAY_MS) else 0f
+    val decay = bloomDecay(now)
     val lift = anticipationLift(phase == "running", remainingSec)
     val breathWave = breath(now, phase == "running", remainingSec)
     return (level(now) * reveal(now) * (1f + lift + 0.30f * decay + 0.075f * breathWave)).coerceAtLeast(0f)
@@ -261,7 +285,7 @@ class HomeLensView(context: Context) : View(context) {
     val widthDp = width / density
 
     val bloomAlive = bloomAt != 0L && now - bloomAt < BLOOM_ACTIVE_MS
-    val decay = if (bloomAlive) 1f - ease((now - bloomAt - BLOOM_RISE_MS) / BLOOM_DECAY_MS) else 0f
+    val decay = bloomDecay(now)
     val bloom = ease((now - bloomAt) / BLOOM_RISE_MS) * decay
     val lift = anticipationLift(running, remainingSec)
 

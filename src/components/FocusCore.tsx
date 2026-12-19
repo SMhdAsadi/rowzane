@@ -29,6 +29,7 @@ const HomeLens = Platform.OS === 'android'
         progress: number;
         deadlineMs: number | null;
         visible: boolean;
+        completionSeq: number;
       };
     }>('RowzaneHomeLens')
   : null;
@@ -42,6 +43,7 @@ interface FocusCoreProps {
   progress: number;
   deadlineMs: number | null;
   visible: boolean;
+  completionSeq: number;
   onAdjust: (deltaSeconds: SittingAdjustment) => void;
   onPrimaryPress: () => void;
   onResetPress: () => void;
@@ -57,6 +59,7 @@ export function FocusCore({
   progress,
   deadlineMs,
   visible,
+  completionSeq,
   onAdjust,
   onPrimaryPress,
   onResetPress,
@@ -147,7 +150,14 @@ export function FocusCore({
             pointerEvents="none"
             importantForAccessibility="no-hide-descendants"
             style={styles.lens}
-            scene={{ phase, countdown, progress, deadlineMs, visible }}
+            scene={{
+              phase,
+              countdown,
+              progress,
+              deadlineMs,
+              visible,
+              completionSeq,
+            }}
           />
         )}
         <View style={styles.countdownRow}>

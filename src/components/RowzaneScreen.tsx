@@ -33,6 +33,7 @@ export function RowzaneScreen({
     env,
     persistedState,
     timerView,
+    completionSeq,
     markNotificationPrePromptShown,
     startOrResume,
     pause,
@@ -194,6 +195,7 @@ export function RowzaneScreen({
           progress={timerView.progress}
           deadlineMs={computeEndTimestampMs(persistedState)}
           visible={isFocused}
+          completionSeq={completionSeq}
           onAdjust={adjustSitting}
           onPrimaryPress={handlePrimaryPress}
           onResetPress={handleResetPress}
