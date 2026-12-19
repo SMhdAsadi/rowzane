@@ -49,6 +49,8 @@ class HomeLensView(context: Context) : View(context) {
     const val COUNTDOWN_SIZE = 64f
     const val LIGHT_UPDATE_MS = 80L
     const val LEVEL_DURATION_MS = 600f
+    const val CORRECTION_DURATION_MS = 800f
+    const val RESET_DURATION_MS = 1000f
     const val START_ACTIVE_MS = 1700L
     const val ROLL_SECONDS_MS = 300f
     const val ROLL_MINUTES_MS = 345f
@@ -97,6 +99,10 @@ class HomeLensView(context: Context) : View(context) {
   private var levelAt = 0L
   private var levelFrom = 0f
   private var levelTo = 0f
+  private var levelDuration = LEVEL_DURATION_MS
+  private var moveAt = 0L
+  private var fillFrom = 0f
+  private var moveDuration = 0f
   private var rollAt = 0L
   private val redraw = Runnable { invalidate() }
 
@@ -111,10 +117,26 @@ class HomeLensView(context: Context) : View(context) {
     val clampedProgress = progress.coerceIn(0f, 1f)
     val animate = presented && homeVisible && windowVisible && visible
     val transition = phase != this.phase
+    val correction = !transition && (
+      if (phase == "running") deadlineMs != this.deadlineMs else clampedProgress != this.progress
+    )
+
+    if (transition || correction || !animate) {
+      val midRetreat = moveDuration > 0f && now - moveAt < moveDuration
+      fillFrom = currentFill(now)
+      moveAt = now
+      moveDuration = when {
+        !animate -> 0f
+        phase == "idle" -> RESET_DURATION_MS
+        correction || (transition && phase == "running" && midRetreat) -> CORRECTION_DURATION_MS
+        else -> 0f
+      }
+    }
 
     if (transition || !animate) {
       levelFrom = if (animate) currentPower(now) else targetLevel(phase)
       levelTo = targetLevel(phase)
+      levelDuration = if (animate && phase == "idle" && transition) RESET_DURATION_MS else LEVEL_DURATION_MS
       levelAt = now
       startAt = if (animate && phase == "running" && this.phase == "idle") now else 0L
     }
@@ -158,6 +180,7 @@ class HomeLensView(context: Context) : View(context) {
   private fun resetTransientState() {
     presented = false
     startAt = 0L
+    moveDuration = 0f
     levelFrom = levelTo
     previous = countdown
   }
@@ -168,8 +191,19 @@ class HomeLensView(context: Context) : View(context) {
     else -> 1f
   }
 
+  private fun targetFill(remainingMs: Long? = null): Float =
+    if (remainingMs == null) progress else (1f - remainingMs / DAILY_HOUR_MS).coerceIn(0f, 1f)
+
+  private fun currentFill(
+    now: Long,
+    remainingMs: Long? = if (phase == "running") deadlineMs?.minus(System.currentTimeMillis()) else null,
+  ): Float {
+    val end = targetFill(remainingMs)
+    return if (moveDuration == 0f) end else fillFrom + (end - fillFrom) * ease((now - moveAt) / moveDuration)
+  }
+
   private fun level(now: Long) =
-    levelFrom + (levelTo - levelFrom) * ease((now - levelAt) / LEVEL_DURATION_MS)
+    levelFrom + (levelTo - levelFrom) * ease((now - levelAt) / levelDuration)
 
   private fun reveal(now: Long) =
     if (startAt == 0L) 1f else ease((now - startAt - 300f) / 720f)
@@ -188,7 +222,7 @@ class HomeLensView(context: Context) : View(context) {
     val now = SystemClock.uptimeMillis()
     val running = phase == "running"
     val remainingMs = if (running) deadlineMs?.minus(System.currentTimeMillis()) else null
-    val fill = if (remainingMs == null) progress else (1f - remainingMs / DAILY_HOUR_MS).coerceIn(0f, 1f)
+    val fill = currentFill(now, remainingMs)
     val widthDp = width / density
 
     val ignition = if (startAt == 0L) 0f else {
@@ -205,7 +239,8 @@ class HomeLensView(context: Context) : View(context) {
 
     presented = true
     val animating = (startAt != 0L && now - startAt < START_ACTIVE_MS) ||
-      (now - levelAt < LEVEL_DURATION_MS) ||
+      (moveDuration > 0f && now - moveAt < moveDuration) ||
+      (now - levelAt < levelDuration) ||
       (previous != countdown && now - rollAt < ROLL_ACTIVE_MS)
 
     if (animating) {
