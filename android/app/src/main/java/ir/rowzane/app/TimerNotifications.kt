@@ -5,9 +5,12 @@ import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.content.ContentResolver
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.media.AudioAttributes
+import android.net.Uri
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -19,6 +22,16 @@ object TimerNotifications {
   const val ONGOING_NOTIFICATION_ID = 1001
   const val COMPLETE_NOTIFICATION_ID = 1002
   private const val PAUSE_REQUEST_CODE = 1003
+  val COMPLETION_VIBRATION_PATTERN = longArrayOf(0L, 120L, 140L, 180L)
+
+  fun completionSoundUri(context: Context): Uri =
+    Uri.parse("${ContentResolver.SCHEME_ANDROID_RESOURCE}://${context.packageName}/${R.raw.santur}")
+
+  private fun completionAudioAttributes(): AudioAttributes =
+    AudioAttributes.Builder()
+      .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+      .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+      .build()
 
   fun ensureChannels(context: Context) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
@@ -34,17 +47,22 @@ object TimerNotifications {
       enableVibration(false)
       setSound(null, null)
     }
-
-    val completeChannel = NotificationChannel(
-      COMPLETE_CHANNEL_ID,
-      "پایان یک ساعت",
-      NotificationManager.IMPORTANCE_HIGH,
-    ).apply {
-      enableVibration(true)
-    }
-
     manager.createNotificationChannel(ongoingChannel)
-    manager.createNotificationChannel(completeChannel)
+
+    // Only set defaults when creating a new completion channel so existing
+    // user preferences (sound, vibration, silence, blocking) are preserved.
+    if (manager.getNotificationChannel(COMPLETE_CHANNEL_ID) == null) {
+      val completeChannel = NotificationChannel(
+        COMPLETE_CHANNEL_ID,
+        "پایان یک ساعت",
+        NotificationManager.IMPORTANCE_HIGH,
+      ).apply {
+        setSound(completionSoundUri(context), completionAudioAttributes())
+        enableVibration(true)
+        vibrationPattern = COMPLETION_VIBRATION_PATTERN
+      }
+      manager.createNotificationChannel(completeChannel)
+    }
   }
 
   private fun createOpenAppIntent(context: Context): PendingIntent {
@@ -104,16 +122,26 @@ object TimerNotifications {
       if (!granted) return
     }
 
-    val notification = NotificationCompat.Builder(context, COMPLETE_CHANNEL_ID)
+    val builder = NotificationCompat.Builder(context, COMPLETE_CHANNEL_ID)
       .setSmallIcon(R.drawable.ic_timer_notification)
       .setContentTitle("یک ساعتت پر شد")
       .setContentText("روزنهٔ امروزت روشن شد.")
       .setAutoCancel(true)
-      .setDefaults(NotificationCompat.DEFAULT_ALL)
+      .setOnlyAlertOnce(true)
       .setPriority(NotificationCompat.PRIORITY_HIGH)
       .setCategory(NotificationCompat.CATEGORY_REMINDER)
       .setContentIntent(createOpenAppIntent(context))
-      .build()
+
+    // Android 7.0/7.1 (API 24-25) have no notification channels, so apply
+    // Santur and the gentle double pulse directly on the notification.
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+      builder
+        .setSound(completionSoundUri(context))
+        .setVibrate(COMPLETION_VIBRATION_PATTERN)
+        .setDefaults(NotificationCompat.DEFAULT_LIGHTS)
+    }
+
+    val notification = builder.build()
 
     try {
       NotificationManagerCompat.from(context)

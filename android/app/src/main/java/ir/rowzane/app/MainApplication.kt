@@ -1,12 +1,10 @@
 package ir.rowzane.app
 
 import android.app.Application
-import android.view.HapticFeedbackConstants
 import com.facebook.react.PackageList
 import com.facebook.react.ReactApplication
 import com.facebook.react.ReactHost
 import com.facebook.react.ReactNativeApplicationEntryPoint.loadReactNative
-import com.facebook.react.common.LifecycleState
 import com.facebook.react.defaults.DefaultReactHost.getDefaultReactHost
 import com.facebook.react.modules.core.DeviceEventManagerModule
 import com.facebook.react.modules.i18nmanager.I18nUtil
@@ -24,14 +22,6 @@ class MainApplication : Application(), ReactApplication {
   }
 
   override val reactHost: ReactHost by reactHostDelegate
-
-  internal fun performTimerCompletionHaptic() {
-    if (!reactHostDelegate.isInitialized() || reactHost.lifecycleState != LifecycleState.RESUMED) {
-      return
-    }
-    reactHost.currentReactContext?.currentActivity?.window?.decorView
-      ?.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-  }
 
   internal fun emitNativePauseEvent(pausedAtMs: Long) {
     if (!reactHostDelegate.isInitialized()) {

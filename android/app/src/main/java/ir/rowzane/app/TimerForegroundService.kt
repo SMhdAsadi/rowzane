@@ -39,7 +39,6 @@ class TimerForegroundService : Service() {
       stopTimer(context)
       RowzaneWidgetProvider.refresh(context)
       TimerNotifications.postCompletionNotification(context)
-      (context.applicationContext as? MainApplication)?.performTimerCompletionHaptic()
     }
 
     @MainThread
