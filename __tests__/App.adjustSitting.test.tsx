@@ -164,3 +164,25 @@ test('a tap before the next display tick reconciles an expired deadline without 
   expect(app.startTimerCalls).toEqual([noon + 3_600_000]);
   expect(app.hidden('completed-badge')).toBe(false);
 });
+
+test('rapid ±۵ reversals retarget immediately and keep the latest deadline and feedback', async () => {
+  const app = await mount(noon);
+  await app.press(primary);
+  await app.press(subtract);
+  await app.press(subtract);
+  await app.press(add);
+  await app.press(subtract);
+  expect(app.countdown()).toBe('۵۰:۰۰');
+  expect(app.hapticCalls).toEqual([
+    'start',
+    'adjust',
+    'adjust',
+    'adjust',
+    'adjust',
+  ]);
+  expect(app.startTimerCalls.at(-1)).toBe(noon + 3_000_000);
+  expect(loadPersistedState(app.storage).activeDay).toMatchObject({
+    accumulatedSeconds: 600,
+    activeSittingStartMs: noon,
+  });
+});

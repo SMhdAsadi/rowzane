@@ -1,3 +1,4 @@
+import { useIsFocused } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import React, {
   useCallback,
@@ -6,12 +7,13 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { Animated, StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, Animated, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FA } from '../copy/fa';
 import { selectSpokenHint } from '../domain/hints';
 import { computePaceMetrics, computeGlow } from '../domain/metrics';
 import { formatShamsiShortDate } from '../domain/shamsi';
+import { computeEndTimestampMs } from '../domain/timer';
 import type { AppStackParamList } from '../navigation/AppNavigator';
 import { useRowzaneState } from '../state/RowzaneState';
 import { COLORS, SPACING } from '../theme/tokens';
@@ -31,6 +33,7 @@ export function RowzaneScreen({
     env,
     persistedState,
     timerView,
+    completionSeq,
     markNotificationPrePromptShown,
     startOrResume,
     pause,
@@ -42,18 +45,57 @@ export function RowzaneScreen({
   const [undoDialogVisible, setUndoDialogVisible] = useState(false);
   const [prePromptVisible, setPrePromptVisible] = useState(false);
 
+  const isFocused = useIsFocused();
   const isFocusMode = timerView.phase === 'running';
+  const [reducedMotion, setReducedMotion] = useState<boolean | null>(null);
+  const prevPhaseRef = useRef(timerView.phase);
   const dimOpacity = useRef(
     new Animated.Value(isFocusMode ? FOCUS_DIM_OPACITY : FULL_OPACITY),
   ).current;
 
   useEffect(() => {
-    Animated.timing(dimOpacity, {
-      toValue: isFocusMode ? FOCUS_DIM_OPACITY : FULL_OPACITY,
-      duration: 320,
+    let active = true;
+    AccessibilityInfo.isReduceMotionEnabled()
+      .then(enabled => {
+        if (active) {
+          setReducedMotion(Boolean(enabled));
+        }
+      })
+      .catch(() => {});
+    const subscription = AccessibilityInfo.addEventListener(
+      'reduceMotionChanged',
+      enabled => {
+        setReducedMotion(Boolean(enabled));
+      },
+    );
+    return () => {
+      active = false;
+      subscription?.remove?.();
+    };
+  }, []);
+
+  useEffect(() => {
+    const prevPhase = prevPhaseRef.current;
+    prevPhaseRef.current = timerView.phase;
+    const isStart = prevPhase === 'idle' && timerView.phase === 'running';
+    const isResume = prevPhase === 'paused' && timerView.phase === 'running';
+    const target = isFocusMode ? FOCUS_DIM_OPACITY : FULL_OPACITY;
+
+    if (reducedMotion === true) {
+      dimOpacity.stopAnimation();
+      dimOpacity.setValue(target);
+      return;
+    }
+
+    const animation = Animated.timing(dimOpacity, {
+      toValue: target,
+      delay: isStart ? 600 : 0,
+      duration: isStart ? 900 : isResume ? 600 : 320,
       useNativeDriver: true,
-    }).start();
-  }, [dimOpacity, isFocusMode]);
+    });
+    animation.start();
+    return () => animation.stop();
+  }, [dimOpacity, isFocusMode, reducedMotion, timerView.phase]);
 
   const shamsiDate = useMemo(
     () => formatShamsiShortDate(timerView.displayLogicalDayKey),
@@ -180,6 +222,10 @@ export function RowzaneScreen({
           elapsedSeconds={timerView.elapsedSeconds}
           remainingSeconds={timerView.remainingSeconds}
           progress={timerView.progress}
+          deadlineMs={computeEndTimestampMs(persistedState)}
+          visible={isFocused}
+          completionSeq={completionSeq}
+          reducedMotion={reducedMotion}
           onAdjust={adjustSitting}
           onPrimaryPress={handlePrimaryPress}
           onResetPress={handleResetPress}

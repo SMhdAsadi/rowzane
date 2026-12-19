@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html data-design="crack" lang="fa" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#100d0c" />
+    <title>روزنه</title>
+    <link rel="stylesheet" href="../shared/base.css" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body data-state="idle" data-reduced="false" data-dust="true">
+    <canvas id="slit"></canvas>
+    <header class="masthead">
+      <div class="wordmark">
+        <span class="seal" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path
+              d="M12 2.5 21.5 12 12 21.5 2.5 12 12 2.5Z"
+              stroke="currentColor"
+              stroke-opacity=".65"
+            />
+            <path
+              d="m14.5 6.5-4 5 2 1.5-3 4.5"
+              stroke="currentColor"
+              stroke-linecap="round"
+            />
+          </svg>
+        </span>
+        <span>روزنه</span>
+      </div>
+      <button id="settings" aria-label="تنظیمات">
+        <svg
+          width="22"
+          height="22"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.35"
+          aria-hidden="true"
+        >
+          <path
+            d="m9 4 .65-1.5h4.7L15 4l.4 1.4 1.1.65 1.45-.34 1.65.19 2.35 4.08-1 1.32-1.05 1.02v1.3l1.05 1.02 1 1.32-2.35 4.08-1.65.19-1.45-.34-1.1.65-.4 1.4-.65 1.5h-4.7L9 21l-.4-1.4-1.1-.65-1.45.34-1.65-.19-2.35-4.08 1-1.32 1.05-1.02v-1.3L3.05 11.3l-1-1.32L4.4 5.9l1.65-.19 1.45.34 1.1-.65L9 4Z"
+            transform="translate(2.1 1) scale(.825)"
+          />
+          <circle cx="12" cy="12" r="2.7" />
+        </svg>
+      </button>
+    </header>
+    <main class="composition">
+      <section class="timer" aria-label="یک ساعت خودت">
+        <p class="daily">یک ساعت خودت</p>
+        <div class="clock">
+          <button
+            type="button"
+            id="subtract"
+            dir="ltr"
+            aria-label="۵ دقیقه کم کن"
+            hidden
+          >
+            −۵
+          </button>
+          <div id="digits" dir="ltr"></div>
+          <div id="completed" hidden></div>
+          <button
+            type="button"
+            id="add"
+            dir="ltr"
+            aria-label="۵ دقیقه اضافه کن"
+            hidden
+          >
+            +۵
+          </button>
+        </div>
+      </section>
+      <div class="controls">
+        <div class="button-well">
+          <svg
+            class="action-icon start"
+            width="19"
+            height="19"
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M8.5 5.5v13l10-6.5-10-6.5Z"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <svg
+            class="action-icon pause"
+            width="19"
+            height="19"
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M9 6.5v11m6-11v11"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+            />
+          </svg>
+          <button id="action" type="button">آغاز</button>
+        </div>
+        <button id="reset" type="button" hidden></button>
+        <p id="hint"></p>
+      </div>
+    </main>
+    <footer class="support">
+      <button id="proof" type="button">
+        <span class="metrics">
+          <span class="glow-wrap"
+            ><i aria-hidden="true"></i><span id="glow"></span
+          ></span>
+          <span id="total"></span>
+          <span id="pace"></span>
+        </span>
+        <span class="history">
+          <span id="grid" aria-hidden="true"></span>
+          <span
+            >روزنگار<svg
+              width="10"
+              height="10"
+              viewBox="0 0 12 12"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M7.5 2.5 4 6l3.5 3.5"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              /></svg
+          ></span>
+        </span>
+      </button>
+    </footer>
+    <script src="../shared/timer.js"></script>
+    <script src="scene.js"></script>
+  </body>
+</html>

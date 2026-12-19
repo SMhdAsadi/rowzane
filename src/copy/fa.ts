@@ -31,6 +31,10 @@ export const FA = {
     remindMe: 'یادآوری کن',
   },
 
+  timer: {
+    progressLabel: 'پیشرفت یک ساعت امروز',
+  },
+
   completion: {
     badge: widget.completed,
   },

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="color-scheme" content="dark" />
+    <title>Rowzaneh · The Amber Slit</title>
+    <link rel="stylesheet" href="refinement/compare.css" />
+  </head>
+  <body>
+    <main>
+      <iframe
+        id="phone"
+        title="روزنه — Home"
+        allow="autoplay"
+        lang="fa"
+      ></iframe>
+      <aside aria-label="Comparison tools">
+        <header>
+          <div class="mark" aria-hidden="true"></div>
+          Rowzaneh <span>/</span> Home
+          <button
+            id="hide"
+            title="Hide controls (H)"
+            aria-label="Hide controls"
+          >
+            <svg viewBox="0 0 24 24">
+              <path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5" />
+            </svg>
+          </button>
+        </header>
+        <div class="bar">
+          <div
+            id="versions"
+            class="switch"
+            role="group"
+            aria-label="Compare Home designs"
+          >
+            <button value="classic" aria-pressed="false">
+              v1.2 <span>Current</span>
+            </button>
+            <button value="refined" aria-pressed="true">
+              v1.3 <span>Study</span>
+            </button>
+          </div>
+          <div class="appearance">
+            <span class="light-label" aria-hidden="true"
+              >Light <kbd>F</kbd></span
+            >
+            <div
+              class="switch"
+              id="lights"
+              role="group"
+              aria-label="Light treatment"
+            >
+              <button value="glow" aria-pressed="false">Glow</button>
+              <button value="lens" aria-pressed="true">Lens</button>
+              <button value="veil" aria-pressed="false">Veil</button>
+            </div>
+          </div>
+          <button
+            id="tools"
+            aria-expanded="false"
+            aria-controls="panel"
+            aria-label="Playback settings"
+          >
+            <svg viewBox="0 0 24 24">
+              <path d="M3 7h4m4 0h10M3 17h10m4 0h4" />
+              <circle cx="9" cy="7" r="2" />
+              <circle cx="15" cy="17" r="2" />
+            </svg>
+          </button>
+        </div>
+        <div id="panel">
+          <div class="group">
+            <div class="row">
+              <label for="timeline">Elapsed</label
+              ><output id="time" for="timeline">00:00</output>
+            </div>
+            <input
+              id="timeline"
+              type="range"
+              min="0"
+              max="3600"
+              value="0"
+              step="1"
+            />
+            <div id="stops" aria-label="Elapsed minutes">
+              <button value="0">0</button><button value="15">15</button
+              ><button value="30">30</button><button value="45">45</button
+              ><button value="60">60</button>
+            </div>
+            <div class="row speed">
+              Playback
+              <div
+                class="switch"
+                id="rates"
+                role="group"
+                aria-label="Playback speed"
+              >
+                <button value="1" aria-pressed="true">1×</button
+                ><button value="10" aria-pressed="false">10×</button
+                ><button value="60" aria-pressed="false">60×</button>
+              </div>
+            </div>
+            <div class="row actions">
+              <button id="jump">
+                <svg viewBox="0 0 24 24">
+                  <path d="m4 5 10 7-10 7zM19 5v14" /></svg
+                >Final 5 seconds
+              </button>
+              <button id="reset">
+                <svg viewBox="0 0 24 24">
+                  <path d="M4 4v6h6M4 10a8 8 0 1 1 2 8" /></svg
+                >Reset
+              </button>
+            </div>
+          </div>
+          <div class="group options">
+            <label
+              >Freeze time <input id="freeze" type="checkbox" role="switch"
+            /></label>
+            <label
+              >Reduced motion <input id="reduced" type="checkbox" role="switch"
+            /></label>
+            <label id="vibration" hidden
+              >Vibration <input id="touch" type="checkbox" role="switch"
+            /></label>
+            <div class="row">
+              Santur
+              <button id="listen">
+                <svg viewBox="0 0 24 24">
+                  <path d="M4 10v4m4-8v12m4-15v18m4-14v10m4-7v4" /></svg
+                ><span>Listen</span>
+              </button>
+            </div>
+            <small role="status" id="notice"></small>
+          </div>
+          <footer>
+            <button id="full">Full screen</button
+            ><button id="clean">Hide controls</button
+            ><span><kbd>←</kbd><kbd>→</kbd> Compare</span
+            ><span><kbd>H</kbd> Hide</span>
+          </footer>
+          <p>Double-tap empty space to restore controls.</p>
+        </div>
+      </aside>
+    </main>
+    <script src="refinement/compare.js"></script>
+  </body>
+</html>

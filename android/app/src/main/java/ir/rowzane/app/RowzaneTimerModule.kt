@@ -163,6 +163,7 @@ class RowzaneTimerModule(
   fun triggerSubtleHaptic(kind: String) {
     val activity = reactApplicationContext.currentActivity ?: return
     val feedbackConstant = when (kind) {
+      "start" -> HapticFeedbackConstants.LONG_PRESS
       "pause" -> {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
           HapticFeedbackConstants.CONTEXT_CLICK
@@ -170,6 +171,7 @@ class RowzaneTimerModule(
           HapticFeedbackConstants.CLOCK_TICK
         }
       }
+      "resume" -> HapticFeedbackConstants.VIRTUAL_KEY
       else -> HapticFeedbackConstants.CLOCK_TICK
     }
 

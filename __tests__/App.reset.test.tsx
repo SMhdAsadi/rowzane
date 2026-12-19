@@ -86,9 +86,11 @@ describe('Slice 04: Accidental-Start Reset and Confirmation Dialog', () => {
       '۵۹:۰۰',
     );
 
-    // Open again and confirm with از نو -> clears activeDay
+    // Open again and confirm with از نو -> clears activeDay silently
+    const hapticsBeforeReset = env1.hapticCalls.length;
     await pressTestId(renderer.root, 'reset-action-button');
     await pressTestId(renderer.root, 'dialog-confirm-button');
+    expect(env1.hapticCalls.slice(hapticsBeforeReset)).toEqual([]);
     expect(queryByTestId(renderer.root, 'reset-confirm-dialog')).toBeNull();
     expect(getTextContent(findByTestId(renderer.root, 'countdown-display'))).toBe(
       '۶۰:۰۰',
@@ -96,6 +98,18 @@ describe('Slice 04: Accidental-Start Reset and Confirmation Dialog', () => {
     expect(
       getTextContent(findByTestId(renderer.root, 'primary-action-button')),
     ).toBe('آغاز');
+
+    // A new start interrupts the retreat immediately
+    await pressTestId(renderer.root, 'primary-action-button');
+    expect(env1.hapticCalls.slice(hapticsBeforeReset)).toEqual(['start']);
+    expect(
+      getTextContent(findByTestId(renderer.root, 'primary-action-button')),
+    ).toBe('درنگ');
+    await ReactTestRenderer.act(async () => {
+      env1.advanceMs(1000);
+    });
+    await pressTestId(renderer.root, 'primary-action-button'); // pause
+    await pressTestId(renderer.root, 'reset-action-button'); // reset immediately back to idle
 
     // Cold restart verifies reset persisted
     await ReactTestRenderer.act(async () => {

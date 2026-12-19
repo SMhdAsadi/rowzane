@@ -44,6 +44,15 @@ describe('Ticket 04: Same-Day Undo on Completed Home Screen', () => {
     await ReactTestRenderer.act(async () => {
       testEnv.advanceMs(3570 * 1000);
     });
+    expect(queryByTestId(renderer.root, 'countdown-display')).toBeNull();
+    expect(queryByTestId(renderer.root, 'primary-action-button')).toBeNull();
+    expect(
+      renderer.root.findAll(
+        node =>
+          node.props?.testID === 'completed-badge' &&
+          typeof node.type === 'string',
+      ),
+    ).toHaveLength(1);
     expect(getTextContent(findByTestId(renderer.root, 'completed-badge'))).toBe(
       'روزنهٔ امروزت روشن شد',
     );
@@ -116,6 +125,8 @@ describe('Ticket 04: Same-Day Undo on Completed Home Screen', () => {
     // Tap بماند -> closes dialog with zero state changes
     await pressTestId(renderer.root, 'dialog-cancel-button');
     expect(queryByTestId(renderer.root, 'undo-confirm-dialog')).toBeNull();
+    expect(queryByTestId(renderer.root, 'countdown-display')).toBeNull();
+    expect(queryByTestId(renderer.root, 'primary-action-button')).toBeNull();
     expect(getTextContent(findByTestId(renderer.root, 'completed-badge'))).toBe(
       'روزنهٔ امروزت روشن شد',
     );
@@ -127,9 +138,13 @@ describe('Ticket 04: Same-Day Undo on Completed Home Screen', () => {
 
     expect(queryByTestId(renderer.root, 'undo-confirm-dialog')).toBeNull();
     expect(queryByTestId(renderer.root, 'undo-today-button')).toBeNull();
+    expect(queryByTestId(renderer.root, 'completed-badge')).toBeNull();
     expect(getTextContent(findByTestId(renderer.root, 'countdown-display'))).toBe(
       '۶۰:۰۰',
     );
+    expect(
+      findByTestId(renderer.root, 'amber-slit').props.accessibilityValue.now,
+    ).toBe(0);
     expect(
       getTextContent(findByTestId(renderer.root, 'primary-action-button')),
     ).toBe('آغاز');

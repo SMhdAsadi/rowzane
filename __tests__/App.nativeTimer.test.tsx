@@ -280,4 +280,55 @@ describe('Slice 11: Native Timer Foreground Service Calls', () => {
       renderer.unmount();
     });
   });
+
+  test('pausing or extending during the final 4 seconds cancels completion and preserves active Sitting', async () => {
+    const t0 = new Date(2025, 11, 10, 19, 0, 0).getTime();
+    const testEnv = createTestEnv({ initialNowMs: t0 });
+
+    let renderer!: ReactTestRenderer.ReactTestRenderer;
+    await ReactTestRenderer.act(async () => {
+      renderer = ReactTestRenderer.create(<App env={testEnv.env} />);
+    });
+
+    await pressTestId(renderer.root, 'primary-action-button'); // آغاز
+    await ReactTestRenderer.act(async () => {
+      testEnv.advanceMs((3600 - 3) * 1000); // 00:03 remaining
+    });
+    expect(
+      getTextContent(findByTestId(renderer.root, 'countdown-display')),
+    ).toBe('۰۰:۰۳');
+
+    // Extend by +5m before zero
+    await pressTestId(renderer.root, 'add-five-minutes');
+    expect(
+      getTextContent(findByTestId(renderer.root, 'countdown-display')),
+    ).toBe('۰۵:۰۳');
+    expect(testEnv.completeTimerCount()).toBe(0);
+
+    // Advance past original deadline -> must not complete
+    await ReactTestRenderer.act(async () => {
+      testEnv.advanceMs(5 * 1000);
+    });
+    expect(
+      getTextContent(findByTestId(renderer.root, 'countdown-display')),
+    ).toBe('۰۴:۵۸');
+    expect(testEnv.completeTimerCount()).toBe(0);
+
+    // Pause during the final 4 seconds -> preserves active Sitting without completing
+    await ReactTestRenderer.act(async () => {
+      testEnv.advanceMs((4 * 60 + 55) * 1000); // 00:03 remaining
+    });
+    await pressTestId(renderer.root, 'primary-action-button'); // درنگ
+    expect(
+      getTextContent(findByTestId(renderer.root, 'countdown-display')),
+    ).toBe('۰۰:۰۳');
+    expect(
+      getTextContent(findByTestId(renderer.root, 'primary-action-button')),
+    ).toBe('ادامه');
+    expect(testEnv.completeTimerCount()).toBe(0);
+
+    await ReactTestRenderer.act(async () => {
+      renderer.unmount();
+    });
+  });
 });

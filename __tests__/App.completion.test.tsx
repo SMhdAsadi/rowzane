@@ -30,17 +30,23 @@ describe('Slice 05: Binary Daily Hour Completion', () => {
       env1.advanceMs(3600 * 1000);
     });
 
-    expect(getTextContent(findByTestId(renderer.root, 'countdown-display'))).toBe(
-      '۰۰:۰۰',
-    );
+    expect(queryByTestId(renderer.root, 'countdown-display')).toBeNull();
     expect(findByTestId(renderer.root, 'amber-slit').props.accessibilityValue.now).toBe(
       100,
     );
+    expect(
+      renderer.root.findAll(
+        node =>
+          node.props?.testID === 'completed-badge' &&
+          typeof node.type === 'string',
+      ),
+    ).toHaveLength(1);
     expect(getTextContent(findByTestId(renderer.root, 'completed-badge'))).toBe(
       'روزنهٔ امروزت روشن شد',
     );
     expect(queryByTestId(renderer.root, 'primary-action-button')).toBeNull();
     expect(queryByTestId(renderer.root, 'reset-action-button')).toBeNull();
+    expect(env1.completeTimerCount()).toBe(1);
     expect(
       findByTestId(renderer.root, 'focus-dim-top').props.accessibilityState.disabled,
     ).toBe(false);
@@ -61,10 +67,19 @@ describe('Slice 05: Binary Daily Hour Completion', () => {
       renderer = ReactTestRenderer.create(<App env={env2.env} />);
     });
 
+    expect(queryByTestId(renderer.root, 'countdown-display')).toBeNull();
+    expect(
+      renderer.root.findAll(
+        node =>
+          node.props?.testID === 'completed-badge' &&
+          typeof node.type === 'string',
+      ),
+    ).toHaveLength(1);
     expect(getTextContent(findByTestId(renderer.root, 'completed-badge'))).toBe(
       'روزنهٔ امروزت روشن شد',
     );
     expect(queryByTestId(renderer.root, 'primary-action-button')).toBeNull();
+    expect(env2.completeTimerCount()).toBe(0);
 
     await ReactTestRenderer.act(async () => {
       renderer.unmount();
@@ -96,6 +111,15 @@ describe('Slice 05: Binary Daily Hour Completion', () => {
       renderer = ReactTestRenderer.create(<App env={testEnv.env} />);
     });
 
+    expect(queryByTestId(renderer.root, 'countdown-display')).toBeNull();
+    expect(queryByTestId(renderer.root, 'primary-action-button')).toBeNull();
+    expect(
+      renderer.root.findAll(
+        node =>
+          node.props?.testID === 'completed-badge' &&
+          typeof node.type === 'string',
+      ),
+    ).toHaveLength(1);
     expect(getTextContent(findByTestId(renderer.root, 'completed-badge'))).toBe(
       'روزنهٔ امروزت روشن شد',
     );
