@@ -359,7 +359,6 @@ class HomeLensView(context: Context) : View(context) {
     flare(canvas, orangeGlow, center, -8f, length * .70f * spread, 67f * spread, bloom * .72f)
     flare(canvas, amberGlow, head, 0f, 30f * spread, 16f * spread, intensity * .82f * (1 - finish) + ignition)
     flare(canvas, orangeGlow, center, 4f, length * .66f * spread, 7f * spread, intensity * .50f)
-    flare(canvas, orangeGlow, right, 0f, 24f * spread, 22f * spread, intensity * .60f)
     flare(canvas, amberGlow, center, 0f, length * .62f * spread, 14f * spread, intensity * .44f)
 
     paint.shader = bevel
