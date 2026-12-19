@@ -209,13 +209,13 @@ class HomeLensView(context: Context) : View(context) {
     if (startAt == 0L) 1f else ease((now - startAt - 300f) / 720f)
 
   private fun breath(now: Long, running: Boolean) = if (running) {
-    0.075f * ease((now - levelAt - 3000f) / 1500f) * sin((now - levelAt) / 1130f)
+    ease((now - levelAt - 3000f) / 1500f) * sin((now - levelAt) / 1130f)
   } else {
     0f
   }
 
   private fun currentPower(now: Long) =
-    (level(now) * reveal(now) * (1f + breath(now, phase == "running"))).coerceAtLeast(0f)
+    (level(now) * reveal(now) * (1f + 0.075f * breath(now, phase == "running"))).coerceAtLeast(0f)
 
   override fun onDraw(canvas: Canvas) {
     if (!homeVisible || !windowVisible || countdown.length != 5 || phase.isEmpty()) return
@@ -228,12 +228,14 @@ class HomeLensView(context: Context) : View(context) {
     val ignition = if (startAt == 0L) 0f else {
       ease((now - startAt - 100f) / 110f) * (1f - ease((now - startAt - 300f) / 1400f))
     }
-    val power = currentPower(now)
+    val breathWave = breath(now, running)
+    val power = (level(now) * reveal(now) * (1f + 0.075f * breathWave)).coerceAtLeast(0f)
+    val spread = 1f + 0.065f * breathWave
 
     canvas.save()
     canvas.translate(width / 2f, SLIT_CENTER_Y * density)
     canvas.scale(density, density)
-    drawSlit(canvas, fill, power, ignition, min(MAX_SLIT_WIDTH, widthDp - 48f))
+    drawSlit(canvas, fill, power, spread, ignition, min(MAX_SLIT_WIDTH, widthDp - 48f))
     drawCountdown(canvas, now, fill, widthDp - 144f)
     canvas.restore()
 
@@ -289,7 +291,14 @@ class HomeLensView(context: Context) : View(context) {
     canvas.restore()
   }
 
-  private fun drawSlit(canvas: Canvas, fill: Float, power: Float, ignition: Float, span: Float) {
+  private fun drawSlit(
+    canvas: Canvas,
+    fill: Float,
+    power: Float,
+    spread: Float,
+    ignition: Float,
+    span: Float,
+  ) {
     if (span <= 0) return
     val right = span / 2
     val length = span * fill
@@ -299,13 +308,13 @@ class HomeLensView(context: Context) : View(context) {
     val finish = ease((fill - .94f) / .06f)
     val intensity = power * if (length > 0) .18f + .82f * ease(fill / .055f) else 0f
 
-    flare(canvas, orangeGlow, center, -6f, length * .68f + 18f, 50f, intensity * .40f)
-    flare(canvas, orangeGlow, head, -6f, 65f, 58f, intensity * .74f * (1 - finish))
-    flare(canvas, orangeGlow, center, -6f, length * .68f, 60f, finish * intensity * .45f)
-    flare(canvas, amberGlow, head, 0f, 30f, 16f, intensity * .82f * (1 - finish) + ignition)
-    flare(canvas, orangeGlow, center, 4f, length * .66f, 7f, intensity * .50f)
-    flare(canvas, orangeGlow, right, 0f, 24f, 22f, intensity * .60f)
-    flare(canvas, amberGlow, center, 0f, length * .62f, 14f, intensity * .44f)
+    flare(canvas, orangeGlow, center, -6f, (length * .68f + 18f) * spread, 50f * spread, intensity * .40f)
+    flare(canvas, orangeGlow, head, -6f, 65f * spread, 58f * spread, intensity * .74f * (1 - finish))
+    flare(canvas, orangeGlow, center, -6f, length * .68f * spread, 60f * spread, finish * intensity * .45f)
+    flare(canvas, amberGlow, head, 0f, 30f * spread, 16f * spread, intensity * .82f * (1 - finish) + ignition)
+    flare(canvas, orangeGlow, center, 4f, length * .66f * spread, 7f * spread, intensity * .50f)
+    flare(canvas, orangeGlow, right, 0f, 24f * spread, 22f * spread, intensity * .60f)
+    flare(canvas, amberGlow, center, 0f, length * .62f * spread, 14f * spread, intensity * .44f)
 
     paint.shader = bevel
     paint.alpha = 255
