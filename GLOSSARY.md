@@ -28,6 +28,10 @@ _Avoid_: Active state, running mode, `حالت تمرکز`
 
 ### Progress & Metrics
 
+**Amber Slit**:
+The straight horizontal line of amber light that identifies روزنه. On Home, its lit length shows how much of the current Daily Hour has accumulated across Sittings, including time corrections.
+_Avoid_: Glow, streak, consistency indicator
+
 **Glow** (`فروغ`):
 The progressive measure of recent daily consistency (`۰–۱۰۰٪`) and its matching visual warmth cue, rising with each Completed Day and softening gently on missed days rather than resetting to zero.
 _Avoid_: Streak, best streak, habit score, chain, `پیوستگی`, `بهترین`, `تداوم`, `نمره`

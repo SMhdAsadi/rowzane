@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html data-design="filament" lang="fa" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#100e0d" />
+    <title>روزنه · رشته</title>
+    <link rel="stylesheet" href="../shared/base.css" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body data-state="idle" data-dust="true" data-reduced="false">
+    <div class="instrument">
+      <header class="mast">
+        <h1><span class="signature" aria-hidden="true"></span>روزنه</h1>
+        <button id="settings" type="button" aria-label="تنظیمات">
+          <svg
+            viewBox="0 0 24 24"
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.3"
+            aria-hidden="true"
+          >
+            <path d="M3 7h8m4 0h6M3 17h3m4 0h11" />
+            <circle cx="13" cy="7" r="2" />
+            <circle cx="8" cy="17" r="2" />
+          </svg>
+        </button>
+      </header>
+      <main class="timer">
+        <div class="chamber">
+          <canvas id="slit"></canvas>
+          <div id="digits" dir="ltr"></div>
+          <div id="completed" hidden>روزنهٔ امروزت روشن شد</div>
+          <button id="add" type="button" dir="ltr" hidden>+۵</button>
+          <button id="subtract" type="button" dir="ltr" hidden>−۵</button>
+        </div>
+        <div class="console">
+          <button id="action" type="button">آغاز</button>
+          <button id="reset" type="button" hidden>از نو</button>
+          <p id="hint"></p>
+        </div>
+      </main>
+      <button id="proof" type="button">
+        <span class="proof-copy">
+          <span id="glow"></span>
+          <span id="total"></span>
+          <span id="pace"></span>
+        </span>
+        <span class="calendar">
+          <span class="calendar-label">روزنگار</span>
+          <span id="grid"></span>
+        </span>
+      </button>
+    </div>
+    <script src="../shared/timer.js"></script>
+    <script src="scene.js"></script>
+  </body>
+</html>

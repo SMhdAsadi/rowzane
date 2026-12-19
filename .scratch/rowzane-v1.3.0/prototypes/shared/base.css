@@ -1,0 +1,137 @@
+@font-face {
+  font-family: Vazir;
+  src: url('../../../../src/assets/fonts/Vazirmatn-FD-NL-Regular.ttf');
+  font-weight: 400;
+}
+@font-face {
+  font-family: Vazir;
+  src: url('../../../../src/assets/fonts/Vazirmatn-FD-NL-SemiBold.ttf');
+  font-weight: 600;
+}
+@font-face {
+  font-family: Vazir;
+  src: url('../../../../src/assets/fonts/Vazirmatn-FD-NL-Bold.ttf');
+  font-weight: 700;
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+  background: #090908;
+  color: #f7eedc;
+  font-family: Vazir, sans-serif;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+:focus-visible {
+  outline: 2px solid #ffbf76;
+  outline-offset: 3px;
+}
+#digits {
+  display: inline-flex;
+  direction: ltr;
+  unicode-bidi: isolate;
+  height: 1.4em;
+  width: 2.72em;
+  perspective: 450px;
+}
+.reel,
+.colon {
+  position: relative;
+  display: block;
+  width: 0.59em;
+  height: 1.4em;
+  line-height: 1.4em;
+  text-align: center;
+  overflow: hidden;
+}
+.colon {
+  width: 0.36em;
+}
+.reel {
+  perspective: 3em;
+  mask-image: linear-gradient(transparent, #000 17%, #000 83%, transparent);
+}
+.glyph {
+  position: absolute;
+  inset: 0;
+  line-height: 1.4em;
+  text-align: center;
+  backface-visibility: hidden;
+}
+#grid {
+  display: grid;
+  direction: rtl;
+  grid-template-columns: repeat(5, 0.65rem);
+  grid-template-rows: repeat(7, 0.65rem);
+  grid-auto-flow: column;
+  gap: 3px;
+}
+#grid i {
+  border-radius: 2px;
+  background: #ffffff19;
+}
+#grid .lit {
+  background: #e8a455;
+}
+#grid .today {
+  outline: 1px solid #f4bb74;
+  outline-offset: 1px;
+}
+#grid .empty {
+  visibility: hidden;
+}
+#sheet {
+  width: min(88%, 340px);
+  border: 1px solid #ffffff21;
+  border-radius: 24px;
+  padding: 24px;
+  background: #1d1b19;
+  color: #eee4d8;
+  box-shadow: 0 16px 40px #0009;
+  text-align: right;
+}
+#sheet::backdrop {
+  background: #000a;
+  backdrop-filter: blur(5px);
+}
+#sheet h2 {
+  font-size: 1.2rem;
+  margin: 0;
+}
+#sheet p {
+  font-size: 0.95rem;
+  line-height: 1.9;
+  white-space: pre-line;
+  color: #d1c4b6;
+}
+#sheet button {
+  font-size: 1rem;
+  min-height: 44px;
+  padding: 8px 15px;
+  border-radius: 16px;
+}
+#sheet button:last-child {
+  color: #241306;
+  background: #ffbf76;
+}
+body[data-reduced='true'] *,
+body[data-reduced='true'] *::before,
+body[data-reduced='true'] *::after {
+  animation: none !important;
+  transition: none !important;
+}

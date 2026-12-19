@@ -1,0 +1,93 @@
+/* The tabular Bold advance plus room for the widest Persian ink (۳). */
+#digits {
+  display: inline-flex;
+  direction: ltr;
+  unicode-bidi: isolate;
+  width: 3.08em;
+  height: 1.25em;
+  perspective: 5em;
+  font-family: Vazir, sans-serif;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+#digits .reel,
+#digits .colon {
+  position: relative;
+  display: block;
+  flex: 0 0 0.68em;
+  width: 0.68em;
+  height: 1.25em;
+  line-height: 1.25em;
+  text-align: center;
+  overflow: hidden;
+  mask-image: none;
+}
+#digits .reel {
+  perspective: 5em;
+}
+#digits .colon {
+  flex-basis: 0.36em;
+  width: 0.36em;
+}
+#digits .glyph {
+  position: absolute;
+  inset: 0;
+  line-height: 1.25em;
+  text-align: center;
+  backface-visibility: hidden;
+}
+#digits .glyph,
+#digits .colon {
+  color: #f3f4f6;
+}
+body:not([data-version='classic']) #digits .glyph,
+body:not([data-version='classic']) #digits .colon {
+  --reflection: clamp(
+    0,
+    calc((var(--reach, 0) - var(--threshold, 0)) / 0.24),
+    1
+  );
+  background-image: linear-gradient(
+      to bottom,
+      transparent 53%,
+      rgb(
+          var(--reflected-color, 255 177 91) /
+            calc(var(--warmth, 0) * var(--reflection) * 0.62)
+        )
+        78%,
+      transparent 94%
+    ),
+    linear-gradient(to bottom, #fff 20%, #f5f6f8 58%, #dce0e5 88%);
+  background-size: 100% 100%;
+  background-position: right top, left top;
+  background-repeat: no-repeat;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+body[data-light='lens'] {
+  --reflected-color: 246 132 38;
+}
+/* Sample the moving reflection across the five slots. */
+#digits > :nth-child(1) {
+  --threshold: 0.76;
+}
+#digits > :nth-child(2) {
+  --threshold: 0.55;
+}
+#digits > :nth-child(3) {
+  --threshold: 0.43;
+}
+#digits > :nth-child(4) {
+  --threshold: 0.28;
+}
+#digits > :nth-child(5) {
+  --threshold: 0;
+}
+
+body[data-version='classic'] #digits .glyph,
+body[data-version='classic'] #digits .colon {
+  color: #f3f4f6;
+  background: none;
+  text-shadow: none;
+}
