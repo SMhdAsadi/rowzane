@@ -43,9 +43,14 @@
   - Release frame pacing (`#8`, `ir.rowzane.app.lensqa`, 120 Hz): running 9 s improved from `20–21 ms` p95 (`7.69–10.73%` jank) to **`15–19 ms` p95 (`5.94–6.48%` jank)**; rapid corrections improved from `18 ms` p95 (`2.76%` jank) to **`16 ms` p95 (`0.62%` jank)**; paused 2 s drew **`0` frames**; cold start `384 ms` → `305 ms`.
 
 #### Explicit gaps / unverified before declaring full release sign-off
-- **Production v1.3.0 (`versionCode=4`) not yet installed over `ir.rowzane.app`** on the phone (left as v1.2.0 to preserve user data and baseline until user approves in-place upgrade).
 - **Live bloom frame pacing sample** (`00:04` → settled) not re-measured on the optimized build.
 - **Paired 60-minute screen-on battery drain runs** (v1.3 vs v1.2 at fixed brightness) not executed.
 - **Fresh-install Santur sound & double-pulse haptic confirmation** (actually heard/felt on a freshly created `rowzane_timer_complete` channel, foreground/background/locked) not recorded here.
 - **Full spoken TalkBack gesture walkthrough** through a Sitting, correction, and live finish not recorded.
 - Other Android versions (e.g., Android 7.0/7.1 notification-level fallback) and other devices remain untested per scope.
+
+#### In-place production upgrade verification (`M2007J20CG`, `3c169de6`)
+- Upgraded `ir.rowzane.app` in place (`adb install -r app-arm64-v8a-release.apk`): `versionCode=3` (`1.2.0`) → `versionCode=4` (`1.3.0`), `firstInstallTime=2026-12-12 18:21:13` preserved.
+- Launched cleanly (`LaunchState: WARM`, `TotalTime: 249 ms`) with zero `AndroidRuntime`/`ReactNativeJS` errors in `logcat`.
+- Verified settled Completed Day renders directly without celebration replay: `روزنهٔ امروزت روشن شد` in `#F2A93B`, warm fully lit Amber Slit, preserved history (`۲۸ آذر`, `فروغ ۳۴٪ · سنجش روند (۶ از ۷)`, Saturday lit), clean Persian shaping and insets.
+- Confirmed existing notification channels (`rowzane_timer_complete` and `rowzane_timer_ongoing`) remained unchanged across the upgrade.
