@@ -24,6 +24,7 @@ import { AmberSlit } from './AmberSlit';
 const HomeLens = Platform.OS === 'android'
   ? requireNativeComponent<ViewProps & {
       scene: {
+        phase: TimerPhase;
         countdown: string;
         progress: number;
         deadlineMs: number | null;
@@ -146,7 +147,7 @@ export function FocusCore({
             pointerEvents="none"
             importantForAccessibility="no-hide-descendants"
             style={styles.lens}
-            scene={{ countdown, progress, deadlineMs, visible }}
+            scene={{ phase, countdown, progress, deadlineMs, visible }}
           />
         )}
         <View style={styles.countdownRow}>

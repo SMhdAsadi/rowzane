@@ -270,4 +270,71 @@ describe('Slice 03: Focus Mode Dimming, Spoken Hints, and Glowing Amber Slit', (
       returningRenderer.unmount();
     });
   });
+
+  test('starts timing immediately and sends distinct haptics across start, pause and resume', async () => {
+    const testEnv = createTestEnv({ initialNowMs: INITIAL_NOW_MS });
+    const haptic = jest.spyOn(testEnv.env.nativeTimer, 'triggerSubtleHaptic');
+    const startTimer = jest.spyOn(testEnv.env.nativeTimer, 'startTimer');
+    const stopTimer = jest.spyOn(testEnv.env.nativeTimer, 'stopTimer');
+
+    let renderer!: ReactTestRenderer.ReactTestRenderer;
+    await ReactTestRenderer.act(async () => {
+      renderer = ReactTestRenderer.create(<App env={testEnv.env} />);
+    });
+
+    const countdown = () =>
+      getTextContent(findByTestId(renderer.root, 'countdown-display'));
+    const slitNow = () =>
+      findByTestId(renderer.root, 'amber-slit').props.accessibilityValue.now;
+
+    // Start: timing begins on tap, native deadline matches 60m from now
+    await pressTestId(renderer.root, 'primary-action-button');
+    expect(haptic).toHaveBeenLastCalledWith('start');
+    expect(startTimer).toHaveBeenLastCalledWith(INITIAL_NOW_MS + 3_600_000);
+    expect(isDimmed(renderer.root, 'focus-dim-top')).toBe(true);
+
+    await ReactTestRenderer.act(async () => {
+      testEnv.advanceMs(15 * 60 * 1000);
+    });
+    expect(countdown()).toBe('۴۵:۰۰');
+    expect(slitNow()).toBe(25);
+
+    // Pause: holds progress and restores supporting content
+    await pressTestId(renderer.root, 'primary-action-button');
+    expect(haptic).toHaveBeenLastCalledWith('pause');
+    expect(stopTimer).toHaveBeenCalledTimes(1);
+    expect(slitNow()).toBe(25);
+    expect(isDimmed(renderer.root, 'focus-dim-top')).toBe(false);
+
+    // Wait while paused -> progress stays held
+    await ReactTestRenderer.act(async () => {
+      testEnv.advanceMs(5 * 60 * 1000);
+    });
+    expect(countdown()).toBe('۴۵:۰۰');
+    expect(slitNow()).toBe(25);
+
+    // Resume: lighter thump, deadline synced for remaining 45m
+    const resumeAt = testEnv.env.clock.nowMs();
+    await pressTestId(renderer.root, 'primary-action-button');
+    expect(haptic).toHaveBeenLastCalledWith('resume');
+    expect(startTimer).toHaveBeenLastCalledWith(resumeAt + 45 * 60 * 1000);
+    expect(isDimmed(renderer.root, 'focus-dim-top')).toBe(true);
+
+    // Pause again after 10m -> 35m remaining, distinct haptic sequence intact
+    await ReactTestRenderer.act(async () => {
+      testEnv.advanceMs(10 * 60 * 1000);
+    });
+    await pressTestId(renderer.root, 'primary-action-button');
+    expect(countdown()).toBe('۳۵:۰۰');
+    expect(haptic.mock.calls).toEqual([
+      ['start'],
+      ['pause'],
+      ['resume'],
+      ['pause'],
+    ]);
+
+    await ReactTestRenderer.act(async () => {
+      renderer.unmount();
+    });
+  });
 });

@@ -8,6 +8,7 @@ import android.graphics.Paint
 import android.graphics.RadialGradient
 import android.graphics.Shader
 import android.graphics.Typeface
+import android.os.SystemClock
 import android.view.View
 import com.facebook.react.bridge.ReadableMap
 import com.facebook.react.uimanager.SimpleViewManager
@@ -15,6 +16,7 @@ import com.facebook.react.uimanager.ThemedReactContext
 import com.facebook.react.uimanager.annotations.ReactProp
 import kotlin.math.min
 import kotlin.math.roundToInt
+import kotlin.math.sin
 
 class HomeLensManager : SimpleViewManager<HomeLensView>() {
   override fun getName() = "RowzaneHomeLens"
@@ -29,6 +31,7 @@ class HomeLensManager : SimpleViewManager<HomeLensView>() {
       null
     }
     view.present(
+      phase = scene?.getString("phase").orEmpty(),
       countdown = scene?.getString("countdown").orEmpty(),
       progress = scene?.getDouble("progress")?.toFloat() ?: 0f,
       deadlineMs = deadlineMs,
@@ -45,6 +48,13 @@ class HomeLensView(context: Context) : View(context) {
     const val MAX_SLIT_WIDTH = 280f
     const val COUNTDOWN_SIZE = 64f
     const val LIGHT_UPDATE_MS = 80L
+    const val LEVEL_DURATION_MS = 600f
+    const val START_ACTIVE_MS = 1700L
+    const val ROLL_SECONDS_MS = 300f
+    const val ROLL_MINUTES_MS = 345f
+    const val ROLL_STAGGER_MS = 30
+    const val ROLL_ACTIVE_MS = 450L
+    const val PAUSED_LEVEL = 0.74f
   }
 
   private val density = resources.displayMetrics.density
@@ -73,71 +83,178 @@ class HomeLensView(context: Context) : View(context) {
     floatArrayOf(0f, .24f, .78f, 1f), Shader.TileMode.CLAMP,
   )
 
+  private var phase = ""
   private var countdown = ""
+  private var previous = ""
+  private var direction = 1
   private var progress = 0f
   private var deadlineMs: Long? = null
   private var homeVisible = false
   private var windowVisible = false
+  private var presented = false
+
+  private var startAt = 0L
+  private var levelAt = 0L
+  private var levelFrom = 0f
+  private var levelTo = 0f
+  private var rollAt = 0L
   private val redraw = Runnable { invalidate() }
 
-  fun present(countdown: String, progress: Float, deadlineMs: Long?, visible: Boolean) {
-    this.countdown = countdown
-    this.progress = progress.coerceIn(0f, 1f)
+  fun present(
+    phase: String,
+    countdown: String,
+    progress: Float,
+    deadlineMs: Long?,
+    visible: Boolean,
+  ) {
+    val now = SystemClock.uptimeMillis()
+    val clampedProgress = progress.coerceIn(0f, 1f)
+    val animate = presented && homeVisible && windowVisible && visible
+    val transition = phase != this.phase
+
+    if (transition || !animate) {
+      levelFrom = if (animate) currentPower(now) else targetLevel(phase)
+      levelTo = targetLevel(phase)
+      levelAt = now
+      startAt = if (animate && phase == "running" && this.phase == "idle") now else 0L
+    }
+
+    if (countdown != this.countdown || transition) {
+      previous = if (animate && !transition && this.countdown.length == 5) this.countdown else countdown
+      direction = if (countdown > this.countdown) -1 else 1
+      this.countdown = countdown
+      rollAt = now
+    }
+
+    this.phase = phase
+    this.progress = clampedProgress
     this.deadlineMs = deadlineMs
     homeVisible = visible
     removeCallbacks(redraw)
-    if (homeVisible && windowVisible) invalidate()
+    if (!visible) {
+      resetTransientState()
+    } else if (windowVisible) {
+      invalidate()
+    }
   }
 
   override fun onVisibilityAggregated(isVisible: Boolean) {
     super.onVisibilityAggregated(isVisible)
     windowVisible = isVisible
-    if (isVisible && homeVisible) invalidate() else removeCallbacks(redraw)
+    if (isVisible && homeVisible) {
+      invalidate()
+    } else {
+      removeCallbacks(redraw)
+      resetTransientState()
+    }
   }
 
   override fun onDetachedFromWindow() {
     removeCallbacks(redraw)
+    resetTransientState()
     super.onDetachedFromWindow()
   }
 
+  private fun resetTransientState() {
+    presented = false
+    startAt = 0L
+    levelFrom = levelTo
+    previous = countdown
+  }
+
+  private fun targetLevel(phase: String) = when (phase) {
+    "idle" -> 0f
+    "paused" -> PAUSED_LEVEL
+    else -> 1f
+  }
+
+  private fun level(now: Long) =
+    levelFrom + (levelTo - levelFrom) * ease((now - levelAt) / LEVEL_DURATION_MS)
+
+  private fun reveal(now: Long) =
+    if (startAt == 0L) 1f else ease((now - startAt - 300f) / 720f)
+
+  private fun breath(now: Long, running: Boolean) = if (running) {
+    0.075f * ease((now - levelAt - 3000f) / 1500f) * sin((now - levelAt) / 1130f)
+  } else {
+    0f
+  }
+
+  private fun currentPower(now: Long) =
+    (level(now) * reveal(now) * (1f + breath(now, phase == "running"))).coerceAtLeast(0f)
+
   override fun onDraw(canvas: Canvas) {
-    if (!homeVisible || !windowVisible || countdown.length != 5) return
-    val remainingMs = deadlineMs?.minus(System.currentTimeMillis())
+    if (!homeVisible || !windowVisible || countdown.length != 5 || phase.isEmpty()) return
+    val now = SystemClock.uptimeMillis()
+    val running = phase == "running"
+    val remainingMs = if (running) deadlineMs?.minus(System.currentTimeMillis()) else null
     val fill = if (remainingMs == null) progress else (1f - remainingMs / DAILY_HOUR_MS).coerceIn(0f, 1f)
     val widthDp = width / density
+
+    val ignition = if (startAt == 0L) 0f else {
+      ease((now - startAt - 100f) / 110f) * (1f - ease((now - startAt - 300f) / 1400f))
+    }
+    val power = currentPower(now)
 
     canvas.save()
     canvas.translate(width / 2f, SLIT_CENTER_Y * density)
     canvas.scale(density, density)
-    drawSlit(canvas, fill, min(MAX_SLIT_WIDTH, widthDp - 48f))
-    drawCountdown(canvas, fill, widthDp - 144f)
+    drawSlit(canvas, fill, power, ignition, min(MAX_SLIT_WIDTH, widthDp - 48f))
+    drawCountdown(canvas, now, fill, widthDp - 144f)
     canvas.restore()
 
-    if (remainingMs != null && remainingMs > 0) {
-      postDelayed(redraw, min(LIGHT_UPDATE_MS, remainingMs))
+    presented = true
+    val animating = (startAt != 0L && now - startAt < START_ACTIVE_MS) ||
+      (now - levelAt < LEVEL_DURATION_MS) ||
+      (previous != countdown && now - rollAt < ROLL_ACTIVE_MS)
+
+    if (animating) {
+      postInvalidateOnAnimation()
+    } else if (running) {
+      val delay = if (remainingMs != null && remainingMs > 0) min(LIGHT_UPDATE_MS, remainingMs) else LIGHT_UPDATE_MS
+      postDelayed(redraw, delay)
     }
   }
 
-  private fun drawCountdown(canvas: Canvas, fill: Float, available: Float) {
+  private fun drawCountdown(canvas: Canvas, now: Long, fill: Float, available: Float) {
     if (available <= 0) return
     val scale = min(1f, available / countdownWidth)
     val size = COUNTDOWN_SIZE * scale
     val baseline = -62f + size * .32f
+    val travel = 80f * scale
     digitsPaint.textSize = size
     digitsPaint.shader = if (fill > .05f) reflection else null
-    for (index in countdown.indices) {
+
+    canvas.save()
+    canvas.clipRect(-available / 2f, -104f, available / 2f, -18f)
+    var stagger = 0
+    for (index in 4 downTo 0) {
       val center = when (index) {
         0 -> -innerDigitCenter - slotWidth
         1 -> -innerDigitCenter
         3 -> innerDigitCenter
         4 -> innerDigitCenter + slotWidth
         else -> 0f // The colon stays centered as the digits change.
+      } * scale
+
+      if (index == 2 || previous.length != 5 || previous[index] == countdown[index]) {
+        canvas.drawText(countdown, index, index + 1, center, baseline, digitsPaint)
+      } else {
+        val duration = if (index < 2) ROLL_MINUTES_MS else ROLL_SECONDS_MS
+        val t = ease((now - rollAt - stagger) / duration)
+        stagger += ROLL_STAGGER_MS
+        if (t < 1f) {
+          canvas.drawText(previous, index, index + 1, center, baseline - direction * t * travel, digitsPaint)
+        }
+        if (t > 0f) {
+          canvas.drawText(countdown, index, index + 1, center, baseline + direction * (1f - t) * travel, digitsPaint)
+        }
       }
-      canvas.drawText(countdown, index, index + 1, center * scale, baseline, digitsPaint)
     }
+    canvas.restore()
   }
 
-  private fun drawSlit(canvas: Canvas, fill: Float, span: Float) {
+  private fun drawSlit(canvas: Canvas, fill: Float, power: Float, ignition: Float, span: Float) {
     if (span <= 0) return
     val right = span / 2
     val length = span * fill
@@ -145,12 +262,12 @@ class HomeLensView(context: Context) : View(context) {
     val head = edge + min(7f, length / 3)
     val center = right - length / 2
     val finish = ease((fill - .94f) / .06f)
-    val intensity = if (length > 0) .18f + .82f * ease(fill / .055f) else 0f
+    val intensity = power * if (length > 0) .18f + .82f * ease(fill / .055f) else 0f
 
     flare(canvas, orangeGlow, center, -6f, length * .68f + 18f, 50f, intensity * .40f)
     flare(canvas, orangeGlow, head, -6f, 65f, 58f, intensity * .74f * (1 - finish))
     flare(canvas, orangeGlow, center, -6f, length * .68f, 60f, finish * intensity * .45f)
-    flare(canvas, amberGlow, head, 0f, 30f, 16f, intensity * .82f * (1 - finish))
+    flare(canvas, amberGlow, head, 0f, 30f, 16f, intensity * .82f * (1 - finish) + ignition)
     flare(canvas, orangeGlow, center, 4f, length * .66f, 7f, intensity * .50f)
     flare(canvas, orangeGlow, right, 0f, 24f, 22f, intensity * .60f)
     flare(canvas, amberGlow, center, 0f, length * .62f, 14f, intensity * .44f)
@@ -166,8 +283,10 @@ class HomeLensView(context: Context) : View(context) {
       (104 + 28 * ease(fill / .52f) + 37 * ease((fill - .52f) / .48f)).toInt(),
       (33 + 26 * fill).toInt(),
     )
+    paint.alpha = (255 * power).roundToInt().coerceIn(0, 255)
     canvas.drawRect(edge, -1.6f, right, 1.6f, paint)
-    paint.color = 0x5fffe1b8
+    paint.color = 0xffffe1b8.toInt()
+    paint.alpha = (95 * power).roundToInt().coerceIn(0, 255)
     canvas.drawRect(edge, -.55f, right, .55f, paint)
 
     flare(canvas, amberGlow, center, 3.5f, length * .62f, 2.4f, intensity * .70f)
@@ -191,7 +310,7 @@ class HomeLensView(context: Context) : View(context) {
     canvas.translate(x, y)
     canvas.scale(radiusX, radiusY)
     paint.shader = shader
-    paint.alpha = (255 * intensity).roundToInt()
+    paint.alpha = (255 * intensity).roundToInt().coerceIn(0, 255)
     canvas.drawCircle(0f, 0f, 1f, paint)
     canvas.restore()
   }

@@ -46,17 +46,26 @@ export function RowzaneScreen({
 
   const isFocused = useIsFocused();
   const isFocusMode = timerView.phase === 'running';
+  const prevPhaseRef = useRef(timerView.phase);
   const dimOpacity = useRef(
     new Animated.Value(isFocusMode ? FOCUS_DIM_OPACITY : FULL_OPACITY),
   ).current;
 
   useEffect(() => {
-    Animated.timing(dimOpacity, {
+    const prevPhase = prevPhaseRef.current;
+    prevPhaseRef.current = timerView.phase;
+    const isStart = prevPhase === 'idle' && timerView.phase === 'running';
+    const isResume = prevPhase === 'paused' && timerView.phase === 'running';
+
+    const animation = Animated.timing(dimOpacity, {
       toValue: isFocusMode ? FOCUS_DIM_OPACITY : FULL_OPACITY,
-      duration: 320,
+      delay: isStart ? 600 : 0,
+      duration: isStart ? 900 : isResume ? 600 : 320,
       useNativeDriver: true,
-    }).start();
-  }, [dimOpacity, isFocusMode]);
+    });
+    animation.start();
+    return () => animation.stop();
+  }, [dimOpacity, isFocusMode, timerView.phase]);
 
   const shamsiDate = useMemo(
     () => formatShamsiShortDate(timerView.displayLogicalDayKey),
