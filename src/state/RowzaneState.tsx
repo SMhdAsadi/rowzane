@@ -55,14 +55,30 @@ function useRowzaneStateValue(env: PlatformEnv) {
 
   const reconcileAt = useCallback(
     (currentNow: number, { liveCompletion = true } = {}) => {
-      setNowMs(currentNow);
       const reconciled = reconcileState(persistedStateRef.current, currentNow);
       if (reconciled.changed) {
+        setNowMs(currentNow);
         commitState(reconciled.state);
         if (reconciled.justCompletedDayKey !== null) {
           notifyCompleted(liveCompletion);
         }
+        return reconciled;
       }
+      setNowMs(prev => {
+        if (prev === currentNow) {
+          return prev;
+        }
+        const prevView = deriveTimerView(reconciled.state, prev);
+        const nextView = deriveTimerView(reconciled.state, currentNow);
+        if (
+          prevView.phase === nextView.phase &&
+          prevView.remainingSeconds === nextView.remainingSeconds &&
+          prevView.displayLogicalDayKey === nextView.displayLogicalDayKey
+        ) {
+          return prev;
+        }
+        return currentNow;
+      });
       return reconciled;
     },
     [commitState, notifyCompleted],

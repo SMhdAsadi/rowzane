@@ -1,11 +1,13 @@
 package ir.rowzane.app
 
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.RadialGradient
+import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
 import android.os.SystemClock
@@ -61,7 +63,7 @@ class HomeLensView(context: Context) : View(context) {
     const val SLIT_CENTER_Y = 112f
     const val MAX_SLIT_WIDTH = 280f
     const val COUNTDOWN_SIZE = 64f
-    const val LIGHT_UPDATE_MS = 80L
+    const val LIGHT_UPDATE_MS = 160L
     const val LEVEL_DURATION_MS = 600f
     const val CORRECTION_DURATION_MS = 800f
     const val RESET_DURATION_MS = 1000f
@@ -83,6 +85,33 @@ class HomeLensView(context: Context) : View(context) {
     const val ANTICIPATION_START_S = 4f
     const val ANTICIPATION_SCHEDULE_S = 4.1f
     const val PAUSED_LEVEL = 0.74f
+    const val GLOW_BITMAP_SIZE = 128
+
+    private var cachedOrangeGlow: Bitmap? = null
+    private var cachedAmberGlow: Bitmap? = null
+
+    private fun glowBitmap(color: Int, isOrange: Boolean): Bitmap {
+      val cached = if (isOrange) cachedOrangeGlow else cachedAmberGlow
+      if (cached != null && !cached.isRecycled) return cached
+      val bitmap = Bitmap.createBitmap(GLOW_BITMAP_SIZE, GLOW_BITMAP_SIZE, Bitmap.Config.ARGB_8888)
+      val canvas = Canvas(bitmap)
+      val half = GLOW_BITMAP_SIZE / 2f
+      val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        shader = RadialGradient(
+          half, half, half,
+          intArrayOf(color, color and 0x7fffffff, color and 0x22ffffff, color and 0xffffff),
+          floatArrayOf(0f, .28f, .62f, 1f),
+          Shader.TileMode.CLAMP,
+        )
+      }
+      canvas.drawCircle(half, half, half, paint)
+      if (isOrange) {
+        cachedOrangeGlow = bitmap
+      } else {
+        cachedAmberGlow = bitmap
+      }
+      return bitmap
+    }
   }
 
   init {
@@ -91,6 +120,8 @@ class HomeLensView(context: Context) : View(context) {
 
   private val density = resources.displayMetrics.density
   private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+  private val glowPaint = Paint(Paint.FILTER_BITMAP_FLAG)
+  private val flareDest = RectF()
   private val digitsPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
     typeface = Typeface.createFromAsset(context.assets, "fonts/Vazirmatn-FD-NL-Bold.ttf")
     textAlign = Paint.Align.CENTER
@@ -104,8 +135,8 @@ class HomeLensView(context: Context) : View(context) {
   private val innerDigitCenter = maxOf(COUNTDOWN_SIZE * .52f, (digitWidth + colonWidth) / 2)
   private val countdownWidth = 2 * (innerDigitCenter + slotWidth) + digitWidth
 
-  private val orangeGlow = radial(0xfff68426.toInt())
-  private val amberGlow = radial(0xffffc16f.toInt())
+  private val orangeGlow = glowBitmap(0xfff68426.toInt(), isOrange = true)
+  private val amberGlow = glowBitmap(0xffffc16f.toInt(), isOrange = false)
   private val reflection = LinearGradient(
     0f, -62f, 0f, -35f, Color.WHITE, 0xffffd8ba.toInt(), Shader.TileMode.CLAMP,
   )
@@ -126,6 +157,7 @@ class HomeLensView(context: Context) : View(context) {
   private var presented = false
   private var completionSeq = 0
   private var reducedMotionOverride: Boolean? = null
+  private var systemReducedMotion = readSystemReducedMotion()
 
   private var startAt = 0L
   private var bloomAt = 0L
@@ -139,14 +171,14 @@ class HomeLensView(context: Context) : View(context) {
   private var rollAt = 0L
   private val redraw = Runnable { invalidate() }
 
-  private fun isSystemReducedMotion(): Boolean {
+  private fun readSystemReducedMotion(): Boolean {
     val resolver = context.contentResolver
     return Settings.Global.getFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f ||
       Settings.Global.getFloat(resolver, Settings.Global.TRANSITION_ANIMATION_SCALE, 1f) == 0f
   }
 
   private fun isReducedMotion(): Boolean =
-    reducedMotionOverride == true || isSystemReducedMotion()
+    reducedMotionOverride == true || systemReducedMotion
 
   private fun bloomActiveMs(reduced: Boolean) =
     if (reduced) GENTLE_BLOOM_ACTIVE_MS else BLOOM_ACTIVE_MS
@@ -175,10 +207,28 @@ class HomeLensView(context: Context) : View(context) {
     completionSeq: Int = 0,
     reducedMotion: Boolean? = null,
   ) {
+    val clampedProgress = progress.coerceIn(0f, 1f)
+    val prevReducedOverride = reducedMotionOverride
     reducedMotionOverride = reducedMotion
+    if (!presented || (visible && !homeVisible) || reducedMotion != prevReducedOverride) {
+      systemReducedMotion = readSystemReducedMotion()
+    }
+    if (
+      presented &&
+      homeVisible &&
+      windowVisible &&
+      visible &&
+      phase == this.phase &&
+      countdown == this.countdown &&
+      clampedProgress == this.progress &&
+      deadlineMs == this.deadlineMs &&
+      completionSeq == this.completionSeq &&
+      reducedMotion == prevReducedOverride
+    ) {
+      return
+    }
     val reduced = isReducedMotion()
     val now = SystemClock.uptimeMillis()
-    val clampedProgress = progress.coerceIn(0f, 1f)
     val animate = presented && homeVisible && windowVisible && visible
     val transition = phase != this.phase
     val completedNow = completionSeq != this.completionSeq
@@ -246,6 +296,9 @@ class HomeLensView(context: Context) : View(context) {
   override fun onVisibilityAggregated(isVisible: Boolean) {
     super.onVisibilityAggregated(isVisible)
     windowVisible = isVisible
+    if (isVisible) {
+      systemReducedMotion = readSystemReducedMotion()
+    }
     if (isVisible && homeVisible) {
       invalidate()
     } else {
@@ -474,28 +527,18 @@ class HomeLensView(context: Context) : View(context) {
 
   private fun flare(
     canvas: Canvas,
-    shader: Shader,
+    bitmap: Bitmap,
     x: Float,
     y: Float,
     radiusX: Float,
     radiusY: Float,
     intensity: Float,
   ) {
-    if (intensity <= 0) return
-    canvas.save()
-    canvas.translate(x, y)
-    canvas.scale(radiusX, radiusY)
-    paint.shader = shader
-    paint.alpha = (255 * intensity).roundToInt().coerceIn(0, 255)
-    canvas.drawCircle(0f, 0f, 1f, paint)
-    canvas.restore()
+    if (intensity <= 0f || radiusX <= 0f || radiusY <= 0f) return
+    flareDest.set(x - radiusX, y - radiusY, x + radiusX, y + radiusY)
+    glowPaint.alpha = (255 * intensity).roundToInt().coerceIn(0, 255)
+    canvas.drawBitmap(bitmap, null, flareDest, glowPaint)
   }
-
-  private fun radial(color: Int) = RadialGradient(
-    0f, 0f, 1f,
-    intArrayOf(color, color and 0x7fffffff, color and 0x22ffffff, color and 0xffffff),
-    floatArrayOf(0f, .28f, .62f, 1f), Shader.TileMode.CLAMP,
-  )
 
   private fun ease(value: Float): Float {
     val t = value.coerceIn(0f, 1f)
