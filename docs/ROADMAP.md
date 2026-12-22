@@ -110,6 +110,9 @@ Add new ideas here anytime; pull into a release only when real feedback or prior
 - [ ] **Intentional manual offline-hour log** — Heavily gated way to log today’s hour if done without the phone.
 - [ ] **Deep-Doze backup alarm tuning** — Revisit `setAndAllowWhileIdle` in `TimerForegroundService.kt` only if aggressive OEM ROMs report noticeable completion drift.
 - [ ] **Desk-Mode Web/PWA companion** — Lightweight standalone web shell reusing `src/domain/` for Iranian iOS/desktop users (only if demand warrants it; note iOS Safari PWA background-timer/haptic limitations).
+- [ ] **Free Iran-hosted OTA updates (`hot-updater` + ArvanCloud Object Storage & CDN)** — Bypass Cafe Bazaar's multi-day review queue for JS/asset-only releases using `hot-updater` (bare RN, no Expo) with a zero-server static manifest and bundles hosted on ArvanCloud S3 (free tier: 5 GB / 100k reads/mo) behind ArvanCloud CDN (free tier), structured with per-app bucket prefixes so the same setup is reusable across future apps. *Note: requires adding `INTERNET` / `ACCESS_NETWORK_STATE` permissions and updating the zero-network guardrail, `README.md`, and privacy docs before implementation.*
+- [ ] **Ongoing notification progress bar** — Show a visual progress bar alongside the remaining time in the active `TimerForegroundService` notification so users can gauge their Daily Hour progress at a glance instead of reading digits alone.
+- [ ] **Android Home Screen Widget improvements** — Expand the resizable widget layouts to surface recent history (e.g. mini `روزنگار` / recent days), Glow (`فروغ`), Lifetime Total (`مجموعِ تو`), and other key statistics directly from the home screen.
 
 ---
 
