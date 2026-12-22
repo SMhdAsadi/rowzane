@@ -14,7 +14,7 @@ import {
 } from './helpers/createTestEnv';
 
 describe('Ticket 02: First-Launch Welcome Screen and 1.0.0 Upgrade Detection', () => {
-  test('fresh install launches onto Welcome screen with emblem, copy, three principles, and enter button', async () => {
+  test('fresh install launches onto Welcome screen with emblem, copy, four principles, and enter button', async () => {
     const { env } = createTestEnv({ welcomeShown: false });
 
     let renderer!: ReactTestRenderer.ReactTestRenderer;
@@ -33,15 +33,20 @@ describe('Ticket 02: First-Launch Welcome Screen and 1.0.0 Upgrade Detection', (
       expect(getTextContent(findByTestId(root, 'welcome-subtitle'))).toContain(
         'نه تایمر معمولی',
       );
-      expect(getTextContent(findByTestId(root, 'welcome-rule-0'))).toContain(
-        '۶۰ دقیقه',
-      );
+      const rule0 = getTextContent(findByTestId(root, 'welcome-rule-0'));
+      expect(rule0).toContain('۶۰ دقیقه');
+      expect(rule0).toContain('±۵');
+      expect(rule0).toContain('از نو');
       expect(getTextContent(findByTestId(root, 'welcome-rule-1'))).toContain(
-        '۴ بامداد',
+        'فروغ',
       );
       expect(getTextContent(findByTestId(root, 'welcome-rule-2'))).toContain(
-        'کاملاً آفلاین',
+        '۴ بامداد',
       );
+      const rule3 = getTextContent(findByTestId(root, 'welcome-rule-3'));
+      expect(rule3).toContain('کاملاً آفلاین');
+      expect(rule3).toContain('پشتیبان');
+      expect(queryByTestId(root, 'welcome-rule-4')).toBeNull();
       expect(
         getTextContent(findByTestId(root, 'welcome-enter-button')),
       ).toBe('وارد روزنه شو');
