@@ -33,6 +33,9 @@ Create `android/keystore.properties` from `android/keystore.properties.example` 
 
 ## 3. Build Release AAB
 
+> [!NOTE]
+> `v1.0.0` went live with `versionCode 1` on Cafe Bazaar (AAB) and `versionCode 12` on Myket (legacy split APK). Starting at `v1.3.1`, `versionCode` jumped from internal `4` to `13` so updates strictly exceed both stores.
+
 ```bash
 bun run android:aab
 ```

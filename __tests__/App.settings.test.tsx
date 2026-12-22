@@ -171,7 +171,7 @@ test.each([
 test('shows the build version and reopens the manifesto with a back header', async () => {
   await withSettings({}, async root => {
     const footer = getTextContent(findByTestId(root, 'settings-footer'));
-    expect(footer).toContain('نسخهٔ ۱.۳.۰');
+    expect(footer).toContain('نسخهٔ ۱.۳.۱');
     expect(footer).toContain('۱۰۰٪ آفلاین');
 
     await pressTestId(root, 'settings-rules-button');

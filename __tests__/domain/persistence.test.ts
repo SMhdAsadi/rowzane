@@ -23,6 +23,8 @@ const ADR_0006_BANNED_WORDS = [
   'معتبر',
 ];
 
+const GLOSSARY_RETIRED_GLOW_TERMS = ['پیوستگی', 'بهترین', 'نمره'];
+
 describe('Ticket 02: PersistedState 1.0.0 -> 1.1.0 Normalization and Copy Audit', () => {
   test('empty storage initializes with welcomeShown: false', () => {
     const storage = createInMemoryStorage();
@@ -117,7 +119,7 @@ describe('Ticket 02: PersistedState 1.0.0 -> 1.1.0 Normalization and Copy Audit'
     ).toBe(false);
   });
 
-  test('Welcome copy contains zero ADR-0006 banned loanwords', () => {
+  test('Welcome copy contains zero ADR-0006 banned loanwords or retired Glow terms', () => {
     const allWelcomeCopy = [
       FA.welcome.headline,
       FA.welcome.subtitle,
@@ -129,6 +131,9 @@ describe('Ticket 02: PersistedState 1.0.0 -> 1.1.0 Normalization and Copy Audit'
 
     for (const banned of ADR_0006_BANNED_WORDS) {
       expect(allWelcomeCopy).not.toContain(banned);
+    }
+    for (const retired of GLOSSARY_RETIRED_GLOW_TERMS) {
+      expect(allWelcomeCopy).not.toContain(retired);
     }
   });
 });

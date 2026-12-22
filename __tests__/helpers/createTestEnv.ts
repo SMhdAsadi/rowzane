@@ -114,7 +114,7 @@ export function createTestEnv(
         return () => widgetListeners.delete(cb);
       },
     },
-    appVersion: '1.3.0',
+    appVersion: '1.3.1',
     clock: {
       nowMs: () => currentNowMs,
       subscribeTick: cb => {
