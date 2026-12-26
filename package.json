@@ -1,12 +1,13 @@
 {
   "name": "ir.rowzane.app",
-  "version": "1.3.1",
+  "version": "1.4.0",
   "private": true,
   "scripts": {
     "android": "react-native run-android --appIdSuffix debug",
     "android:aab": "cd android && ./gradlew bundleRelease",
     "android:apk": "cd android && ./gradlew assembleRelease",
     "android:bazaar-bin": "bash scripts/bazaar-sign-aab.sh",
+    "android:myket-apks": "cd android && ./gradlew assembleRelease -PsplitApks=true",
     "android:clean": "cd android && ./gradlew clean",
     "android:logs": "adb logcat *:S ReactNative:V ReactNativeJS:V",
     "android:release": "react-native run-android --mode=release",

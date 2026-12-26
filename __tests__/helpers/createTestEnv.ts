@@ -9,6 +9,7 @@ import {
   PERSISTED_STATE_KEY,
   createEmptyPersistedState,
 } from '../../src/storage/schema';
+import type { ShareCardPayload } from '../../src/domain/shareCard';
 import type { WidgetSnapshot } from '../../src/native/widget';
 
 export interface InMemoryStorage extends KeyValueStorage {
@@ -35,6 +36,7 @@ export interface TestEnvControls {
   env: PlatformEnv;
   widgetSnapshots: WidgetSnapshot[];
   tapWidget: () => void;
+  tapWidgetRooznegar: () => void;
   storage: InMemoryStorage;
   setNowMs: (ms: number) => void;
   advanceMs: (deltaMs: number) => void;
@@ -46,6 +48,8 @@ export interface TestEnvControls {
   stopTimerCount: () => number;
   completeTimerCount: () => number;
   hapticCalls: HapticKind[];
+  sharePreviewCalls: ShareCardPayload[];
+  shareCardCalls: Array<{ payload: ShareCardPayload; chooserTitle: string }>;
   requestPermissionCalls: () => number;
   openNotificationSettingsCalls: () => number;
   setPermissionGranted: (granted: boolean) => void;
@@ -95,6 +99,11 @@ export function createTestEnv(
   let stopTimerCalls = 0;
   let completeTimerCalls = 0;
   const hapticCalls: HapticKind[] = [];
+  const sharePreviewCalls: ShareCardPayload[] = [];
+  const shareCardCalls: Array<{
+    payload: ShareCardPayload;
+    chooserTitle: string;
+  }> = [];
   let permissionRequests = 0;
   let notificationSettingsOpens = 0;
 
@@ -106,6 +115,7 @@ export function createTestEnv(
 
   const widgetSnapshots: WidgetSnapshot[] = [];
   const widgetListeners = new Set<() => void>();
+  const widgetRooznegarListeners = new Set<() => void>();
   const env: PlatformEnv = {
     widget: {
       syncSnapshot: snapshot => widgetSnapshots.push(snapshot),
@@ -113,8 +123,12 @@ export function createTestEnv(
         widgetListeners.add(cb);
         return () => widgetListeners.delete(cb);
       },
+      subscribeOpenRooznegar: cb => {
+        widgetRooznegarListeners.add(cb);
+        return () => widgetRooznegarListeners.delete(cb);
+      },
     },
-    appVersion: '1.3.1',
+    appVersion: '1.4.0',
     clock: {
       nowMs: () => currentNowMs,
       subscribeTick: cb => {
@@ -134,6 +148,15 @@ export function createTestEnv(
     backup: {
       exportJsonFile: async () => false,
       pickAndReadJsonFile: async () => null,
+    },
+    shareCard: {
+      renderPreview: async payload => {
+        sharePreviewCalls.push(payload);
+        return `file:///cache/share/preview-${payload.aspect}-${sharePreviewCalls.length}.png`;
+      },
+      shareCard: async (payload, chooserTitle) => {
+        shareCardCalls.push({ payload, chooserTitle });
+      },
     },
     nativeTimer: {
       startTimer: endTimestampMs => {
@@ -181,6 +204,7 @@ export function createTestEnv(
     env,
     widgetSnapshots,
     tapWidget: () => widgetListeners.forEach(cb => cb()),
+    tapWidgetRooznegar: () => widgetRooznegarListeners.forEach(cb => cb()),
     storage,
     setNowMs: ms => {
       currentNowMs = ms;
@@ -209,6 +233,8 @@ export function createTestEnv(
     stopTimerCount: () => stopTimerCalls,
     completeTimerCount: () => completeTimerCalls,
     hapticCalls,
+    sharePreviewCalls,
+    shareCardCalls,
     requestPermissionCalls: () => permissionRequests,
     openNotificationSettingsCalls: () => notificationSettingsOpens,
     setPermissionGranted: granted => {

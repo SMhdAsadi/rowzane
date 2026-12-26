@@ -13,6 +13,7 @@ import { FA } from '../copy/fa';
 import { selectSpokenHint } from '../domain/hints';
 import { computePaceMetrics, computeGlow } from '../domain/metrics';
 import { formatShamsiShortDate } from '../domain/shamsi';
+import { isCompletedDayMilestone } from '../domain/shareCard';
 import { computeEndTimestampMs } from '../domain/timer';
 import type { AppStackParamList } from '../navigation/AppNavigator';
 import { useRowzaneState } from '../state/RowzaneState';
@@ -21,6 +22,7 @@ import { CalmDialog } from './CalmDialog';
 import { FocusCore } from './FocusCore';
 import { HomeProofCard } from './HomeProofCard';
 import { QuietHeader } from './QuietHeader';
+import { ShareCardPreviewModal } from './ShareCardPreviewModal';
 
 const FOCUS_DIM_OPACITY = 0.3;
 const FULL_OPACITY = 1.0;
@@ -44,6 +46,7 @@ export function RowzaneScreen({
   const [resetDialogVisible, setResetDialogVisible] = useState(false);
   const [undoDialogVisible, setUndoDialogVisible] = useState(false);
   const [prePromptVisible, setPrePromptVisible] = useState(false);
+  const [sharePreviewVisible, setSharePreviewVisible] = useState(false);
 
   const isFocused = useIsFocused();
   const isFocusMode = timerView.phase === 'running';
@@ -198,6 +201,10 @@ export function RowzaneScreen({
     }
   }, [performReset, timerView.elapsedSeconds]);
 
+  const showMilestoneShare =
+    timerView.phase === 'completed' &&
+    isCompletedDayMilestone(persistedState.completedDays.length);
+
   return (
     <SafeAreaView style={styles.safeArea} testID="rowzane-screen">
       <Animated.View
@@ -230,6 +237,9 @@ export function RowzaneScreen({
           onPrimaryPress={handlePrimaryPress}
           onResetPress={handleResetPress}
           onUndoPress={() => setUndoDialogVisible(true)}
+          onMilestoneSharePress={
+            showMilestoneShare ? () => setSharePreviewVisible(true) : undefined
+          }
         />
       </View>
 
@@ -281,6 +291,13 @@ export function RowzaneScreen({
         onConfirm={handlePrePromptConfirm}
         onCancel={handlePrePromptCancel}
         testID="notification-preprompt-dialog"
+      />
+
+      <ShareCardPreviewModal
+        visible={sharePreviewVisible && showMilestoneShare}
+        completedDays={persistedState.completedDays}
+        todayKey={timerView.displayLogicalDayKey}
+        onClose={() => setSharePreviewVisible(false)}
       />
     </SafeAreaView>
   );

@@ -16,6 +16,7 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
+import Svg, { Defs, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { FA } from '../copy/fa';
 import {
   ShamsiHeatmapMonthRange,
@@ -26,6 +27,7 @@ import {
 import { LogicalDayKey } from '../domain/logicalDay';
 import {
   Glow,
+  GlowTier,
   LifetimeTotal,
   PaceMetrics,
   computeGlow,
@@ -40,7 +42,10 @@ import type { AppStackParamList } from '../navigation/AppNavigator';
 import { ScreenShell } from '../navigation/ScreenShell';
 import { useRowzaneState } from '../state/RowzaneState';
 import { COLORS, FONTS, RADII, SPACING } from '../theme/tokens';
+import { CalmDialog } from './CalmDialog';
 import { GlowOrb } from './GlowOrb';
+import { GlowTierLadder } from './GlowTierLadder';
+import { ShareCardPreviewModal } from './ShareCardPreviewModal';
 
 const TILE_SIZE = 18;
 const TILE_GAP = 5;
@@ -71,19 +76,119 @@ function StatusDot({ active }: { active: boolean }) {
   );
 }
 
+const GLOW_CARD_WARMTH: Partial<
+  Record<
+    GlowTier,
+    { borderColor: string; stopColor: string; stopOpacity: number }
+  >
+> = {
+  warm: {
+    borderColor: 'rgba(242, 169, 59, 0.28)',
+    stopColor: '#F2A93B',
+    stopOpacity: 0.1,
+  },
+  glowing: {
+    borderColor: 'rgba(255, 195, 92, 0.42)',
+    stopColor: '#FFC35C',
+    stopOpacity: 0.16,
+  },
+  radiant: {
+    borderColor: 'rgba(255, 219, 133, 0.58)',
+    stopColor: '#FFE08A',
+    stopOpacity: 0.22,
+  },
+};
+
+function GlowCardWarmthBackdrop({ tier }: { tier: GlowTier }) {
+  const warmth = GLOW_CARD_WARMTH[tier];
+  if (!warmth) {
+    return null;
+  }
+  const gradientId = `rooznegar-glow-wash-${tier}`;
+  return (
+    <View
+      pointerEvents="none"
+      style={styles.glowWarmthBackdrop}
+      testID={`rooznegar-glow-warmth-${tier}`}
+    >
+      <Svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none">
+        <Defs>
+          <RadialGradient id={gradientId} cx="82%" cy="8%" r="92%">
+            <Stop
+              offset="0%"
+              stopColor={warmth.stopColor}
+              stopOpacity={warmth.stopOpacity}
+            />
+            <Stop offset="100%" stopColor={COLORS.surface} stopOpacity={0} />
+          </RadialGradient>
+        </Defs>
+        <Rect width="100" height="100" fill={`url(#${gradientId})`} />
+      </Svg>
+    </View>
+  );
+}
+
+function InfoTriggerButton({
+  label,
+  onPress,
+  testID,
+}: {
+  label: string;
+  onPress: () => void;
+  testID: string;
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      hitSlop={8}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      style={({ pressed }) => [
+        styles.infoTrigger,
+        pressed && styles.infoTriggerPressed,
+      ]}
+      testID={testID}
+    >
+      <Text style={styles.infoTriggerText}>؟</Text>
+    </Pressable>
+  );
+}
+
 function SummaryMetricsRow({
   glow,
   lifetimeTotal,
+  onPressGlowInfo,
 }: {
   glow: Glow;
   lifetimeTotal: LifetimeTotal;
+  onPressGlowInfo: () => void;
 }) {
+  const warmth = GLOW_CARD_WARMTH[glow.tier];
   return (
     <View style={styles.summaryRow}>
-      <View style={styles.summaryCard} testID="rooznegar-glow-card">
-        <Text style={styles.cardLabel}>{FA.metrics.glowLabel}</Text>
+      <View
+        style={[
+          styles.summaryCard,
+          styles.glowSummaryCard,
+          warmth && { borderColor: warmth.borderColor },
+        ]}
+        testID="rooznegar-glow-card"
+      >
+        <GlowCardWarmthBackdrop tier={glow.tier} />
+        <View style={styles.cardHeaderRow}>
+          <Text style={styles.cardLabel}>{FA.metrics.glowLabel}</Text>
+          <InfoTriggerButton
+            label={FA.rooznegar.glowInfoLabel}
+            onPress={onPressGlowInfo}
+            testID="rooznegar-glow-info-button"
+          />
+        </View>
         <View style={styles.glowValueRow}>
-          <GlowOrb tier={glow.tier} />
+          <GlowOrb
+            tier={glow.tier}
+            size={34}
+            testID="rooznegar-glow-emblem"
+          />
           <Text style={styles.summaryValue} testID="rooznegar-glow-value">
             {FA.metrics.glowPercentage(glow.percentage)}
           </Text>
@@ -112,21 +217,34 @@ function SummaryMetricsRow({
   );
 }
 
-function PaceCard({ paceMetrics }: { paceMetrics: PaceMetrics }) {
+function PaceCard({
+  paceMetrics,
+  onPressPaceInfo,
+}: {
+  paceMetrics: PaceMetrics;
+  onPressPaceInfo: () => void;
+}) {
   return (
     <View style={styles.card} testID="rooznegar-pace-card">
       <View style={styles.paceHeaderRow}>
         <Text style={styles.cardLabel}>{FA.metrics.paceLabel}</Text>
-        {paceMetrics.mode === 'annualized' && (
-          <View style={styles.pacePill} testID="rooznegar-pace-pill">
-            <Text style={styles.pacePillText}>
-              {FA.metrics.paceWindowSummary(
-                paceMetrics.completedInWindow,
-                paceMetrics.windowDays,
-              )}
-            </Text>
-          </View>
-        )}
+        <View style={styles.paceHeaderTrailing}>
+          {paceMetrics.mode === 'annualized' && (
+            <View style={styles.pacePill} testID="rooznegar-pace-pill">
+              <Text style={styles.pacePillText}>
+                {FA.metrics.paceWindowSummary(
+                  paceMetrics.completedInWindow,
+                  paceMetrics.windowDays,
+                )}
+              </Text>
+            </View>
+          )}
+          <InfoTriggerButton
+            label={FA.rooznegar.paceInfoLabel}
+            onPress={onPressPaceInfo}
+            testID="rooznegar-pace-info-button"
+          />
+        </View>
       </View>
 
       <Text style={styles.paceValue} testID="rooznegar-pace-value">
@@ -416,6 +534,8 @@ export function RooznegarScreen({
 }: NativeStackScreenProps<AppStackParamList, 'Rooznegar'>) {
   const { persistedState, timerView } = useRowzaneState();
   const todayKey = timerView.displayLogicalDayKey;
+  const [infoDialog, setInfoDialog] = useState<'glow' | 'pace' | null>(null);
+  const [sharePreviewVisible, setSharePreviewVisible] = useState(false);
 
   const glow = useMemo(
     () => computeGlow(persistedState.completedDays, todayKey),
@@ -442,11 +562,44 @@ export function RooznegarScreen({
     [persistedState.completedDays],
   );
 
+  const openFullGuide = useCallback(() => {
+    setInfoDialog(null);
+    navigation.navigate('Rules');
+  }, [navigation]);
+
+  const canShare = persistedState.completedDays.length > 0;
+  const shareAccessory = canShare ? (
+    <Pressable
+      onPress={() => setSharePreviewVisible(true)}
+      accessibilityRole="button"
+      accessibilityLabel={FA.shareCard.shareAction}
+      android_ripple={{ color: COLORS.border }}
+      style={({ pressed }) => [
+        styles.headerShareButton,
+        pressed && styles.infoTriggerPressed,
+      ]}
+      testID="rooznegar-share-button"
+    >
+      <Svg width={16} height={16} viewBox="0 0 24 24" accessible={false}>
+        <Path
+          d="M12 3v12m0-12-4 4m4-4 4 4M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"
+          fill="none"
+          stroke={COLORS.accent}
+          strokeWidth={1.7}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </Svg>
+      <Text style={styles.headerShareText}>{FA.shareCard.shareAction}</Text>
+    </Pressable>
+  ) : undefined;
+
   return (
     <ScreenShell
       title={FA.metrics.heatmapLabel}
       titleTestID="rooznegar-title"
       onBack={navigation.goBack}
+      headerAccessory={shareAccessory}
     >
       <ScrollView
         style={styles.scrollView}
@@ -455,14 +608,15 @@ export function RooznegarScreen({
         showsVerticalScrollIndicator={false}
         testID="rooznegar-screen"
       >
-        <SummaryMetricsRow glow={glow} lifetimeTotal={lifetimeTotal} />
-        <Text
-          style={styles.metricExplanation}
-          testID="rooznegar-glow-explanation"
-        >
-          {FA.rooznegar.glowExplanation}
-        </Text>
-        <PaceCard paceMetrics={paceMetrics} />
+        <SummaryMetricsRow
+          glow={glow}
+          lifetimeTotal={lifetimeTotal}
+          onPressGlowInfo={() => setInfoDialog('glow')}
+        />
+        <PaceCard
+          paceMetrics={paceMetrics}
+          onPressPaceInfo={() => setInfoDialog('pace')}
+        />
         <FullShamsiHeatmap
           monthRanges={monthRanges}
           completedSet={completedSet}
@@ -470,6 +624,37 @@ export function RooznegarScreen({
         />
         <LogicalDayNote />
       </ScrollView>
+
+      <CalmDialog
+        visible={infoDialog === 'glow'}
+        title={FA.rooznegar.glowDialogTitle}
+        body={FA.rooznegar.glowDialogBody}
+        confirmLabel={FA.rooznegar.closeDialogButton}
+        cancelLabel={FA.rooznegar.openGuideButton}
+        onConfirm={() => setInfoDialog(null)}
+        onCancel={openFullGuide}
+        testID="rooznegar-glow-dialog"
+      >
+        <GlowTierLadder currentTier={glow.tier} mode="compact" />
+      </CalmDialog>
+
+      <CalmDialog
+        visible={infoDialog === 'pace'}
+        title={FA.rooznegar.paceDialogTitle}
+        body={FA.rooznegar.paceDialogBody}
+        confirmLabel={FA.rooznegar.closeDialogButton}
+        cancelLabel={FA.rooznegar.openGuideButton}
+        onConfirm={() => setInfoDialog(null)}
+        onCancel={openFullGuide}
+        testID="rooznegar-pace-dialog"
+      />
+
+      <ShareCardPreviewModal
+        visible={sharePreviewVisible && canShare}
+        completedDays={persistedState.completedDays}
+        todayKey={todayKey}
+        onClose={() => setSharePreviewVisible(false)}
+      />
     </ScreenShell>
   );
 }
@@ -500,6 +685,16 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     gap: SPACING.xs,
   },
+  glowSummaryCard: {
+    overflow: 'hidden',
+  },
+  glowWarmthBackdrop: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+  },
   card: {
     direction: 'rtl',
     backgroundColor: COLORS.surface,
@@ -512,6 +707,50 @@ const styles = StyleSheet.create({
   cardLabel: {
     color: COLORS.textMuted,
     fontFamily: FONTS.regular,
+    fontSize: 13,
+    writingDirection: 'rtl',
+  },
+  cardHeaderRow: {
+    alignSelf: 'stretch',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: SPACING.xs,
+  },
+  infoTrigger: {
+    width: 24,
+    height: 24,
+    borderRadius: RADII.pill,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    backgroundColor: COLORS.bg,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  infoTriggerPressed: {
+    opacity: 0.72,
+  },
+  infoTriggerText: {
+    color: COLORS.textMuted,
+    fontFamily: FONTS.semiBold,
+    fontSize: 12,
+    lineHeight: 16,
+  },
+  headerShareButton: {
+    direction: 'rtl',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    minHeight: 40,
+    paddingHorizontal: SPACING.sm + 4,
+    backgroundColor: COLORS.surface,
+    borderColor: COLORS.border,
+    borderWidth: 1,
+    borderRadius: RADII.button,
+  },
+  headerShareText: {
+    color: COLORS.accent,
+    fontFamily: FONTS.semiBold,
     fontSize: 13,
     writingDirection: 'rtl',
   },
@@ -556,6 +795,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: SPACING.sm,
+  },
+  paceHeaderTrailing: {
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: SPACING.sm,
   },
   pacePill: {

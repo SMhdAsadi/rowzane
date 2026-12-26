@@ -40,4 +40,30 @@ class WidgetSnapshotTest {
     assertEquals("فروغ ۹۳٪ · ۳۰ ساعت", snapshot.metrics(WidgetSize.MEDIUM))
     assertEquals("فروغ ۰٪", WidgetSnapshot().metrics(WidgetSize.COMPACT))
   }
+
+  @Test fun boundsSelectSingleRowAndMultiRowSizesWithDashboardCopy() {
+    assertEquals(WidgetSize.COMPACT, WidgetSize.forBounds(120, 50))
+    assertEquals(WidgetSize.MEDIUM, WidgetSize.forBounds(200, 50))
+    assertEquals(WidgetSize.EXPANDED, WidgetSize.forBounds(300, 50))
+    assertEquals(WidgetSize.TALL_COMPACT, WidgetSize.forBounds(180, 120))
+    assertEquals(WidgetSize.DASHBOARD, WidgetSize.forBounds(280, 120))
+
+    val calibration = WidgetSnapshot(
+      glowPercentage = 35,
+      glowTier = "warm",
+      totalHours = 5,
+      pace = WidgetPace.Calibration(5),
+    )
+    assertEquals("گرم · ۵ ساعت", calibration.dashboardSummary())
+    assertEquals("سنجش روند (۵ از ۷)", calibration.paceLabel())
+
+    val annualized = WidgetSnapshot(
+      glowPercentage = 93,
+      glowTier = "radiant",
+      totalHours = 30,
+      pace = WidgetPace.Annualized(hoursPerYear = 329, completedInWindow = 27, windowDays = 30),
+    )
+    assertEquals("تابان · ۳۰ ساعت", annualized.dashboardSummary())
+    assertEquals("۳۲۹ ساعت در سال", annualized.paceLabel())
+  }
 }

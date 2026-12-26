@@ -57,4 +57,62 @@ class WidgetDayTest {
     check(25, 0, 89, "glowing")
     check(27, 0, 90, "radiant")
   }
+
+  @Test fun paceMatchesCalibrationAndMorningDropFreeAnnualizedRules() {
+    assertEquals(WidgetPace.Calibration(0), widgetPace(emptySet(), "2025-12-10"))
+    assertEquals(WidgetPace.Calibration(1), widgetPace(setOf("2025-12-10"), "2025-12-10"))
+    assertEquals(WidgetPace.Calibration(7), widgetPace(setOf("2025-12-04"), "2025-12-10"))
+
+    // Day 8 with today incomplete -> excludes today, window = 7 closed days (Dec 3..9).
+    val eightDayHistory = setOf("2025-12-03", "2025-12-04", "2025-12-05")
+    assertEquals(
+      WidgetPace.Annualized(hoursPerYear = 156, completedInWindow = 3, windowDays = 7),
+      widgetPace(eightDayHistory, "2025-12-10"),
+    )
+
+    // Completing today lifts window to 8 days immediately.
+    assertEquals(
+      WidgetPace.Annualized(hoursPerYear = 183, completedInWindow = 4, windowDays = 8),
+      widgetPace(eightDayHistory + "2025-12-10", "2025-12-10"),
+    )
+
+    // Long history caps rolling window at 30 days.
+    val history = setOf("2025-11-01", "2025-12-08", "2025-12-09")
+    assertEquals(
+      WidgetPace.Annualized(hoursPerYear = 24, completedInWindow = 2, windowDays = 30),
+      widgetPace(history, "2025-12-10"),
+    )
+  }
+
+  @Test fun fourWeekGridAlignsToSaturdayFirstShamsiWeeksAndNewestRightColumn() {
+    // 2025-12-10 is Wednesday -> weekday index 4 (Sat=0, Sun=1, Mon=2, Tue=3, Wed=4, Thu=5, Fri=6).
+    assertEquals(0, saturdayFirstWeekday("2025-12-06"))
+    assertEquals(4, saturdayFirstWeekday("2025-12-10"))
+    assertEquals(6, saturdayFirstWeekday("2025-12-12"))
+
+    val completed = setOf("2025-12-06", "2025-12-09", "2025-11-29", "2025-11-15")
+    val grid = widgetFourWeekGrid(completed, "2025-12-10")
+    assertEquals(4, grid.size)
+
+    // Week 0 (current week: Dec 6..12)
+    assertEquals(
+      listOf(
+        WidgetTileState.COMPLETED,        // Sat Dec 6
+        WidgetTileState.MISSED,           // Sun Dec 7
+        WidgetTileState.MISSED,           // Mon Dec 8
+        WidgetTileState.COMPLETED,        // Tue Dec 9
+        WidgetTileState.TODAY_INCOMPLETE, // Wed Dec 10 (today)
+        WidgetTileState.FUTURE,           // Thu Dec 11
+        WidgetTileState.FUTURE,           // Fri Dec 12
+      ),
+      grid[0],
+    )
+
+    // Week 1 starts Sat Nov 29 (completed)
+    assertEquals(WidgetTileState.COMPLETED, grid[1][0])
+    assertEquals(WidgetTileState.MISSED, grid[1][1])
+
+    // Week 3 starts Sat Nov 15 (completed)
+    assertEquals(WidgetTileState.COMPLETED, grid[3][0])
+  }
 }

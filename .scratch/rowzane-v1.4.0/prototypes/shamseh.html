@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>روزنه v1.4.0 — مطالعهٔ بصری شمسهٔ فروغ</title>
+  <style>
+    @font-face {
+      font-family: 'Vazirmatn';
+      src: url('../../../docs/fonts/Vazirmatn-FD-NL-Regular.ttf') format('truetype');
+      font-weight: 400;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: 'Vazirmatn';
+      src: url('../../../docs/fonts/Vazirmatn-FD-NL-SemiBold.ttf') format('truetype');
+      font-weight: 600;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: 'Vazirmatn';
+      src: url('../../../docs/fonts/Vazirmatn-FD-NL-Bold.ttf') format('truetype');
+      font-weight: 700;
+      font-style: normal;
+    }
+
+    :root {
+      --bg: #0E1014;
+      --surface: #181B22;
+      --surface-alt: #13161C;
+      --border: #252A34;
+      --accent: #F2A93B;
+      --text: #F3F4F6;
+      --muted: #8A909E;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif;
+      line-height: 1.7;
+      padding: 28px 20px 64px;
+    }
+
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    header {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 20px;
+    }
+
+    .kicker {
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .slit-mini {
+      width: 36px;
+      height: 3px;
+      border-radius: 99px;
+      background: linear-gradient(270deg, #FFDB85 0%, #F2A93B 60%, #B87324 100%);
+      box-shadow: 0 0 12px rgba(242, 169, 59, 0.5);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 26px;
+      font-weight: 700;
+    }
+
+    .lead {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      max-width: 780px;
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    /* Comparison matrix */
+    .matrix {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .study-row {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 230px repeat(5, minmax(0, 1fr));
+      gap: 12px;
+      align-items: center;
+      transition: border-color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .study-row.is-selected {
+      border-color: rgba(242, 169, 59, 0.55);
+      background: linear-gradient(270deg, rgba(242, 169, 59, 0.06), var(--surface-alt) 48%);
+    }
+
+    .study-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-left: 8px;
+      border-left: 1px solid var(--border);
+    }
+
+    .study-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .study-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(242, 169, 59, 0.14);
+      color: var(--accent);
+    }
+
+    .study-tag.baseline {
+      background: rgba(138, 144, 158, 0.15);
+      color: var(--muted);
+    }
+
+    .study-desc {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    .select-btn {
+      margin-top: 4px;
+      align-self: flex-start;
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .study-row.is-selected .select-btn {
+      background: var(--accent);
+      color: #0E1014;
+      border-color: var(--accent);
+    }
+
+    .tier-cell {
+      background: var(--bg);
+      border: 1px solid #1E222B;
+      border-radius: 12px;
+      padding: 12px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .tier-head {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.3;
+    }
+
+    .tier-name {
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .tier-range {
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+
+    .scale-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      min-height: 58px;
+    }
+
+    .scale-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .scale-px {
+      font-size: 9.5px;
+      color: #6B7280;
+      direction: ltr;
+    }
+
+    /* Interactive Surface Lab */
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .seg {
+      display: inline-flex;
+      gap: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 999px;
+    }
+
+    .seg button {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .seg button.active {
+      background: var(--accent);
+      color: #0E1014;
+    }
+
+    .slider-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      min-width: 260px;
+      max-width: 460px;
+    }
+
+    .slider-group input[type='range'] {
+      flex: 1;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .tier-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tier-pill {
+      background: var(--bg);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-family: inherit;
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+
+    .tier-pill.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .surfaces-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .surface-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .surface-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* 1. Home Proof Card Mock */
+    .home-proof {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .mini-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 11px);
+      grid-template-rows: repeat(7, 11px);
+      gap: 3px;
+    }
+
+    .mini-tile {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+
+    .mini-tile.on {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .mini-tile.today {
+      border: 1.5px solid var(--accent);
+    }
+
+    .v-div {
+      width: 1px;
+      background: var(--border);
+    }
+
+    .home-metrics {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .m-label { font-size: 11px; color: var(--muted); }
+    .m-row { display: flex; align-items: center; gap: 6px; }
+    .m-val { font-size: 16px; font-weight: 600; }
+    .m-sub { font-size: 11px; color: var(--muted); }
+
+    /* 2. Rooznegar Glow Card Mock (with tier warmth) */
+    .rooz-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .rooz-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: relative;
+      overflow: hidden;
+      transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .rooz-card.warmth-unlit,
+    .rooz-card.warmth-spark {
+      background: var(--surface);
+      border-color: var(--border);
+    }
+
+    .rooz-card.warmth-warm {
+      background: radial-gradient(120% 90% at 85% 0%, rgba(242, 169, 59, 0.08), transparent 65%), var(--surface);
+      border-color: rgba(242, 169, 59, 0.26);
+    }
+
+    .rooz-card.warmth-glowing {
+      background: radial-gradient(130% 100% at 85% 0%, rgba(255, 195, 92, 0.14), transparent 70%), var(--surface);
+      border-color: rgba(255, 195, 92, 0.42);
+    }
+
+    .rooz-card.warmth-radiant {
+      background: radial-gradient(140% 110% at 85% 0%, rgba(255, 224, 138, 0.20), rgba(242, 169, 59, 0.05) 55%, transparent 80%), var(--surface);
+      border-color: rgba(255, 219, 133, 0.58);
+      box-shadow: 0 0 24px rgba(242, 169, 59, 0.10);
+    }
+
+    .rooz-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .q-icon {
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .rooz-val-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .rooz-val {
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    /* 3. Widget 4x2 Mock */
+    .widget-4x2 {
+      background: #14171E;
+      border: 1px solid #2A303C;
+      border-radius: 20px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-width: 340px;
+    }
+
+    .widget-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #232833;
+    }
+
+    .widget-slit-h {
+      width: 42px;
+      height: 4px;
+      border-radius: 99px;
+      background: linear-gradient(270deg, #FFDB85, #F2A93B);
+      box-shadow: 0 0 10px rgba(242, 169, 59, 0.45);
+    }
+
+    .widget-body {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .widget-stats {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .widget-grid-4x7 {
+      display: grid;
+      grid-template-columns: repeat(4, 10px);
+      grid-template-rows: repeat(7, 10px);
+      gap: 3px;
+    }
+
+    .w-tile {
+      width: 10px;
+      height: 10px;
+      border-radius: 2.5px;
+      background: #0E1014;
+      border: 1px solid #252A34;
+    }
+
+    .w-tile.on {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    /* 4. Share Card 4:5 Mini Mock */
+    .share-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      max-width: 300px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .share-card.warmth-warm {
+      background: radial-gradient(90% 45% at 50% 18%, rgba(242, 169, 59, 0.11), transparent 72%), var(--bg);
+    }
+    .share-card.warmth-glowing {
+      background: radial-gradient(95% 50% at 50% 18%, rgba(255, 195, 92, 0.16), transparent 74%), var(--bg);
+    }
+    .share-card.warmth-radiant {
+      background: radial-gradient(100% 55% at 50% 18%, rgba(255, 224, 138, 0.22), transparent 76%), var(--bg);
+      border-color: rgba(255, 219, 133, 0.35);
+    }
+
+    .share-milestone {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      background: rgba(242, 169, 59, 0.12);
+      border: 1px solid rgba(242, 169, 59, 0.28);
+      padding: 3px 12px;
+      border-radius: 999px;
+    }
+
+    .share-stats {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: rgba(24, 27, 34, 0.8);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .share-footer {
+      font-size: 11px;
+      color: var(--muted);
+      padding-top: 6px;
+      border-top: 1px solid #1C2029;
+      width: 100%;
+    }
+
+    @media (max-width: 960px) {
+      .study-row { grid-template-columns: 1fr; }
+      .study-meta { border-left: none; border-bottom: 1px solid var(--border); padding-left: 0; padding-bottom: 10px; }
+      .surfaces-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="kicker">
+        <span class="slit-mini"></span>
+        <span>روزنه v1.4.0 · مطالعهٔ بصری پیش از پیاده‌سازی</span>
+      </div>
+      <h1>بازطراحی نشانِ «فروغ» — سه مسیر شمسهٔ ایرانی</h1>
+      <p class="lead">
+        هر سه مسیر از فرمول نیمه‌عمر ۸ روزه و ۵ سطح ثابت پیروی می‌کنند، اما به‌جای یک دایرهٔ ساده، با پیشرفت «فروغ» شکل هندسی نشان (Silhouette) تکامل پیدا می‌کند تا در سایز کوچکِ ۱۸ پیکسلِ خانه/ویجت خوانا و در سایز بزرگِ روزنگار و قابِ روزنه باشکوه باشد. هر مسیر با Android VectorDrawable کاملاً سازگار است.
+      </p>
+    </header>
+
+    <section class="panel">
+      <h2>۱. مقایسهٔ مستقیم ۵ سطح در سه اندازه (۱۸px · ۳۲px · ۵۶px)</h2>
+      <div class="matrix" id="matrix"></div>
+    </section>
+
+    <section class="panel">
+      <h2>۲. آزمایش زنده روی ۴ سطح واقعیِ روزنه</h2>
+      <div class="controls-bar">
+        <div class="seg" id="study-selector"></div>
+        <div class="slider-group">
+          <span style="font-size:12.5px;color:var(--muted);">فروغ:</span>
+          <input id="glow-slider" type="range" min="0" max="100" value="94" />
+          <strong id="slider-readout" style="min-width:94px;font-size:13px;color:var(--accent);">۹۴٪ · تابان</strong>
+        </div>
+        <div class="tier-pills" id="tier-pills"></div>
+      </div>
+
+      <div class="surfaces-grid">
+        <!-- Surface 1: HomeProofCard -->
+        <div class="surface-box">
+          <div class="surface-title">
+            <span>صفحهٔ خانه (HomeProofCard · آرام و کم‌حاشیه)</span>
+            <span dir="ltr">18px</span>
+          </div>
+          <div class="home-proof">
+            <div class="mini-grid" id="home-mini-grid"></div>
+            <div class="v-div"></div>
+            <div class="home-metrics">
+              <div>
+                <div class="m-label">فروغ</div>
+                <div class="m-row">
+                  <span id="home-emblem"></span>
+                  <span class="m-val" id="home-pct">۹۴٪</span>
+                </div>
+                <div class="m-sub" id="home-tier">تابان</div>
+              </div>
+              <div>
+                <div class="m-label">روند سالانه</div>
+                <div class="m-val">۳۲۹ ساعت در سال</div>
+                <div class="m-sub">۲۷ از ۳۰ روز گذشته</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Surface 2: Rooznegar Glow Card -->
+        <div class="surface-box">
+          <div class="surface-title">
+            <span>روزنگار (گرمای پلکانی کارت + نشانهٔ ۳۶px + دکمهٔ راهنما)</span>
+            <span dir="ltr">36px</span>
+          </div>
+          <div class="rooz-row">
+            <div class="rooz-card" id="rooz-glow-card">
+              <div class="rooz-card-top">
+                <span class="m-label">فروغ</span>
+                <span class="q-icon">؟</span>
+              </div>
+              <div class="rooz-val-row">
+                <span id="rooz-emblem"></span>
+                <span class="rooz-val" id="rooz-pct">۹۴٪</span>
+              </div>
+              <span class="m-sub" id="rooz-tier">تابان</span>
+            </div>
+            <div class="rooz-card">
+              <div class="rooz-card-top">
+                <span class="m-label">مجموعِ تو</span>
+              </div>
+              <div class="rooz-val" style="color:var(--accent);margin-top:6px;">۶۴ ساعت</div>
+              <span class="m-sub">از ۱۴ مهر ۱۴۰۵</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Surface 3: Widget 4x2 -->
+        <div class="surface-box">
+          <div class="surface-title">
+            <span>ویجت اندروید ۴×۲ (نمای روزنگار ۴×۷ + آمار)</span>
+            <span dir="ltr">22dp</span>
+          </div>
+          <div class="widget-4x2">
+            <div class="widget-top">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <div class="widget-slit-h"></div>
+                <strong style="font-size:13.5px;">روزنهٔ امروزت روشن شد</strong>
+              </div>
+              <span style="font-size:11px;color:var(--muted);">۳۲۹ ساعت/سال</span>
+            </div>
+            <div class="widget-body">
+              <div class="widget-stats">
+                <div class="m-row">
+                  <span id="widget-emblem"></span>
+                  <strong style="font-size:14px;" id="widget-glow">فروغ ۹۴٪</strong>
+                </div>
+                <div style="font-size:12px;color:var(--muted);" id="widget-tier">سطح تابان · ۶۴ ساعت</div>
+                <div style="font-size:11px;color:#6B7280;">لمس برای باز کردن روزنگار ←</div>
+              </div>
+              <div class="widget-grid-4x7" id="widget-grid"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Surface 4: Share Card -->
+        <div class="surface-box">
+          <div class="surface-title">
+            <span>قابِ روزنه (۴:۵ · نمای قهرمانِ نشان)</span>
+            <span dir="ltr">56px</span>
+          </div>
+          <div class="share-card" id="share-card">
+            <div class="slit-mini" style="width:56px;height:3.5px;"></div>
+            <div class="share-milestone" id="share-badge">۳۰ روز روشن</div>
+            <div id="share-emblem" style="margin:2px 0;"></div>
+            <div>
+              <div style="font-size:26px;font-weight:700;line-height:1.15;" id="share-pct">۹۴٪</div>
+              <div style="font-size:12.5px;color:var(--accent);font-weight:600;" id="share-tier">فروغِ تابان</div>
+            </div>
+            <div class="share-stats">
+              <div>
+                <div class="m-label">مجموعِ تو</div>
+                <div style="font-weight:700;font-size:15px;">۳۰ ساعت</div>
+              </div>
+              <div>
+                <div class="m-label">روند سالانه</div>
+                <div style="font-weight:700;font-size:15px;">۳۲۹ ساعت</div>
+              </div>
+            </div>
+            <div class="share-footer">روزنه · یک ساعت برای خودت</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const FA_DIGITS = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
+    const toFa = n => String(n).replace(/\d/g, d => FA_DIGITS[Number(d)]);
+
+    const TIERS = [
+      { key: 'unlit',   name: 'خاموش',  range: '۰٪',       sample: 0 },
+      { key: 'spark',   name: 'سوسو',   range: '۱–۲۹٪',    sample: 16 },
+      { key: 'warm',    name: 'گرم',    range: '۳۰–۶۴٪',   sample: 48 },
+      { key: 'glowing', name: 'فروزان', range: '۶۵–۸۹٪',   sample: 78 },
+      { key: 'radiant', name: 'تابان',  range: '۹۰–۱۰۰٪',  sample: 96 },
+    ];
+
+    function tierFor(pct) {
+      if (pct >= 90) return TIERS[4];
+      if (pct >= 65) return TIERS[3];
+      if (pct >= 30) return TIERS[2];
+      if (pct > 0)   return TIERS[1];
+      return TIERS[0];
+    }
+
+    // Geometry helper: N-pointed star polygon centered at (24,24) in 48x48 viewBox
+    function starPoints(cx, cy, spikes, outerR, innerR, rotDeg = -90) {
+      const pts = [];
+      const step = Math.PI / spikes;
+      let angle = (rotDeg * Math.PI) / 180;
+      for (let i = 0; i < spikes * 2; i++) {
+        const r = i % 2 === 0 ? outerR : innerR;
+        pts.push(`${(cx + Math.cos(angle) * r).toFixed(2)},${(cy + Math.sin(angle) * r).toFixed(2)}`);
+        angle += step;
+      }
+      return pts.join(' ');
+    }
+
+    // Curved Shamseh petal ring path (N pointed curved petals)
+    function petalRingPath(cx, cy, count, outerR, innerR, rotDeg = -90, spread = 0.42) {
+      let d = '';
+      const step = (Math.PI * 2) / count;
+      const base = (rotDeg * Math.PI) / 180;
+      for (let i = 0; i < count; i++) {
+        const a = base + i * step;
+        const aPrev = a - step * 0.5;
+        const aNext = a + step * 0.5;
+        const x1 = cx + Math.cos(aPrev) * innerR;
+        const y1 = cy + Math.sin(aPrev) * innerR;
+        const xt = cx + Math.cos(a) * outerR;
+        const yt = cy + Math.sin(a) * outerR;
+        const x2 = cx + Math.cos(aNext) * innerR;
+        const y2 = cy + Math.sin(aNext) * innerR;
+        const c1x = cx + Math.cos(a - step * spread) * (outerR * 0.78);
+        const c1y = cy + Math.sin(a - step * spread) * (outerR * 0.78);
+        const c2x = cx + Math.cos(a + step * spread) * (outerR * 0.78);
+        const c2y = cy + Math.sin(a + step * spread) * (outerR * 0.78);
+        if (i === 0) d += `M ${x1.toFixed(2)} ${y1.toFixed(2)} `;
+        d += `Q ${c1x.toFixed(2)} ${c1y.toFixed(2)} ${xt.toFixed(2)} ${yt.toFixed(2)} `;
+        d += `Q ${c2x.toFixed(2)} ${c2y.toFixed(2)} ${x2.toFixed(2)} ${y2.toFixed(2)} `;
+      }
+      return d + 'Z';
+    }
+
+    // Regular polygon
+    function regularPoly(cx, cy, sides, r, rotDeg = -90) {
+      const pts = [];
+      for (let i = 0; i < sides; i++) {
+        const a = ((rotDeg + (360 / sides) * i) * Math.PI) / 180;
+        pts.push(`${(cx + Math.cos(a) * r).toFixed(2)},${(cy + Math.sin(a) * r).toFixed(2)}`);
+      }
+      return pts.join(' ');
+    }
+
+    function renderStudyA(tier, size) {
+      // Study A: Architectural Girih Shamseh (شمسهٔ گره‌چینی)
+      let inner = '';
+      if (tier === 'unlit') {
+        inner = `
+          <polygon points="${regularPoly(24,24,8,12,22.5)}" fill="none" stroke="#8A909E" stroke-opacity="0.48" stroke-width="2.4" stroke-linejoin="round" />
+          <circle cx="24" cy="24" r="2.2" fill="#8A909E" fill-opacity="0.35" />
+        `;
+      } else if (tier === 'spark') {
+        inner = `
+          <circle cx="24" cy="24" r="14" fill="#F2A93B" fill-opacity="0.08" />
+          <polygon points="${regularPoly(24,24,8,13.5,22.5)}" fill="none" stroke="#BD8036" stroke-opacity="0.35" stroke-width="1.6" />
+          <polygon points="${starPoints(24,24,4,10.5,4.2)}" fill="#C98334" />
+          <circle cx="24" cy="24" r="2.8" fill="#F2B863" />
+        `;
+      } else if (tier === 'warm') {
+        inner = `
+          <circle cx="24" cy="24" r="17" fill="#F2A93B" fill-opacity="0.14" />
+          <polygon points="${starPoints(24,24,4,15.5,6.2)}" fill="#F2A93B" />
+          <polygon points="${regularPoly(24,24,4,7.4,45)}" fill="#FFD17A" fill-opacity="0.88" />
+          <circle cx="24" cy="24" r="3.4" fill="#FFF0C4" />
+        `;
+      } else if (tier === 'glowing') {
+        inner = `
+          <circle cx="24" cy="24" r="20.5" fill="#F2A93B" fill-opacity="0.16" />
+          <circle cx="24" cy="24" r="15.5" fill="#F2A93B" fill-opacity="0.22" />
+          <polygon points="${starPoints(24,24,8,18.5,9.4,-90)}" fill="#E59528" />
+          <polygon points="${starPoints(24,24,8,15.2,7.2,-67.5)}" fill="#FFC55E" />
+          <polygon points="${regularPoly(24,24,8,6.8,22.5)}" fill="#FFE7A8" />
+          <circle cx="24" cy="24" r="3.6" fill="#FFF8E1" />
+        `;
+      } else {
+        // radiant: Crowned Persian 8+8 Girih Shamseh
+        const dots = Array.from({length: 8}, (_, i) => {
+          const a = ((i * 45 + 22.5) * Math.PI) / 180;
+          return `<circle cx="${(24 + Math.cos(a)*20.5).toFixed(2)}" cy="${(24 + Math.sin(a)*20.5).toFixed(2)}" r="1.45" fill="#FFE299" fill-opacity="0.9" />`;
+        }).join('');
+        inner = `
+          <circle cx="24" cy="24" r="23" fill="#F2A93B" fill-opacity="0.14" />
+          <circle cx="24" cy="24" r="18.5" fill="#FFC35C" fill-opacity="0.24" />
+          <circle cx="24" cy="24" r="20.5" fill="none" stroke="#FFD97D" stroke-opacity="0.32" stroke-width="1.2" />
+          ${dots}
+          <polygon points="${starPoints(24,24,8,21.5,10.8,-90)}" fill="#EB9B2A" />
+          <polygon points="${starPoints(24,24,8,17.2,8.6,-67.5)}" fill="#FFD26A" />
+          <polygon points="${starPoints(24,24,8,11.6,6.4,-90)}" fill="#FFF0BD" />
+          <circle cx="24" cy="24" r="4.6" fill="#FFFBF0" />
+        `;
+      }
+      return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" aria-hidden="true">${inner}</svg>`;
+    }
+
+    function renderStudyB(tier, size) {
+      // Study B: Precision Solar Astrolabe (خورشیدِ عدسی)
+      let inner = '';
+      if (tier === 'unlit') {
+        inner = `
+          <circle cx="24" cy="24" r="11.5" fill="none" stroke="#8A909E" stroke-opacity="0.48" stroke-width="2.4" stroke-dasharray="5 3.5" />
+          <circle cx="24" cy="24" r="2.2" fill="#8A909E" fill-opacity="0.35" />
+        `;
+      } else if (tier === 'spark') {
+        inner = `
+          <circle cx="24" cy="24" r="13.5" fill="#F2A93B" fill-opacity="0.09" />
+          <line x1="24" y1="12" x2="24" y2="36" stroke="#C98334" stroke-width="2.2" stroke-linecap="round" stroke-opacity="0.7" />
+          <line x1="12" y1="24" x2="36" y2="24" stroke="#C98334" stroke-width="2.2" stroke-linecap="round" stroke-opacity="0.7" />
+          <circle cx="24" cy="24" r="5.5" fill="#C98334" />
+          <circle cx="24" cy="24" r="2.6" fill="#F5C06B" />
+        `;
+      } else if (tier === 'warm') {
+        inner = `
+          <circle cx="24" cy="24" r="17" fill="#F2A93B" fill-opacity="0.14" />
+          <circle cx="24" cy="24" r="11.5" fill="none" stroke="#F2A93B" stroke-opacity="0.55" stroke-width="1.8" />
+          <polygon points="${starPoints(24,24,4,17,4.2)}" fill="#F2A93B" />
+          <circle cx="24" cy="24" r="6.2" fill="#F7B84E" />
+          <circle cx="24" cy="24" r="3" fill="#FFF0C4" />
+        `;
+      } else if (tier === 'glowing') {
+        inner = `
+          <circle cx="24" cy="24" r="20.5" fill="#F2A93B" fill-opacity="0.16" />
+          <circle cx="24" cy="24" r="13.5" fill="none" stroke="#FFC35C" stroke-opacity="0.6" stroke-width="1.8" />
+          <polygon points="${starPoints(24,24,4,16,3.8,45)}" fill="#E09128" />
+          <polygon points="${starPoints(24,24,4,20,4.8,-90)}" fill="#FFC55E" />
+          <circle cx="24" cy="24" r="7.2" fill="#FFD97D" />
+          <circle cx="24" cy="24" r="3.8" fill="#FFF8E1" />
+        `;
+      } else {
+        // radiant: 12-ray Solar Astrolabe
+        inner = `
+          <circle cx="24" cy="24" r="23" fill="#F2A93B" fill-opacity="0.15" />
+          <circle cx="24" cy="24" r="18" fill="#FFC35C" fill-opacity="0.22" />
+          <circle cx="24" cy="24" r="15.5" fill="none" stroke="#FFE08A" stroke-opacity="0.72" stroke-width="1.6" />
+          <circle cx="24" cy="24" r="11.2" fill="none" stroke="#FFF1C2" stroke-opacity="0.55" stroke-width="1.2" />
+          <polygon points="${starPoints(24,24,12,18.5,9.5,-75)}" fill="#EC9D2B" />
+          <polygon points="${starPoints(24,24,4,22.8,5.4,-90)}" fill="#FFD978" />
+          <circle cx="24" cy="24" r="8.2" fill="#FFE8A3" />
+          <circle cx="24" cy="24" r="4.8" fill="#FFFDF5" />
+        `;
+      }
+      return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" aria-hidden="true">${inner}</svg>`;
+    }
+
+    function renderStudyC(tier, size) {
+      // Study C: Illuminated Petaled Shamseh (شمسهٔ گُلبرگی / تذهیب)
+      let inner = '';
+      if (tier === 'unlit') {
+        const ticks = [0,90,180,270].map(deg => {
+          const a = deg * Math.PI / 180;
+          return `<circle cx="${(24 + Math.cos(a)*14).toFixed(2)}" cy="${(24 + Math.sin(a)*14).toFixed(2)}" r="1.4" fill="#8A909E" fill-opacity="0.4" />`;
+        }).join('');
+        inner = `
+          <circle cx="24" cy="24" r="10.5" fill="none" stroke="#8A909E" stroke-opacity="0.5" stroke-width="2.3" />
+          ${ticks}
+        `;
+      } else if (tier === 'spark') {
+        inner = `
+          <circle cx="24" cy="24" r="14" fill="#F2A93B" fill-opacity="0.09" />
+          <path d="${petalRingPath(24,24,4,11.5,4.8,-90,0.44)}" fill="#C98334" />
+          <circle cx="24" cy="24" r="3.2" fill="#F5C06B" />
+        `;
+      } else if (tier === 'warm') {
+        inner = `
+          <circle cx="24" cy="24" r="17.5" fill="#F2A93B" fill-opacity="0.15" />
+          <path d="${petalRingPath(24,24,4,16.5,6.5,-90,0.46)}" fill="#F2A93B" />
+          <path d="${petalRingPath(24,24,4,10.5,4.6,-45,0.42)}" fill="#FFD17A" fill-opacity="0.85" />
+          <circle cx="24" cy="24" r="3.8" fill="#FFF1C7" />
+        `;
+      } else if (tier === 'glowing') {
+        inner = `
+          <circle cx="24" cy="24" r="20.5" fill="#F2A93B" fill-opacity="0.16" />
+          <path d="${petalRingPath(24,24,8,19.2,9.8,-90,0.45)}" fill="#E59528" />
+          <path d="${petalRingPath(24,24,8,14.8,7.4,-67.5,0.42)}" fill="#FFC863" />
+          <circle cx="24" cy="24" r="6.4" fill="#FFE7A6" />
+          <circle cx="24" cy="24" r="3.4" fill="#FFF9E6" />
+        `;
+      } else {
+        // radiant: 12-petal Illuminated Shamseh medallion
+        const beads = Array.from({length: 12}, (_, i) => {
+          const a = ((i * 30 + 15) * Math.PI) / 180;
+          return `<circle cx="${(24 + Math.cos(a)*21.2).toFixed(2)}" cy="${(24 + Math.sin(a)*21.2).toFixed(2)}" r="1.25" fill="#FFE6A3" fill-opacity="0.92" />`;
+        }).join('');
+        inner = `
+          <circle cx="24" cy="24" r="23" fill="#F2A93B" fill-opacity="0.16" />
+          <circle cx="24" cy="24" r="18.5" fill="#FFC35C" fill-opacity="0.25" />
+          ${beads}
+          <path d="${petalRingPath(24,24,12,21.2,12.2,-90,0.46)}" fill="#EB9B2A" />
+          <path d="${petalRingPath(24,24,12,16.4,9.2,-75,0.43)}" fill="#FFD673" />
+          <circle cx="24" cy="24" r="8.2" fill="#FFF0BD" />
+          <circle cx="24" cy="24" r="4.6" fill="#FFFDF5" />
+        `;
+      }
+      return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" aria-hidden="true">${inner}</svg>`;
+    }
+
+    function renderBaseline(tier, size) {
+      // Current v1.3 GlowOrb for side-by-side comparison
+      const w = {
+        spark:   { core: '#BD8036', r: 16, op: 0.12 },
+        warm:    { core: '#F2A93B', r: 18.6, op: 0.20 },
+        glowing: { core: '#FFC35C', r: 21.3, op: 0.28 },
+        radiant: { core: '#FFDB85', r: 24, op: 0.38 },
+      }[tier];
+      const inner = w ? `
+        <circle cx="24" cy="24" r="${w.r}" fill="#F2A93B" opacity="${(w.op/3).toFixed(2)}" />
+        <circle cx="24" cy="24" r="${(w.r - 4).toFixed(1)}" fill="#F2A93B" opacity="${w.op}" />
+        <circle cx="24" cy="24" r="10.6" fill="${w.core}" />
+      ` : `
+        <circle cx="24" cy="24" r="10.6" fill="none" stroke="#8A909E" stroke-opacity="0.55" stroke-width="3.6" />
+      `;
+      return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" aria-hidden="true">${inner}</svg>`;
+    }
+
+    const STUDIES = [
+      {
+        id: 'A',
+        name: 'مسیر الف · شمسهٔ گره‌چینی',
+        tag: 'پیشنهادی',
+        desc: 'الهام از هندسهٔ معماری و شمسهٔ هشت‌پر ایرانی؛ از هشت‌ضلعی خاموش تا تاجِ دو‌لایهٔ تابان. تیز، متمایز در ۱۸px و بسیار اصیل.',
+        render: renderStudyA,
+      },
+      {
+        id: 'B',
+        name: 'مسیر ب · خورشیدِ عدسی',
+        tag: 'مدرن / دقیق',
+        desc: 'الهام از اسطرلاب و عدسی v1.3؛ خطوط شعاعی تیز با حلقه‌های مداری که در «تابان» به خورشید ۱۲‌پر می‌رسد.',
+        render: renderStudyB,
+      },
+      {
+        id: 'C',
+        name: 'مسیر ج · شمسهٔ گُلبرگی',
+        tag: 'تذهیب / شاعرانه',
+        desc: 'گلبرگ‌های منحنی و نرم الهام‌گرفته از شمسهٔ تذهیب ایرانی؛ از ۴ گلبرگِ سوسو تا شمسهٔ ۱۲‌گلبرگِ زرین.',
+        render: renderStudyC,
+      },
+      {
+        id: 'V13',
+        name: 'نسخهٔ فعلی (v1.3)',
+        tag: 'مبنا',
+        baseline: true,
+        desc: 'دایرهٔ سادهٔ فعلی برای مقایسه — تفاوت بین سطوح در سایز کوچک به‌سختی دیده می‌شود.',
+        render: renderBaseline,
+      },
+    ];
+
+    let activeStudy = 'A';
+    let activePct = 94;
+
+    function buildMatrix() {
+      const container = document.getElementById('matrix');
+      container.innerHTML = STUDIES.map(s => `
+        <div class="study-row ${s.id === activeStudy ? 'is-selected' : ''}" data-study="${s.id}">
+          <div class="study-meta">
+            <div class="study-badge">
+              <span>${s.name}</span>
+              <span class="study-tag ${s.baseline ? 'baseline' : ''}">${s.tag}</span>
+            </div>
+            <p class="study-desc">${s.desc}</p>
+            <button class="select-btn" type="button" data-pick="${s.id}">
+              ${s.id === activeStudy ? 'در حال پیش‌نمایش' : 'نمایش روی سطوح'}
+            </button>
+          </div>
+          ${TIERS.map(t => `
+            <div class="tier-cell">
+              <div class="tier-head">
+                <span class="tier-name">${t.name}</span>
+                <span class="tier-range">${t.range}</span>
+              </div>
+              <div class="scale-strip">
+                <div class="scale-item">
+                  ${s.render(t.key, 18)}
+                  <span class="scale-px">18px</span>
+                </div>
+                <div class="scale-item">
+                  ${s.render(t.key, 32)}
+                  <span class="scale-px">32px</span>
+                </div>
+                <div class="scale-item">
+                  ${s.render(t.key, 52)}
+                  <span class="scale-px">52px</span>
+                </div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `).join('');
+
+      container.querySelectorAll('[data-pick]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeStudy = btn.getAttribute('data-pick');
+          syncAll();
+        });
+      });
+    }
+
+    function buildControls() {
+      const seg = document.getElementById('study-selector');
+      seg.innerHTML = STUDIES.map(s => `
+        <button type="button" data-study-btn="${s.id}" class="${s.id === activeStudy ? 'active' : ''}">
+          ${s.id === 'V13' ? 'فعلی v1.3' : s.name.split('·')[0].trim()}
+        </button>
+      `).join('');
+      seg.querySelectorAll('button').forEach(b => {
+        b.addEventListener('click', () => {
+          activeStudy = b.getAttribute('data-study-btn');
+          syncAll();
+        });
+      });
+
+      const pills = document.getElementById('tier-pills');
+      pills.innerHTML = TIERS.map(t => `
+        <button type="button" class="tier-pill" data-tier-val="${t.sample}">${t.name}</button>
+      `).join('');
+      pills.querySelectorAll('button').forEach(b => {
+        b.addEventListener('click', () => {
+          activePct = Number(b.getAttribute('data-tier-val'));
+          document.getElementById('glow-slider').value = String(activePct);
+          syncSurfaces();
+        });
+      });
+
+      document.getElementById('glow-slider').addEventListener('input', e => {
+        activePct = Number(e.target.value);
+        syncSurfaces();
+      });
+    }
+
+    function buildStaticGrids() {
+      const pattern = [1,1,0,1,1,1,1, 1,1,1,1,0,1,1, 1,0,1,1,1,1,1, 1,1,1,0,1,1,1, 1,1,1,1,1,0,2];
+      document.getElementById('home-mini-grid').innerHTML = pattern.map(v =>
+        `<div class="mini-tile ${v === 1 ? 'on' : v === 2 ? 'today' : ''}"></div>`
+      ).join('');
+      document.getElementById('widget-grid').innerHTML = pattern.slice(7).map(v =>
+        `<div class="w-tile ${v === 1 ? 'on' : ''}"></div>`
+      ).join('');
+    }
+
+    function syncSurfaces() {
+      const study = STUDIES.find(s => s.id === activeStudy);
+      const tier = tierFor(activePct);
+      const pctFa = `${toFa(activePct)}٪`;
+
+      document.getElementById('slider-readout').textContent = `${pctFa} · ${tier.name}`;
+
+      document.querySelectorAll('.tier-pill').forEach(b => {
+        const t = tierFor(Number(b.getAttribute('data-tier-val')));
+        b.classList.toggle('active', t.key === tier.key);
+      });
+
+      // HomeProofCard
+      document.getElementById('home-emblem').innerHTML = study.render(tier.key, 18);
+      document.getElementById('home-pct').textContent = pctFa;
+      document.getElementById('home-tier').textContent = tier.name;
+
+      // Rooznegar card + warmth
+      const roozCard = document.getElementById('rooz-glow-card');
+      roozCard.className = `rooz-card warmth-${tier.key}`;
+      document.getElementById('rooz-emblem').innerHTML = study.render(tier.key, 36);
+      document.getElementById('rooz-pct').textContent = pctFa;
+      document.getElementById('rooz-tier').textContent = tier.name;
+
+      // Widget 4x2
+      document.getElementById('widget-emblem').innerHTML = study.render(tier.key, 22);
+      document.getElementById('widget-glow').textContent = `فروغ ${pctFa}`;
+      document.getElementById('widget-tier').textContent = `سطح ${tier.name} · ۶۴ ساعت`;
+
+      // Share Card
+      const shareCard = document.getElementById('share-card');
+      shareCard.className = `share-card warmth-${tier.key}`;
+      document.getElementById('share-emblem').innerHTML = study.render(tier.key, 58);
+      document.getElementById('share-pct').textContent = pctFa;
+      document.getElementById('share-tier').textContent = `فروغِ ${tier.name}`;
+      document.getElementById('share-badge').textContent =
+        tier.key === 'radiant' ? '۳۰ روز روشن · فروغ تابان' : '۳۰ روز روشن';
+    }
+
+    function syncAll() {
+      buildMatrix();
+      document.querySelectorAll('[data-study-btn]').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-study-btn') === activeStudy);
+      });
+      syncSurfaces();
+    }
+
+    buildStaticGrids();
+    buildControls();
+    syncAll();
+  </script>
+</body>
+</html>

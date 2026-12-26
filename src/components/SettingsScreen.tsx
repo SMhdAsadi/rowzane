@@ -391,7 +391,7 @@ export function SettingsScreen({
           >
             <SettingsIcon kind="info" />
             <View style={styles.rowCopy}>
-              <Text style={styles.rowTitle}>{FA.welcome.rulesTitle}</Text>
+              <Text style={styles.rowTitle}>{FA.guide.title}</Text>
               <Text style={styles.detail}>{FA.settings.rulesDescription}</Text>
             </View>
             <Svg width={16} height={16} viewBox="0 0 16 16" accessible={false}>

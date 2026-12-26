@@ -21,8 +21,38 @@ object TimerNotifications {
   const val COMPLETE_CHANNEL_ID = "rowzane_timer_complete"
   const val ONGOING_NOTIFICATION_ID = 1001
   const val COMPLETE_NOTIFICATION_ID = 1002
+  const val DAILY_HOUR_MINUTES = 60
+  const val DAILY_HOUR_MS = DAILY_HOUR_MINUTES * 60_000L
+  const val AMBER_ACCENT_COLOR = 0xFFF2A93B.toInt()
   private const val PAUSE_REQUEST_CODE = 1003
+  private const val MINUTE_MS = 60_000L
+  private const val PROGRESS_TICK_BUFFER_MS = 250L
   val COMPLETION_VIBRATION_PATTERN = longArrayOf(0L, 120L, 140L, 180L)
+
+  fun computeOngoingProgressMinutes(
+    endTimestampMs: Long,
+    nowMs: Long = System.currentTimeMillis(),
+  ): Int {
+    val remainingMs = (endTimestampMs - nowMs).coerceIn(0L, DAILY_HOUR_MS)
+    val elapsedMs = DAILY_HOUR_MS - remainingMs
+    return (elapsedMs / MINUTE_MS).toInt().coerceIn(0, DAILY_HOUR_MINUTES - 1)
+  }
+
+  fun nextProgressDelayMs(
+    endTimestampMs: Long,
+    nowMs: Long = System.currentTimeMillis(),
+  ): Long? {
+    val remainingMs = endTimestampMs - nowMs
+    if (remainingMs <= 0L) return null
+    val currentMinutes = computeOngoingProgressMinutes(endTimestampMs, nowMs)
+    if (currentMinutes >= DAILY_HOUR_MINUTES - 1) return null
+
+    val clampedRemainingMs = remainingMs.coerceAtMost(DAILY_HOUR_MS)
+    val elapsedMs = DAILY_HOUR_MS - clampedRemainingMs
+    val nextMinuteElapsedMs = (currentMinutes + 1L) * MINUTE_MS
+    val delayMs = (nextMinuteElapsedMs - elapsedMs) + PROGRESS_TICK_BUFFER_MS
+    return if (delayMs >= remainingMs) null else delayMs.coerceAtLeast(1_000L)
+  }
 
   fun completionSoundUri(context: Context): Uri =
     Uri.parse("${ContentResolver.SCHEME_ANDROID_RESOURCE}://${context.packageName}/${R.raw.santur}")
@@ -92,10 +122,13 @@ object TimerNotifications {
   fun buildOngoingNotification(
     context: Context,
     endTimestampMs: Long,
+    nowMs: Long = System.currentTimeMillis(),
   ): Notification {
     ensureChannels(context)
+    val progressMinutes = computeOngoingProgressMinutes(endTimestampMs, nowMs)
     return NotificationCompat.Builder(context, ONGOING_CHANNEL_ID)
       .setSmallIcon(R.drawable.ic_timer_notification)
+      .setColor(AMBER_ACCENT_COLOR)
       .setContentTitle("روزنه روشن است")
       .setContentText("یک ساعت برای خودت")
       .setOngoing(true)
@@ -105,11 +138,32 @@ object TimerNotifications {
       .setChronometerCountDown(true)
       .setWhen(endTimestampMs)
       .setShowWhen(true)
+      .setProgress(DAILY_HOUR_MINUTES, progressMinutes, false)
       .setCategory(NotificationCompat.CATEGORY_PROGRESS)
       .setPriority(NotificationCompat.PRIORITY_LOW)
       .setContentIntent(createOpenAppIntent(context))
       .addAction(0, "درنگ", createPauseActionIntent(context))
       .build()
+  }
+
+  fun updateOngoingNotification(
+    context: Context,
+    endTimestampMs: Long,
+    nowMs: Long = System.currentTimeMillis(),
+  ) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+      val granted = ContextCompat.checkSelfPermission(
+        context,
+        Manifest.permission.POST_NOTIFICATIONS,
+      ) == PackageManager.PERMISSION_GRANTED
+      if (!granted) return
+    }
+    try {
+      NotificationManagerCompat.from(context)
+        .notify(ONGOING_NOTIFICATION_ID, buildOngoingNotification(context, endTimestampMs, nowMs))
+    } catch (_: SecurityException) {
+      // Degrade gracefully when notification permission is revoked.
+    }
   }
 
   fun postCompletionNotification(context: Context) {

@@ -40,6 +40,7 @@ describe('Ticket 02: First-Launch Welcome Screen and 1.0.0 Upgrade Detection', (
       expect(getTextContent(findByTestId(root, 'welcome-rule-1'))).toContain(
         'فروغ',
       );
+      expect(findByTestId(root, 'welcome-glow-emblem')).toBeDefined();
       expect(getTextContent(findByTestId(root, 'welcome-rule-2'))).toContain(
         '۴ بامداد',
       );

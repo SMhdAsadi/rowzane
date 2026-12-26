@@ -2,12 +2,17 @@ import { AppState, PermissionsAndroid, Platform } from 'react-native';
 import { version } from '../../package.json';
 import { KeyValueStorage, createMmkvStorage } from '../storage/mmkv';
 import { BackupAdapter, nativeBackup } from './backupModule';
+import { ShareCardAdapter, nativeShareCard } from './shareCardModule';
 import {
   NativeTimerAdapter,
   createNativeTimerAdapter,
   getRowzaneNativeModule,
 } from './timerModule';
-import { subscribeOpenHome, WidgetAdapter } from './widget';
+import {
+  subscribeOpenHome,
+  subscribeOpenRooznegar,
+  WidgetAdapter,
+} from './widget';
 
 export interface ClockAdapter {
   nowMs(): number;
@@ -38,6 +43,7 @@ export interface PlatformEnv {
   widget: WidgetAdapter;
   permissions: PermissionsAdapter;
   backup: BackupAdapter;
+  shareCard: ShareCardAdapter;
 }
 
 export function createProductionPlatformEnv(): PlatformEnv {
@@ -71,10 +77,12 @@ export function createProductionPlatformEnv(): PlatformEnv {
     nativeTimer: createNativeTimerAdapter(),
     widget: {
       subscribeOpenHome,
+      subscribeOpenRooznegar,
       syncSnapshot: snapshot =>
         getRowzaneNativeModule()?.syncWidgetSnapshot?.(JSON.stringify(snapshot)),
     },
     backup: nativeBackup,
+    shareCard: nativeShareCard,
     permissions: {
       getAndroidApiLevel: () =>
         Platform.OS === 'android' ? Number(Platform.Version) : 0,

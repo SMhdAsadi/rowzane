@@ -5,6 +5,7 @@ import {
 } from '@react-navigation/native-stack';
 import React, { useCallback, useEffect } from 'react';
 import { Platform } from 'react-native';
+import { GuideFaqScreen } from '../components/GuideFaqScreen';
 import { RooznegarScreen } from '../components/RooznegarScreen';
 import { RowzaneScreen } from '../components/RowzaneScreen';
 import { RulesManifesto } from '../components/RulesManifesto';
@@ -49,21 +50,27 @@ function WelcomeScreen({
   return <RulesManifesto mode="welcome" onEnter={handleEnter} />;
 }
 
-function RulesScreen({
-  navigation,
-}: NativeStackScreenProps<AppStackParamList, 'Rules'>) {
-  return <RulesManifesto mode="rules" onBack={navigation.goBack} />;
-}
-
 export function AppNavigator() {
   const { persistedState, env } = useRowzaneState();
   const navigation = useNavigationContainerRef<AppStackParamList>();
   useEffect(() => {
-    return env.widget.subscribeOpenHome(() => {
+    const unsubscribeHome = env.widget.subscribeOpenHome(() => {
       if (navigation.getCurrentRoute()?.name !== 'Home') {
         navigation.resetRoot({ index: 0, routes: [{ name: 'Home' }] });
       }
     });
+    const unsubscribeRooznegar = env.widget.subscribeOpenRooznegar(() => {
+      if (navigation.getCurrentRoute()?.name !== 'Rooznegar') {
+        navigation.resetRoot({
+          index: 1,
+          routes: [{ name: 'Home' }, { name: 'Rooznegar' }],
+        });
+      }
+    });
+    return () => {
+      unsubscribeHome();
+      unsubscribeRooznegar();
+    };
   }, [env.widget, navigation]);
 
   const initialRouteName = persistedState.welcomeShown ? 'Home' : 'Welcome';
@@ -82,7 +89,7 @@ export function AppNavigator() {
         <Stack.Screen name="Home" component={RowzaneScreen} />
         <Stack.Screen name="Rooznegar" component={RooznegarScreen} />
         <Stack.Screen name="Settings" component={SettingsScreen} />
-        <Stack.Screen name="Rules" component={RulesScreen} />
+        <Stack.Screen name="Rules" component={GuideFaqScreen} />
       </Stack.Navigator>
     </NavigationContainer>
   );

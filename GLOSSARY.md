@@ -51,3 +51,7 @@ _Avoid_: Yearly rate, velocity, projection, `نرخ سالانه`
 **Heatmap** (`روزنگار`):
 The right-to-left, Saturday-first Shamsi grid of past Logical Days showing completed and missed days across weeks.
 _Avoid_: Calendar, contribution graph, `تقویم`
+
+**Share Card** (`قابِ روزنه`):
+A locally generated dark-mode progress image summarizing Glow, Lifetime Total, Annualized Pace, and recent Heatmap for offline sharing via Android’s Share sheet, carrying a commemorative header on milestone counts.
+_Avoid_: Card, badge, poster, `کارت`, `پوستر`, `نشان`
