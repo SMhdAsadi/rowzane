@@ -8,7 +8,11 @@ import com.facebook.react.uimanager.ViewManager
 class RowzanePackage : ReactPackage {
   override fun createNativeModules(
     reactContext: ReactApplicationContext,
-  ): List<NativeModule> = listOf(RowzaneTimerModule(reactContext), RowzaneBackupModule(reactContext))
+  ): List<NativeModule> = listOf(
+    RowzaneTimerModule(reactContext),
+    RowzaneBackupModule(reactContext),
+    RowzaneShareCardModule(reactContext),
+  )
 
   override fun createViewManagers(
     reactContext: ReactApplicationContext,

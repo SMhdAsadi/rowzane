@@ -6,13 +6,13 @@
 
 ## Active Release: `v1.4.0` — Clarity, Presence & Sharing
 
-**Status:** In progress (Tickets 01–04 complete; Shamseh Study C `شمسهٔ گُلبرگی` locked). [Spec](../.scratch/rowzane-v1.4.0/spec.md) · [Shamseh prototype](../.scratch/rowzane-v1.4.0/prototypes/shamseh.html)
+**Status:** Feature complete on `feat/v1.4.0` (Tickets 01–06 done; ready for Ticket 07 QA & release verification). [Spec](../.scratch/rowzane-v1.4.0/spec.md) · [Shamseh prototype](../.scratch/rowzane-v1.4.0/prototypes/shamseh.html)
 
 - [x] **Glow (`فروغ`) visual redesign** — Evolve the bare `GlowOrb` into a silhouette-progressing geometric light / Persian Shamseh (`شمسه`) across all five tiers (`خاموش`, `سوسو`, `گرم`, `فروزان`, `تابان`), keeping ADR-0009 math unchanged, adding subtle tier-responsive card warmth on `روزنگار` and the Share Card (`قابِ روزنه`), and syncing across RN, Android Widget drawables, Guide/FAQ, Share Card, and `docs/index.html`.
 - [x] **Guide / FAQ screen & contextual `روزنگار` cues** — Keep first-run Welcome concise (4-card manifesto with Shamseh), replace Settings’ `روزنه در یک نگاه` with `راهنما و پرسش‌ها` (overview, interactive 5-tier Shamseh ladder, collapsible `ADR-0006` Q&As), trim `RooznegarScreen` prose, and add `?` info triggers on Glow and Pace cards.
 - [x] **Android Home Screen Widget improvements** — Keep one responsive widget (`2×1` default, `resizeMode="horizontal|vertical"`): clean 1-row layouts (`2×1`–`4×1`) with the new Shamseh, plus a `4×2`+ dashboard showing Amber Slit + status, Glow, Lifetime Total, Pace, and mini `روزنگار` (7-day Shamsi strip during Calibration Period → trailing `4×7` grid from day 8) with dual deep-link tap zones (`Home` vs `Rooznegar`).
 - [x] **Ongoing notification progress bar** — Show a `0..59` of `60` elapsed-minute progress bar with `#F2A93B` tint alongside the native `Chronometer` and `درنگ` action in `TimerForegroundService`, updated silently every 60s and immediately on start, resume, and `±۵`.
-- [ ] **Offline Share Card (`قابِ روزنه`)** — Always-available `اشتراک‌گذاری` from `RooznegarScreen` (hidden at `0` Completed Days) with a WYSIWYG in-app preview (`۴:۵` and `۹:۱۶` formats), rendered natively on Android `Canvas` + `FileProvider` with zero new deps or network permissions, plus commemorative headers and a quiet non-modal Home completion cue on milestone counts (`7, 30, 50, 100, 200, 365`, +100s).
+- [x] **Offline Share Card (`قابِ روزنه`)** — Always-available `اشتراک‌گذاری` from `RooznegarScreen` (hidden at `0` Completed Days) with a WYSIWYG in-app preview (`۴:۵` and `۹:۱۶` formats), rendered natively on Android `Canvas` + `FileProvider` with zero new deps or network permissions, plus commemorative headers and a quiet non-modal Home completion cue on milestone counts (`7, 30, 50, 100, 200, 365`, +100s).
 
 ---
 

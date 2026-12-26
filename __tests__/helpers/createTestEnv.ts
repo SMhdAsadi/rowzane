@@ -9,6 +9,7 @@ import {
   PERSISTED_STATE_KEY,
   createEmptyPersistedState,
 } from '../../src/storage/schema';
+import type { ShareCardPayload } from '../../src/domain/shareCard';
 import type { WidgetSnapshot } from '../../src/native/widget';
 
 export interface InMemoryStorage extends KeyValueStorage {
@@ -47,6 +48,8 @@ export interface TestEnvControls {
   stopTimerCount: () => number;
   completeTimerCount: () => number;
   hapticCalls: HapticKind[];
+  sharePreviewCalls: ShareCardPayload[];
+  shareCardCalls: Array<{ payload: ShareCardPayload; chooserTitle: string }>;
   requestPermissionCalls: () => number;
   openNotificationSettingsCalls: () => number;
   setPermissionGranted: (granted: boolean) => void;
@@ -96,6 +99,11 @@ export function createTestEnv(
   let stopTimerCalls = 0;
   let completeTimerCalls = 0;
   const hapticCalls: HapticKind[] = [];
+  const sharePreviewCalls: ShareCardPayload[] = [];
+  const shareCardCalls: Array<{
+    payload: ShareCardPayload;
+    chooserTitle: string;
+  }> = [];
   let permissionRequests = 0;
   let notificationSettingsOpens = 0;
 
@@ -140,6 +148,15 @@ export function createTestEnv(
     backup: {
       exportJsonFile: async () => false,
       pickAndReadJsonFile: async () => null,
+    },
+    shareCard: {
+      renderPreview: async payload => {
+        sharePreviewCalls.push(payload);
+        return `file:///cache/share/preview-${payload.aspect}-${sharePreviewCalls.length}.png`;
+      },
+      shareCard: async (payload, chooserTitle) => {
+        shareCardCalls.push({ payload, chooserTitle });
+      },
     },
     nativeTimer: {
       startTimer: endTimestampMs => {
@@ -216,6 +233,8 @@ export function createTestEnv(
     stopTimerCount: () => stopTimerCalls,
     completeTimerCount: () => completeTimerCalls,
     hapticCalls,
+    sharePreviewCalls,
+    shareCardCalls,
     requestPermissionCalls: () => permissionRequests,
     openNotificationSettingsCalls: () => notificationSettingsOpens,
     setPermissionGranted: granted => {

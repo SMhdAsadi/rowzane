@@ -144,12 +144,16 @@ describe('Ticket 02: Guide / FAQ screen and ADR-0006 vocabulary', () => {
     }
   });
 
-  test('Guide, Welcome, and Rooznegar copy strictly follow ADR-0006 and GLOSSARY.md vocabulary', () => {
+  test('Guide, Welcome, Rooznegar, and Share Card copy strictly follow ADR-0006 and GLOSSARY.md vocabulary', () => {
     const allStrings = [
       ...collectStrings(FA.welcome),
       ...collectStrings(FA.guide),
       ...collectStrings(FA.rooznegar),
+      ...collectStrings(FA.shareCard),
       FA.rooznegar.paceAnnualizedNote(30),
+      FA.shareCard.milestoneDaysBadge(30),
+      FA.shareCard.milestoneHoursBadge(100),
+      FA.shareCard.glowSummary('تابان'),
     ];
     for (const copy of allStrings) {
       expect(copy).not.toMatch(BANNED_PERSIAN_TERMS);

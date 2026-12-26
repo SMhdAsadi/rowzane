@@ -1,0 +1,94 @@
+package ir.rowzane.app
+
+import org.json.JSONArray
+import org.json.JSONObject
+
+data class ShareCardDimensions(val width: Int, val height: Int) {
+  companion object {
+    val POST_4_5 = ShareCardDimensions(1080, 1350)
+    val STORY_9_16 = ShareCardDimensions(1080, 1920)
+
+    fun forAspect(aspect: String): ShareCardDimensions =
+      if (aspect == "9:16") STORY_9_16 else POST_4_5
+  }
+}
+
+data class ShareCardSpec(
+  val aspect: String,
+  val headerKind: String,
+  val headerBadge: String,
+  val headerSubtitle: String,
+  val glowPercentageLabel: String,
+  val glowTier: String,
+  val glowSummaryLabel: String,
+  val lifetimeLabel: String,
+  val lifetimeValue: String,
+  val lifetimeSubtitle: String,
+  val paceLabel: String,
+  val paceValue: String,
+  val paceSubtitle: String,
+  val heatmapLabel: String,
+  val heatmapMode: String,
+  val weekdayShort: List<String>,
+  val weekTiles: List<String>,
+  val weeksGrid: List<List<String>>,
+  val footerText: String,
+  val appName: String,
+) {
+  val dimensions: ShareCardDimensions
+    get() = ShareCardDimensions.forAspect(aspect)
+
+  companion object {
+    // Study C (شمسهٔ گُلبرگی) exact SVG paths in 48x48 space.
+    const val SPARK_PETALS_4 =
+      "M 20.61 20.61 Q 18.28 17.09 24.00 12.50 Q 29.72 17.09 27.39 20.61 Q 30.91 18.28 35.50 24.00 Q 30.91 29.72 27.39 27.39 Q 29.72 30.91 24.00 35.50 Q 18.28 30.91 20.61 27.39 Q 17.09 29.72 12.50 24.00 Q 17.09 18.28 20.61 20.61 Z"
+    const val WARM_OUTER_4 =
+      "M 19.40 19.40 Q 15.49 14.35 24.00 7.50 Q 32.51 14.35 28.60 19.40 Q 33.65 15.49 40.50 24.00 Q 33.65 32.51 28.60 28.60 Q 32.51 33.65 24.00 40.50 Q 15.49 33.65 19.40 28.60 Q 14.35 32.51 7.50 24.00 Q 14.35 15.49 19.40 19.40 Z"
+    const val WARM_INNER_4 =
+      "M 24.00 19.40 Q 25.03 15.87 31.42 16.58 Q 32.13 22.97 28.60 24.00 Q 32.13 25.03 31.42 31.42 Q 25.03 32.13 24.00 28.60 Q 22.97 32.13 16.58 31.42 Q 15.87 25.03 19.40 24.00 Q 15.87 22.97 16.58 16.58 Q 22.97 15.87 24.00 19.40 Z"
+    const val GLOWING_OUTER_8 =
+      "M 20.25 14.95 Q 18.82 9.95 24.00 4.80 Q 29.18 9.95 27.75 14.95 Q 30.27 10.40 37.58 10.42 Q 37.60 17.73 33.05 20.25 Q 38.05 18.82 43.20 24.00 Q 38.05 29.18 33.05 27.75 Q 37.60 30.27 37.58 37.58 Q 30.27 37.60 27.75 33.05 Q 29.18 38.05 24.00 43.20 Q 18.82 38.05 20.25 33.05 Q 17.73 37.60 10.42 37.58 Q 10.40 30.27 14.95 27.75 Q 9.95 29.18 4.80 24.00 Q 9.95 18.82 14.95 20.25 Q 10.40 17.73 10.42 10.42 Q 17.73 10.40 20.25 14.95 Z"
+    const val GLOWING_INNER_8 =
+      "M 24.00 16.60 Q 24.72 12.48 29.66 10.33 Q 31.63 15.34 29.23 18.77 Q 32.66 16.37 37.67 18.34 Q 35.52 23.28 31.40 24.00 Q 35.52 24.72 37.67 29.66 Q 32.66 31.63 29.23 29.23 Q 31.63 32.66 29.66 37.67 Q 24.72 35.52 24.00 31.40 Q 23.28 35.52 18.34 37.67 Q 16.37 32.66 18.77 29.23 Q 15.34 31.63 10.33 29.66 Q 12.48 24.72 16.60 24.00 Q 12.48 23.28 10.33 18.34 Q 15.34 16.37 18.77 18.77 Q 16.37 15.34 18.34 10.33 Q 23.28 12.48 24.00 16.60 Z"
+    const val RADIANT_OUTER_12 =
+      "M 20.84 12.22 Q 20.06 7.94 24.00 2.80 Q 27.94 7.94 27.16 12.22 Q 28.61 8.12 34.60 5.64 Q 35.45 12.06 32.63 15.37 Q 35.94 12.55 42.36 13.40 Q 39.88 19.39 35.78 20.84 Q 40.06 20.06 45.20 24.00 Q 40.06 27.94 35.78 27.16 Q 39.88 28.61 42.36 34.60 Q 35.94 35.45 32.63 32.63 Q 35.45 35.94 34.60 42.36 Q 28.61 39.88 27.16 35.78 Q 27.94 40.06 24.00 45.20 Q 20.06 40.06 20.84 35.78 Q 19.39 39.88 13.40 42.36 Q 12.55 35.94 15.37 32.63 Q 12.06 35.45 5.64 34.60 Q 8.12 28.61 12.22 27.16 Q 7.94 27.94 2.80 24.00 Q 7.94 20.06 12.22 20.84 Q 8.12 19.39 5.64 13.40 Q 12.06 12.55 15.37 15.37 Q 12.55 12.06 13.40 5.64 Q 19.39 8.12 20.84 12.22 Z"
+    const val RADIANT_INNER_12 =
+      "M 24.00 14.80 Q 24.47 11.22 28.24 8.16 Q 29.99 12.69 28.60 16.03 Q 30.80 13.16 35.60 12.40 Q 34.84 17.20 31.97 19.40 Q 35.31 18.01 39.84 19.76 Q 36.78 23.53 33.20 24.00 Q 36.78 24.47 39.84 28.24 Q 35.31 29.99 31.97 28.60 Q 34.84 30.80 35.60 35.60 Q 30.80 34.84 28.60 31.97 Q 29.99 35.31 28.24 39.84 Q 24.47 36.78 24.00 33.20 Q 23.53 36.78 19.76 39.84 Q 18.01 35.31 19.40 31.97 Q 17.20 34.84 12.40 35.60 Q 13.16 30.80 16.03 28.60 Q 12.69 29.99 8.16 28.24 Q 11.22 24.47 14.80 24.00 Q 11.22 23.53 8.16 19.76 Q 12.69 18.01 16.03 19.40 Q 13.16 17.20 12.40 12.40 Q 17.20 13.16 19.40 16.03 Q 18.01 12.69 19.76 8.16 Q 23.53 11.22 24.00 14.80 Z"
+
+    fun parse(json: String): ShareCardSpec {
+      val obj = JSONObject(json)
+      return ShareCardSpec(
+        aspect = obj.optString("aspect", "4:5"),
+        headerKind = obj.optString("headerKind", "default"),
+        headerBadge = obj.optString("headerBadge", ""),
+        headerSubtitle = obj.optString("headerSubtitle", ""),
+        glowPercentageLabel = obj.optString("glowPercentageLabel", "۰٪"),
+        glowTier = obj.optString("glowTier", "unlit"),
+        glowSummaryLabel = obj.optString("glowSummaryLabel", ""),
+        lifetimeLabel = obj.optString("lifetimeLabel", ""),
+        lifetimeValue = obj.optString("lifetimeValue", ""),
+        lifetimeSubtitle = obj.optString("lifetimeSubtitle", ""),
+        paceLabel = obj.optString("paceLabel", ""),
+        paceValue = obj.optString("paceValue", ""),
+        paceSubtitle = obj.optString("paceSubtitle", ""),
+        heatmapLabel = obj.optString("heatmapLabel", ""),
+        heatmapMode = obj.optString("heatmapMode", "week"),
+        weekdayShort = parseStringList(obj.optJSONArray("weekdayShort")),
+        weekTiles = parseStringList(obj.optJSONArray("weekTiles")),
+        weeksGrid = parseNestedStringList(obj.optJSONArray("weeksGrid")),
+        footerText = obj.optString("footerText", ""),
+        appName = obj.optString("appName", "روزنه"),
+      )
+    }
+
+    private fun parseStringList(arr: JSONArray?): List<String> {
+      if (arr == null) return emptyList()
+      return List(arr.length()) { idx -> arr.optString(idx, "") }
+    }
+
+    private fun parseNestedStringList(arr: JSONArray?): List<List<String>> {
+      if (arr == null) return emptyList()
+      return List(arr.length()) { idx -> parseStringList(arr.optJSONArray(idx)) }
+    }
+  }
+}

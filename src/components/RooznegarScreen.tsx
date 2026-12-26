@@ -16,7 +16,7 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
-import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Defs, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { FA } from '../copy/fa';
 import {
   ShamsiHeatmapMonthRange,
@@ -45,6 +45,7 @@ import { COLORS, FONTS, RADII, SPACING } from '../theme/tokens';
 import { CalmDialog } from './CalmDialog';
 import { GlowOrb } from './GlowOrb';
 import { GlowTierLadder } from './GlowTierLadder';
+import { ShareCardPreviewModal } from './ShareCardPreviewModal';
 
 const TILE_SIZE = 18;
 const TILE_GAP = 5;
@@ -534,6 +535,7 @@ export function RooznegarScreen({
   const { persistedState, timerView } = useRowzaneState();
   const todayKey = timerView.displayLogicalDayKey;
   const [infoDialog, setInfoDialog] = useState<'glow' | 'pace' | null>(null);
+  const [sharePreviewVisible, setSharePreviewVisible] = useState(false);
 
   const glow = useMemo(
     () => computeGlow(persistedState.completedDays, todayKey),
@@ -565,11 +567,39 @@ export function RooznegarScreen({
     navigation.navigate('Rules');
   }, [navigation]);
 
+  const canShare = persistedState.completedDays.length > 0;
+  const shareAccessory = canShare ? (
+    <Pressable
+      onPress={() => setSharePreviewVisible(true)}
+      accessibilityRole="button"
+      accessibilityLabel={FA.shareCard.shareAction}
+      android_ripple={{ color: COLORS.border }}
+      style={({ pressed }) => [
+        styles.headerShareButton,
+        pressed && styles.infoTriggerPressed,
+      ]}
+      testID="rooznegar-share-button"
+    >
+      <Svg width={16} height={16} viewBox="0 0 24 24" accessible={false}>
+        <Path
+          d="M12 3v12m0-12-4 4m4-4 4 4M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"
+          fill="none"
+          stroke={COLORS.accent}
+          strokeWidth={1.7}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </Svg>
+      <Text style={styles.headerShareText}>{FA.shareCard.shareAction}</Text>
+    </Pressable>
+  ) : undefined;
+
   return (
     <ScreenShell
       title={FA.metrics.heatmapLabel}
       titleTestID="rooznegar-title"
       onBack={navigation.goBack}
+      headerAccessory={shareAccessory}
     >
       <ScrollView
         style={styles.scrollView}
@@ -617,6 +647,13 @@ export function RooznegarScreen({
         onConfirm={() => setInfoDialog(null)}
         onCancel={openFullGuide}
         testID="rooznegar-pace-dialog"
+      />
+
+      <ShareCardPreviewModal
+        visible={sharePreviewVisible && canShare}
+        completedDays={persistedState.completedDays}
+        todayKey={todayKey}
+        onClose={() => setSharePreviewVisible(false)}
       />
     </ScreenShell>
   );
@@ -698,6 +735,24 @@ const styles = StyleSheet.create({
     fontFamily: FONTS.semiBold,
     fontSize: 12,
     lineHeight: 16,
+  },
+  headerShareButton: {
+    direction: 'rtl',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    minHeight: 40,
+    paddingHorizontal: SPACING.sm + 4,
+    backgroundColor: COLORS.surface,
+    borderColor: COLORS.border,
+    borderWidth: 1,
+    borderRadius: RADII.button,
+  },
+  headerShareText: {
+    color: COLORS.accent,
+    fontFamily: FONTS.semiBold,
+    fontSize: 13,
+    writingDirection: 'rtl',
   },
   glowValueRow: {
     flexDirection: 'row',

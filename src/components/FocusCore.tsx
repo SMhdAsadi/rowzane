@@ -50,6 +50,7 @@ interface FocusCoreProps {
   onPrimaryPress: () => void;
   onResetPress: () => void;
   onUndoPress: () => void;
+  onMilestoneSharePress?: () => void;
 }
 
 export function FocusCore({
@@ -67,6 +68,7 @@ export function FocusCore({
   onPrimaryPress,
   onResetPress,
   onUndoPress,
+  onMilestoneSharePress,
 }: FocusCoreProps) {
   const countdown = formatCountdown(remainingSeconds);
   const isRunning = phase === 'running';
@@ -219,17 +221,49 @@ export function FocusCore({
       </View>
 
       <View style={styles.resetSlot}>
-        {secondaryAction && (
-          <Pressable
-            onPress={secondaryAction.onPress}
-            style={({ pressed }) => [
-              styles.resetButton,
-              pressed && styles.buttonPressed,
-            ]}
-            accessibilityRole="button"
-            testID={secondaryAction.testID}>
-            <Text style={styles.resetButtonText}>{secondaryAction.label}</Text>
-          </Pressable>
+        {isCompleted && onMilestoneSharePress ? (
+          <View style={styles.completedActionsRow}>
+            <Pressable
+              onPress={onMilestoneSharePress}
+              style={({ pressed }) => [
+                styles.resetButton,
+                pressed && styles.buttonPressed,
+              ]}
+              accessibilityRole="button"
+              testID="milestone-share-button">
+              <Text style={styles.milestoneShareText}>
+                {FA.shareCard.shareAction}
+              </Text>
+            </Pressable>
+            <Text style={styles.completedActionDot} accessible={false}>
+              ·
+            </Text>
+            <Pressable
+              onPress={onUndoPress}
+              style={({ pressed }) => [
+                styles.resetButton,
+                pressed && styles.buttonPressed,
+              ]}
+              accessibilityRole="button"
+              testID="undo-today-button">
+              <Text style={styles.resetButtonText}>{FA.actions.undoToday}</Text>
+            </Pressable>
+          </View>
+        ) : (
+          secondaryAction && (
+            <Pressable
+              onPress={secondaryAction.onPress}
+              style={({ pressed }) => [
+                styles.resetButton,
+                pressed && styles.buttonPressed,
+              ]}
+              accessibilityRole="button"
+              testID={secondaryAction.testID}>
+              <Text style={styles.resetButtonText}>
+                {secondaryAction.label}
+              </Text>
+            </Pressable>
+          )
         )}
       </View>
     </View>
@@ -349,6 +383,22 @@ const styles = StyleSheet.create({
     paddingVertical: SPACING.sm,
   },
   resetButtonText: {
+    color: COLORS.textMuted,
+    fontFamily: FONTS.regular,
+    fontSize: 15,
+  },
+  completedActionsRow: {
+    direction: 'rtl',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.xs,
+  },
+  milestoneShareText: {
+    color: COLORS.accent,
+    fontFamily: FONTS.semiBold,
+    fontSize: 15,
+  },
+  completedActionDot: {
     color: COLORS.textMuted,
     fontFamily: FONTS.regular,
     fontSize: 15,

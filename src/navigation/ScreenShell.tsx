@@ -9,6 +9,7 @@ type ScreenShellProps = React.PropsWithChildren<{
   title: string;
   titleTestID?: string;
   onBack?: () => void;
+  headerAccessory?: React.ReactNode;
 }>;
 
 const ZERO_INSETS = { top: 0, right: 0, bottom: 0, left: 0 };
@@ -17,6 +18,7 @@ export function ScreenShell({
   title,
   titleTestID,
   onBack,
+  headerAccessory,
   children,
 }: ScreenShellProps) {
   const insets = useContext(SafeAreaInsetsContext) ?? ZERO_INSETS;
@@ -57,6 +59,7 @@ export function ScreenShell({
         >
           {title}
         </Text>
+        {headerAccessory}
       </View>
       {children}
     </View>
@@ -88,7 +91,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   title: {
-    flexShrink: 1,
+    flex: 1,
     color: COLORS.textPrimary,
     fontFamily: FONTS.bold,
     fontSize: 20,

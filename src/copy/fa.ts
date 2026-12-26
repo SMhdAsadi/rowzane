@@ -278,4 +278,26 @@ export const FA = {
       },
     ],
   },
+
+  shareCard: {
+    title: 'قابِ روزنه',
+    shareAction: 'اشتراک‌گذاری',
+    chooserTitle: 'اشتراک‌گذاری قابِ روزنه',
+    aspectPost: '۴:۵ · پست',
+    aspectStory: '۹:۱۶ · استوری',
+    close: 'بستن',
+    loading: 'در حال آماده‌سازی قابِ روزنه…',
+    error: 'نتوانستیم قابِ روزنه را بسازیم. دوباره بزن.',
+    milestoneSevenBadge: '۷ روز روشن',
+    milestoneSevenSubtitle: 'پایان سنجش روند',
+    milestoneDaysBadge: (days: number): string =>
+      `${toPersianDigits(days)} روز روشن`,
+    milestoneHoursBadge: (hours: number): string =>
+      `${toPersianDigits(hours)} ساعت برای خودت`,
+    radiantBadge: 'فروغِ تابان',
+    defaultBadge: 'یک ساعت برای خودت',
+    footer: 'روزنه · یک ساعت برای خودت',
+    glowSummary: (tierLabel: string): string => `فروغ · ${tierLabel}`,
+    calibrationSubtitle: 'سنجش در ۷ روزِ نخست',
+  },
 } as const;
