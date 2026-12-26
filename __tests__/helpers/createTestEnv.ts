@@ -128,7 +128,7 @@ export function createTestEnv(
         return () => widgetRooznegarListeners.delete(cb);
       },
     },
-    appVersion: '1.4.0',
+    appVersion: '1.4.1',
     clock: {
       nowMs: () => currentNowMs,
       subscribeTick: cb => {

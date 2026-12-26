@@ -45,11 +45,11 @@ android {
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         // Base versionCode increments by 10 per release (140, 150, ...):
-        // - Cafe Bazaar AAB uses the base code (140).
+        // - Cafe Bazaar AAB uses the base code (150).
         // - Myket per-ABI split APKs (-PsplitApks=true) add an ABI offset so each ABI
-        //   has a distinct monotonic versionCode (armeabi-v7a = 141, arm64-v8a = 142).
-        versionCode 140
-        versionName "1.4.0"
+        //   has a distinct monotonic versionCode (armeabi-v7a = 151, arm64-v8a = 152).
+        versionCode 150
+        versionName "1.4.1"
         if (!enableSplitApks) {
             ndk {
                 abiFilters "armeabi-v7a", "arm64-v8a"
