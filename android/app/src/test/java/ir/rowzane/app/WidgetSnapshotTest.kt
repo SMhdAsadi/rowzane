@@ -9,7 +9,7 @@ class WidgetSnapshotTest {
     val snapshot = WidgetSnapshot(phase = WidgetPhase.RUNNING, endTimestampMs = 0L)
     val tehran = TimeZone.getTimeZone("GMT+03:30")
     assertEquals("روشن تا ۰۳:۳۰", snapshot.status(WidgetSize.COMPACT, tehran))
-    assertEquals("روزنه روشنه · تا ۰۳:۳۰", snapshot.status(WidgetSize.MEDIUM, tehran))
+    assertEquals("روزنه روشنه | تا ۰۳:۳۰", snapshot.status(WidgetSize.MEDIUM, tehran))
     assertEquals("روشن تا ۲۳:۰۰", snapshot.status(WidgetSize.COMPACT, TimeZone.getTimeZone("GMT-01:00")))
   }
 
@@ -37,7 +37,7 @@ class WidgetSnapshotTest {
   @Test fun mediumAppendsLifetimeToGlowWhileCompactOmitsIt() {
     val snapshot = WidgetSnapshot(glowPercentage = 93, totalHours = 30)
     assertEquals("فروغ ۹۳٪", snapshot.metrics(WidgetSize.COMPACT))
-    assertEquals("فروغ ۹۳٪ · ۳۰ ساعت", snapshot.metrics(WidgetSize.MEDIUM))
+    assertEquals("فروغ ۹۳٪ | ۳۰ ساعت", snapshot.metrics(WidgetSize.MEDIUM))
     assertEquals("فروغ ۰٪", WidgetSnapshot().metrics(WidgetSize.COMPACT))
   }
 
@@ -54,7 +54,7 @@ class WidgetSnapshotTest {
       totalHours = 5,
       pace = WidgetPace.Calibration(5),
     )
-    assertEquals("گرم · ۵ ساعت", calibration.dashboardSummary())
+    assertEquals("گرم | ۵ ساعت", calibration.dashboardSummary())
     assertEquals("در حال تخمین", calibration.paceLabel())
 
     val annualized = WidgetSnapshot(
@@ -63,7 +63,7 @@ class WidgetSnapshotTest {
       totalHours = 30,
       pace = WidgetPace.Annualized(hoursPerYear = 329, completedInWindow = 27, windowDays = 30),
     )
-    assertEquals("تابان · ۳۰ ساعت", annualized.dashboardSummary())
+    assertEquals("تابان | ۳۰ ساعت", annualized.dashboardSummary())
     assertEquals("۳۲۹ ساعت در سال", annualized.paceLabel())
   }
 }

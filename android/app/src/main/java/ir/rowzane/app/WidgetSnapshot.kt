@@ -54,7 +54,7 @@ data class WidgetSnapshot(
       val until = "${BuildConfig.WIDGET_UNTIL} $time"
       when (size) {
         WidgetSize.COMPACT, WidgetSize.TALL_COMPACT -> "${BuildConfig.WIDGET_COMPACT} $time"
-        WidgetSize.MEDIUM, WidgetSize.DASHBOARD -> "${BuildConfig.WIDGET_RUNNING} · $until"
+        WidgetSize.MEDIUM, WidgetSize.DASHBOARD -> "${BuildConfig.WIDGET_RUNNING} | $until"
         WidgetSize.EXPANDED -> "${BuildConfig.WIDGET_RUNNING}\n$until"
       }
     }
@@ -73,7 +73,7 @@ data class WidgetSnapshot(
     else -> BuildConfig.WIDGET_TIER_UNLIT
   }
 
-  fun dashboardSummary() = "${tierLabel()} · ${lifetime()}"
+  fun dashboardSummary() = "${tierLabel()} | ${lifetime()}"
 
   fun paceLabel(): String = when (pace) {
     is WidgetPace.Calibration -> BuildConfig.WIDGET_CALIBRATION
@@ -83,7 +83,7 @@ data class WidgetSnapshot(
 
   fun metrics(size: WidgetSize): String {
     val glow = "${BuildConfig.WIDGET_GLOW} $glowPercentage٪".persianDigits()
-    return if (size == WidgetSize.MEDIUM) "$glow · ${lifetime()}" else glow
+    return if (size == WidgetSize.MEDIUM) "$glow | ${lifetime()}" else glow
   }
 
   private fun String.persianDigits() = buildString {

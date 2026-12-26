@@ -1,8 +1,10 @@
 # متن صفحه‌ی فروشگاه‌ها (کافه‌بازار و مایکت)، روزنه (`ir.rowzane.app`)
 
-این فایل متن صفحه‌ی فروشگاه‌ها و یادداشت انتشار روزنه برای نسخه‌ی `1.4.1` (`versionCode 150` برای AAB کافه‌بازار؛ `151` و `152` برای APKهای مایکت) رو نگه می‌داره. یادداشت انتشار نسخه‌های قبلی هم پایین همین فایل مونده.
+این فایل متن فارسی و انگلیسی صفحه‌ی فروشگاه‌ها و یادداشت انتشار روزنه برای نسخه‌ی `1.4.1` (`versionCode 150` برای AAB کافه‌بازار؛ `151` و `152` برای APKهای مایکت — شامل همه‌ی تغییرات نسخه‌ی منتشرنشده‌ی `1.4.0`) رو نگه می‌داره. یادداشت انتشار نسخه‌های قبلی هم پایین همین فایل مونده.
 
 ---
+
+# بخش اول: متن فارسی (کافه‌بازار و مایکت)
 
 ## ۱. عنوان برنامه (App Title)
 
@@ -41,7 +43,7 @@
 توی روزنه چه چیزهایی کمکت می‌کنه؟
 • شروع و ادامه‌ی ساده: با زدن «شروع»، بقیه‌ی صفحه کم‌نور میشه تا فقط نور کهربایی و شمارنده پیشت بمونه. وسط کار می‌تونی «وقفه» بزنی (حتی از روی اعلان)، با ±۵ دقیقه اصلاحش کنی، یا اگه اشتباهی روشن شد همون روز از نو بشماری. آخر یه ساعت هم با نوای آروم سنتور یادت میاره.
 • فروغ، نه زنجیره‌ی شکننده: با هر روز روشن، شمسه‌ی فروغت (۰ تا ۱۰۰٪) از «خاموش» تا «تابان» گرم‌تر میشه و اگه روزی جا بیفته، به‌جای صفر شدن فقط آروم کم‌سو میشه.
-• ۷ روز اول و روند سالانه: در ۷ روز اول آهنگ واقعیت رو نشون میده و از روز هشتم به بعد بر پایه‌ی حداکثر ۳۰ روز گذشته برآورد می‌کنه با همین روند چند ساعت در سال برای خودت می‌سازی.
+• ۷ روز اول و روند سالانه: توی ۷ روز اول آهنگ واقعیت رو نشون میده و از روز هشتم به بعد بر پایه‌ی حداکثر ۳۰ روز گذشته برآورد می‌کنه با همین روند چند ساعت در سال برای خودت می‌سازی.
 • روزنگار شمسی، مجموعِ تو و قابِ روزنه: روزهای روشن و خاموش هر ماه رو کنار هم ببین، روی هر روز بزن تا تاریخش بیاد، مجموع ساعت‌هات رو دنبال کن و هر وقت خواستی «قابِ روزنه» (پست ۴:۵ یا استوری ۹:۱۶) رو ساده به اشتراک بذار.
 • هماهنگ با شب‌زنده‌داری: توی روزنه روز از ۴ صبح تا ۴ صبح فرداست؛ این‌طوری اگه بعد از ۱۲ شب هم کار کنی آمارت خراب نمیشه.
 • رایگان، بدون تبلیغ و با ویجت: بدون تبلیغ، بدون حساب کاربری، بدون پرداخت درون‌برنامه‌ای و حتی بدون نیاز به اینترنت. ویجت قابل‌تغییر اندازه روی صفحه‌ی اصلی و شمارش توی پس‌زمینه داره و توی «تنظیمات» هم می‌تونی آفلاین پشتیبان بگیری و بازیابی کنی.
@@ -74,25 +76,82 @@
 
 ---
 
-## ۵. یادداشت انتشار نسخه‌ی ۱.۴.۱
+## ۵. یادداشت انتشار نسخه‌ی ۱.۴.۱ (ارتقا از ۱.۳.۱)
 
 ```text
-• بازنگری و یکدست‌سازی تمام متن‌های برنامه، ویجت، اعلان‌ها و راهنما با لحن صمیمی‌تر و خواناتر.
-• شفاف‌تر شدن توضیح‌های فروغ، ۷ روز اول، پیام‌های شروع و بازنشانی شمارش.
-• به‌روزرسانی صفحه‌ی فروشگاه، تصویرها و وب‌سایت روزنه.
-```
-
-### آرشیو یادداشت انتشار نسخه‌های پیشین
-
-#### نسخه‌ی ۱.۴.۰
-
-```text
-• بازطراحی نشانِ «فروغ» با شمسه‌ی گلبرگی در ۵ سطح (خاموش تا تابان) توی روزنگار.
-• اضافه‌کردن «قابِ روزنه»: اشتراک‌گذاری کاملاً آفلاین پیشرفت در دو اندازه‌ی پست (۴:۵) و استوری (۹:۱۶) همراه با نشانِ ویژه‌روزها (۷، ۳۰، ۵۰، ۱۰۰ و ۳۶۵ روز روشن).
+• بازطراحی نشانِ «فروغ» با شمسه‌ی گلبرگی در ۵ سطح (خاموش تا تابان) همراه با گرمای پلکانی توی روزنگار.
+• اضافه‌کردن «قابِ روزنه»: پیش‌نمایش و اشتراک‌گذاری پیشرفت توی دو اندازه‌ی پست (۴:۵) و استوری (۹:۱۶) با نشانِ ویژه‌روزها (۷، ۳۰، ۵۰، ۱۰۰ و ۳۶۵ روز روشن).
 • ارتقای ویجت صفحه‌ی اصلی (۴×۲) با روزنگار ۴ هفته‌ی اخیر، فروغ، مجموعِ تو و روند سالانه.
 • نوار پیشرفت کهربایی روی اعلان زنده، همگام با دقیقه‌های گذشته و اصلاح‌های ±۵.
 • صفحه‌ی «راهنما و پرسش‌ها» توی تنظیمات با سطح‌های تعاملی فروغ و راهنمای سریع (؟) توی روزنگار.
+• بازنگری و یکدست‌سازی تمام متن‌های برنامه، ویجت و اعلان‌ها با لحن صمیمی‌تر و خواناتر.
 ```
+
+---
+
+# Part 2: English Store Listing (Myket)
+
+## 1. App Title (English)
+
+```text
+Rowzaneh | A Ray of Hope for Yourself
+```
+
+---
+
+## 2. Short Description (English)
+
+```text
+One hour a day for yourself and your goals; calm, free, ad-free, and offline.
+```
+
+- **Length:** 77 characters (fits comfortably inside Myket's 80-character limit)
+
+---
+
+## 3. Full Description (English)
+
+```text
+Rowzaneh is a quiet daily appointment with yourself — completely free and ad-free.
+
+In hard, exhausting days, it is easy to reach the end of the night feeling like you fell behind on your own interests and goals again. Time is short, yes, yet we still lose the little time we have without a plan and keep pushing everything to "later," when things get better. Waiting only keeps the cycle going.
+
+Been meaning to learn a language?
+Want to finally pick up that dusty guitar?
+Ready to build the idea sitting in your head?
+
+Rowzaneh is built to break that cycle. It is not another generic timer or Pomodoro app; it is a calm companion to help you protect one real hour every day for yourself.
+
+Why a fixed 60 minutes?
+Less than an hour (like a 25-minute Pomodoro) rarely gives you enough room for deep focus; much more makes it hard to keep going on tired days. Keeping it fixed stops nightly bargaining so it turns into a steady habit, and counting your hours across months and years stays effortless. If you have energy for more on a good day, go for it — what matters is that today is lit.
+
+What helps you inside Rowzaneh?
+• Simple start and honest pacing: Tap Start and the screen dims down to the warm amber slit and countdown. Pause anytime (even from the live notification), adjust by ±5 minutes to stay honest to real focus, or reset today if started by mistake. A gentle Santur chime lets you know when your hour is complete.
+• Glow, not fragile streaks: Each completed day warms your 5-tier Persian Shamseh Glow (0–100%, from Unlit to Radiant). Miss a day and it softens gently instead of wiping your effort back to zero.
+• First 7 days and Annualized Pace: During your first 7 days, Rowzaneh learns your real rhythm; from day 8 onward, it estimates how many hours a year your recent 30-day pace builds.
+• Shamsi Rooznegar, Lifetime Total, and Share Card: Browse your completed and missed days month by month in a Shamsi grid, tap any day to peek its date, follow your total hours, and share a dark-mode progress card (4:5 post or 9:16 story) whenever you like.
+• Built for night owls: A day in Rowzaneh runs from 4:00 AM to 4:00 AM the next morning, so working past midnight still counts toward that evening without hurting your stats.
+• Free, ad-free, widget-ready, and offline: No ads, no account, no in-app purchases, and zero internet permissions. Includes a resizable home-screen widget (up to 4×2), reliable background countdown, and offline JSON backup & restore in Settings.
+
+One hour a day feels small — until your lit days add up side by side. Just start.
+```
+
+---
+
+## 4. Release Notes — v1.4.1 (English, upgrade from v1.3.1)
+
+```text
+• Redesigned Glow emblem with a 5-tier Persian petaled Shamseh (Unlit to Radiant) and subtle tier warmth in Rooznegar.
+• Added Share Card: preview and share your progress in 4:5 (post) and 9:16 (story) formats with milestone badges (7, 30, 50, 100, and 365 lit days).
+• Upgraded home-screen widget (up to 4×2) with a 4-week mini Rooznegar, Glow, Lifetime Total, and Annualized Pace.
+• Added an amber progress bar to the live ongoing notification, synced with elapsed minutes and ±5 adjustments.
+• Added a Guide & FAQ screen in Settings with an interactive Glow tier ladder and quick (?) info dialogs in Rooznegar.
+• Refreshed all Persian copy across the app, widget, and notifications for a warmer, cleaner everyday voice.
+```
+
+---
+
+# آرشیو یادداشت انتشار نسخه‌های پیشین
 
 #### نسخهٔ ۱.۱.۰ (منتشرنشده روی فروشگاه‌ها)
 
@@ -111,7 +170,7 @@
 
 ---
 
-## ۶. دسته‌بندی و اطلاعات تکمیلی (Category & Metadata)
+# دسته‌بندی و اطلاعات تکمیلی (Category & Metadata)
 
 - **دسته‌بندی اصلی:** `بهره‌وری` (Productivity)
 - **دسته‌بندی جایگزین (در صورت نبودن «بهره‌وری»):** `ابزارها` (Tools)
