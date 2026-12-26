@@ -6,30 +6,30 @@ Rowzaneh is an offline-only Persian Android app that helps people with repetitiv
 
 ### Time & Daily Goal
 
-**Logical Day** (`روز روزنه`):
-A 24-hour calendar window running from 04:00 to 03:59 local time the next morning, so late-night work counts toward that evening.
-_Avoid_: Calendar day, date, day, `روز تقویمی`
+**Logical Day** (`توی روزنه روز ...`):
+A 24-hour calendar window running from 04:00 to 03:59 local time the next morning, so late-night work after midnight still counts toward that evening without hurting your stats.
+_Avoid_: Calendar day, date, day, `روز تقویمی`, `روز روزنه`
 
-**Daily Hour** (`یک ساعت خودت`):
-The fixed 60-minute focus goal for a Logical Day, strictly binary (either completed or incomplete) with no overtime or partial credit.
+**Daily Hour** (`یه ساعت برای خودت`):
+The fixed 60-minute focus goal for a Logical Day, strictly binary (either completed or incomplete) with no overtime or partial credit — long enough for deep focus, light enough to sustain daily, fixed to avoid decision fatigue, and round enough to track easily.
 _Avoid_: Target, session, goal, quota, `هدف روزانه`
 
-**Sitting** (`نشست`):
-A single uninterrupted start-to-pause or start-to-complete interval of the timer; a Daily Hour can span multiple Sittings, an active or paused Sitting can be adjusted in 5-minute steps to stay honest to real focus time, and an active Sitting remains anchored to the Logical Day in which it began even if it crosses 04:00.
-_Avoid_: Session, run, interval, `جلسه`
+**Sitting** (no special Persian term — describe plainly as `وسط کار` / `هنگام کار` / `بخش`):
+A single uninterrupted start-to-pause or start-to-complete interval of the timer; a Daily Hour can span multiple intervals, an active or paused interval can be adjusted in 5-minute steps to stay honest to real focus time, and an active interval remains anchored to the Logical Day in which it began even if it crosses 04:00.
+_Avoid_: Session, run, interval, `جلسه`, `نشست`, `هنگام نشست`
 
 **Completed Day** (`روز روشن`):
 A Logical Day whose Daily Hour reached 60 minutes, locking further timer activity until the next Logical Day starts at 04:00 unless the user explicitly undoes today's completion before 04:00 (prior Completed Days are immutable).
 _Avoid_: Done day, finished day, logged day, `روز ثبت‌شده`
 
-**Focus Mode** (`هنگام نشست`):
-The quiet, dimmed state while a Sitting is actively running.
-_Avoid_: Active state, running mode, `حالت تمرکز`
+**Focus Mode** (no special Persian term — dimmed state while the timer is running):
+The quiet, dimmed state while the timer is actively running.
+_Avoid_: Active state, running mode, `حالت تمرکز`, `هنگام نشست`
 
 ### Progress & Metrics
 
 **Amber Slit**:
-The straight horizontal line of amber light that identifies روزنه. On Home, its lit length shows how much of the current Daily Hour has accumulated across Sittings, including time corrections.
+The straight horizontal line of amber light that identifies روزنه. On Home, its lit length shows how much of the current Daily Hour has accumulated across intervals, including time corrections.
 _Avoid_: Glow, streak, consistency indicator
 
 **Glow** (`فروغ`):
@@ -40,9 +40,9 @@ _Avoid_: Streak, best streak, habit score, chain, `پیوستگی`, `بهتری�
 The cumulative count of all Completed Days (total dedicated hours) since the user's first Completed Day.
 _Avoid_: Total score, all-time count, `کل ساعات`
 
-**Calibration Period** (`سنجش روند`):
-The first 7 elapsed Logical Days starting from the user's first Completed Day, during which progress is shown as `X از ۷ روز` instead of a yearly projection.
-_Avoid_: Warmup, onboarding period, trial, `دوره آزمایشی`
+**Calibration Period** (`در حال تخمین` / `۷ روز اول`):
+The first 7 elapsed Logical Days starting from the user's first Completed Day, during which Home and the widget show `در حال تخمین` instead of a yearly projection (while Rooznegar explains that at least a week is needed to estimate the pace).
+_Avoid_: Warmup, onboarding period, trial, `دوره آزمایشی`, `سنجش روند`
 
 **Annualized Pace** (`روند سالانه`):
 The projected yearly focus hours calculated after the Calibration Period from a trailing rolling window of up to 30 closed Logical Days (including today once completed, excluding today while incomplete).

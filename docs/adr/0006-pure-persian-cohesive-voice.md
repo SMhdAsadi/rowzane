@@ -1,8 +1,8 @@
-# Pure Persian Vocabulary and Cohesive Warm Written Voice
+# Natural Persian Vocabulary and Conversational Warm Voice
 
-All user-facing copy in Rowzaneh uses genuine, natural Persian vocabulary and a single cohesive register: calm, warm standard-written Persian addressing the user as `تو`. Avoidable Arabic and foreign loanwords (`شروع`, `توقف موقت`, `شروع مجدد`, `تداوم`, `ثبت`, `انصراف`, `لغو`, `رکورد`, `فعال`, `زمان`, `تقویم`) are banned in favor of idiomatic Persian equivalents (`آغاز`, `درنگ`, `از نو`, `فروغ`, `بماند`, `بستن`, `روزنگار`), while universally everyday words such as `ساعت` and `ادامه` remain so copy never feels archaic.
+All user-facing copy in Rowzaneh — across the app UI, widgets, notifications, store listings, screenshot captions, and changelogs — uses natural, everyday Persian in a single cohesive register: warm conversational Persian addressing the user as `تو` (with proper ZWNJ, `رو`, `اون`/`اون‌ها`, `اینجا`, `ه‌ی` after silent `ه`, and joined `میشه`/`نمیشه`/`میاد`/`میره`). Identity words that define Rowzaneh (`روزنه`, `فروغ`, `روزنگار`, `روشن`/`خاموش`, `از نو`, `سنتور`, `شمسه`, `قابِ روزنه`, `مجموعِ تو`) stay, while stiff, literary, or bureaucratic vocabulary (`درنگ`, `بماند`, `نشست`, `هنگام نشست`, `آغاز`, `نخست`, `نخستین`, `آگاهت می‌کند`, `بپرداز`, `سپری‌شده`, `سنجش روند`, `روز روزنه`, `تداوم`, `پیوستگی`, `رکورد`, `انصراف`, `تقویم`, `کارت`, `بهترین`) is replaced with everyday equivalents (`وقفه`, `بستن`, plain descriptions such as `هنگام کار`/`وسط کار` without a session noun, `شروع`, `اول`/`اولین`, `یادت میاره`, `برو سراغ کار دلخواهت`, `گذشته`, `۷ روز اول`, `توی روزنه روز ...`).
 
 ## Consequences
 
-- Never mix spoken slang (`میشه`, `برات`, `دمت گرم`) with written forms (`آغاز`, `درنگ`, `بماند`), and never use bureaucratic/dialog-box phrasing (`زمان امروز پاک شود؟`).
-- All UI strings live in a single curated Persian copy module so tone and vocabulary stay auditable in one place.
+- Never switch between conversational and formal written verbs (`میشه` vs `می‌شود`, `می‌تونی` vs `می‌توانی`, `رو` vs `را`), never use em-dashes (`—`) in user-facing copy, and never use harsh/scolding phrasing (`آروم باش`, `بهونه دیگه کافیه`) or overly sloppy slang (`تا اینجاش`).
+- All UI strings live in `src/copy/fa.ts` and `src/copy/widget.fa.json` (mirrored in `TimerNotifications.kt`) so voice and vocabulary stay auditable in one place.
