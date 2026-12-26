@@ -44,10 +44,12 @@ android {
 
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        // Live v1.0.0 holds versionCode 1 on Cafe Bazaar (AAB) and 12 on Myket (legacy split APK),
-        // so v1.3.1 jumps from internal versionCode 4 to 13 to exceed both stores monotonically.
-        versionCode 13
-        versionName "1.3.1"
+        // Base versionCode increments by 10 per release (140, 150, ...):
+        // - Cafe Bazaar AAB uses the base code (140).
+        // - Myket per-ABI split APKs (-PsplitApks=true) add an ABI offset so each ABI
+        //   has a distinct monotonic versionCode (armeabi-v7a = 141, arm64-v8a = 142).
+        versionCode 140
+        versionName "1.4.0"
         if (!enableSplitApks) {
             ndk {
                 abiFilters "armeabi-v7a", "arm64-v8a"
@@ -62,6 +64,16 @@ android {
                 enable true
                 universalApk false
                 include "armeabi-v7a", "arm64-v8a"
+            }
+        }
+
+        def abiVersionOffsets = ["armeabi-v7a": 1, "arm64-v8a": 2]
+        applicationVariants.all { variant ->
+            variant.outputs.each { output ->
+                def abi = output.getFilter(com.android.build.OutputFile.ABI)
+                if (abi != null && abiVersionOffsets.containsKey(abi)) {
+                    output.versionCodeOverride = variant.versionCode + abiVersionOffsets[abi]
+                }
             }
         }
     }

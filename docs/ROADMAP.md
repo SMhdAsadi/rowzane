@@ -6,7 +6,7 @@
 
 ## Active Release: `v1.4.0` — Clarity, Presence & Sharing
 
-**Status:** Feature complete on `feat/v1.4.0` (Tickets 01–06 done; ready for Ticket 07 QA & release verification). [Spec](../.scratch/rowzane-v1.4.0/spec.md) · [Shamseh prototype](../.scratch/rowzane-v1.4.0/prototypes/shamseh.html)
+**Status:** Verified & release-ready on `feat/v1.4.0` (Tickets 01–07 done; physical-device QA passed on `M2007J20CG`; Cafe Bazaar AAB+`.bin` and Myket split APKs built). [Spec](../.scratch/rowzane-v1.4.0/spec.md) · [Release verification](../.scratch/rowzane-v1.4.0/issues/07-v1-4-0-qa-release-artifacts-and-store-update.md)
 
 - [x] **Glow (`فروغ`) visual redesign** — Evolve the bare `GlowOrb` into a silhouette-progressing geometric light / Persian Shamseh (`شمسه`) across all five tiers (`خاموش`, `سوسو`, `گرم`, `فروزان`, `تابان`), keeping ADR-0009 math unchanged, adding subtle tier-responsive card warmth on `روزنگار` and the Share Card (`قابِ روزنه`), and syncing across RN, Android Widget drawables, Guide/FAQ, Share Card, and `docs/index.html`.
 - [x] **Guide / FAQ screen & contextual `روزنگار` cues** — Keep first-run Welcome concise (4-card manifesto with Shamseh), replace Settings’ `روزنه در یک نگاه` with `راهنما و پرسش‌ها` (overview, interactive 5-tier Shamseh ladder, collapsible `ADR-0006` Q&As), trim `RooznegarScreen` prose, and add `?` info triggers on Glow and Pace cards.

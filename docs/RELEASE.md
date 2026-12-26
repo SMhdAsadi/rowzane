@@ -31,17 +31,23 @@ Create `android/keystore.properties` from `android/keystore.properties.example` 
 **Off-machine backup (required before first store upload):**
 - Copy `android/app/rowzane-release.keystore` and its passwords/alias to an encrypted offline backup outside this machine (e.g., encrypted USB drive + password manager). Losing this keystore permanently blocks future updates to `ir.rowzane.app` on Cafe Bazaar.
 
-## 3. Build Release AAB
+## 3. Build Release Artifacts (Cafe Bazaar AAB + Myket Split APKs)
 
 > [!NOTE]
-> `v1.0.0` went live with `versionCode 1` on Cafe Bazaar (AAB) and `versionCode 12` on Myket (legacy split APK). Starting at `v1.3.1`, `versionCode` jumped from internal `4` to `13` so updates strictly exceed both stores.
+> Starting at `v1.4.0`, `defaultConfig.versionCode` increments in steps of `10` (`140`, `150`, …). Cafe Bazaar’s AAB uses the base code (`140`), while Myket’s per-ABI split APKs (`-PsplitApks=true`) receive distinct codes (`armeabi-v7a = 141`, `arm64-v8a = 142`) because Myket requires unique `versionCode`s per ABI.
 
 ```bash
+# Cafe Bazaar AAB (versionCode 140)
 bun run android:aab
+
+# Myket per-ABI split APKs (armeabi-v7a: 141, arm64-v8a: 142)
+bun run android:myket-apks
 ```
 
-Output:
-- `android/app/build/outputs/bundle/release/app-release.aab` (unified `versionCode`, `armeabi-v7a` + `arm64-v8a`, Hermes + R8 `minifyEnabled` + `shrinkResources`)
+Outputs:
+- `android/app/build/outputs/bundle/release/app-release.aab` (`versionCode 140`, `armeabi-v7a` + `arm64-v8a`, Hermes + R8 `minifyEnabled` + `shrinkResources`)
+- `android/app/build/outputs/apk/release/app-armeabi-v7a-release.apk` (`versionCode 141`)
+- `android/app/build/outputs/apk/release/app-arm64-v8a-release.apk` (`versionCode 142`)
 
 ## 4. Generate Cafe Bazaar `.bin` Signature (Offline)
 
