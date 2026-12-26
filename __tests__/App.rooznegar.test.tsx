@@ -70,11 +70,10 @@ describe('Ticket 07: Dedicated Rooznegar Screen', () => {
       const card = findByTestId(screen, 'rooznegar-glow-card');
       expect(getTextContent(card)).toContain('فروغ');
       expectRooznegarGlow(card, '۰٪', 'خاموش');
-      expect(
-        getTextContent(findByTestId(screen, 'rooznegar-glow-explanation')),
-      ).toBe(
-        'هر روز روشن به فروغت می‌افزاید و اگر روزی را جا بیندازی، فروغت کم‌سو می‌شود و یک‌باره خاموش نمی‌شود.',
-      );
+      expect(findByTestId(card, 'rooznegar-glow-emblem').props.width).toBe(34);
+      expect(queryByTestId(card, 'rooznegar-glow-warmth-warm')).toBeNull();
+      expect(queryByTestId(screen, 'rooznegar-glow-explanation')).toBeNull();
+      expect(findByTestId(card, 'rooznegar-glow-info-button')).toBeDefined();
 
       const lifetimeValueNode = findByTestId(
         renderer.root,
@@ -247,6 +246,83 @@ describe('Ticket 07: Dedicated Rooznegar Screen', () => {
       expect(
         getTextContent(findByTestId(renderer.root, 'heatmap-peek-status')),
       ).toBe('امروز هنوز روشن نشده');
+    } finally {
+      await ReactTestRenderer.act(async () => {
+        renderer.unmount();
+      });
+    }
+  });
+
+  test('renders tier warmth on high Glow and opens contextual Glow and Pace dialogs linking to Guide', async () => {
+    const storage = createInMemoryStorage();
+    // 14 consecutive completed days -> Glow ~70% (glowing / فروزان)
+    const completedDays: string[] = [];
+    for (let day = 26; day <= 30; day++) {
+      completedDays.push(`2025-11-${String(day).padStart(2, '0')}`);
+    }
+    for (let day = 1; day <= 9; day++) {
+      completedDays.push(`2025-12-${String(day).padStart(2, '0')}`);
+    }
+    savePersistedState(storage, {
+      ...createEmptyPersistedState(),
+      completedDays,
+      activeDay: null,
+      notificationPrePromptShown: true,
+      welcomeShown: true,
+    });
+
+    const testEnv = createTestEnv({
+      initialNowMs: new Date(2025, 11, 10, 19, 0, 0).getTime(),
+      storage,
+    });
+
+    let renderer!: ReactTestRenderer.ReactTestRenderer;
+    await ReactTestRenderer.act(async () => {
+      renderer = ReactTestRenderer.create(<App env={testEnv.env} />);
+    });
+
+    try {
+      await pressTestId(renderer.root, 'home-proof-card');
+      await ReactTestRenderer.act(async () => {
+        await new Promise<void>(resolve => setTimeout(() => resolve(), 25));
+      });
+
+      expect(
+        findByTestId(renderer.root, 'rooznegar-glow-warmth-glowing'),
+      ).toBeDefined();
+
+      // Open Glow info dialog -> shows 5-tier ladder with live tier highlighted
+      await pressTestId(renderer.root, 'rooznegar-glow-info-button');
+      const glowDialog = findByTestId(renderer.root, 'rooznegar-glow-dialog');
+      expect(getTextContent(findByTestId(glowDialog, 'dialog-title'))).toBe(
+        'فروغ چیست؟',
+      );
+      expect(
+        findByTestId(glowDialog, 'glow-dialog-tier-glowing').props
+          .accessibilityState.selected,
+      ).toBe(true);
+      expect(
+        findByTestId(glowDialog, 'glow-dialog-tier-unlit').props
+          .accessibilityState.selected,
+      ).toBe(false);
+
+      // Dismiss Glow dialog
+      await pressTestId(glowDialog, 'dialog-confirm-button');
+      expect(queryByTestId(renderer.root, 'rooznegar-glow-dialog')).toBeNull();
+
+      // Open Pace info dialog -> navigate to full Guide & FAQ
+      await pressTestId(renderer.root, 'rooznegar-pace-info-button');
+      const paceDialog = findByTestId(renderer.root, 'rooznegar-pace-dialog');
+      expect(getTextContent(findByTestId(paceDialog, 'dialog-title'))).toBe(
+        'سنجش روند و روند سالانه',
+      );
+      await pressTestId(paceDialog, 'dialog-cancel-button');
+
+      expect(queryByTestId(renderer.root, 'rooznegar-pace-dialog')).toBeNull();
+      expect(findByTestId(renderer.root, 'guide-screen')).toBeDefined();
+      expect(getTextContent(findByTestId(renderer.root, 'guide-title'))).toBe(
+        'راهنما و پرسش‌ها',
+      );
     } finally {
       await ReactTestRenderer.act(async () => {
         renderer.unmount();

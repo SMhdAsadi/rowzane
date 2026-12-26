@@ -10,6 +10,7 @@ interface CalmDialogProps {
   cancelLabel?: string;
   onConfirm: () => void;
   onCancel?: () => void;
+  children?: React.ReactNode;
   testID?: string;
 }
 
@@ -21,6 +22,7 @@ export function CalmDialog({
   cancelLabel,
   onConfirm,
   onCancel,
+  children,
   testID,
 }: CalmDialogProps) {
   if (!visible) {
@@ -42,6 +44,8 @@ export function CalmDialog({
           <Text style={styles.body} testID="dialog-body">
             {body}
           </Text>
+
+          {children ? <View style={styles.extraContent}>{children}</View> : null}
 
           <View style={styles.actions}>
             <Pressable
@@ -107,6 +111,9 @@ const styles = StyleSheet.create({
     lineHeight: 22,
     textAlign: 'left',
     writingDirection: 'rtl',
+    marginBottom: SPACING.md,
+  },
+  extraContent: {
     marginBottom: SPACING.lg,
   },
   actions: {

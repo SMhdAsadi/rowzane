@@ -5,6 +5,7 @@ import { FA } from '../copy/fa';
 import { ScreenShell } from '../navigation/ScreenShell';
 import { COLORS, FONTS, RADII, SPACING } from '../theme/tokens';
 import { AmberSlit } from './AmberSlit';
+import { GlowOrb } from './GlowOrb';
 
 export type RulesManifestoProps =
   | {
@@ -48,7 +49,17 @@ export function RulesManifesto(props: RulesManifestoProps) {
             testID={`welcome-rule-${index}`}
           >
             <View style={styles.ruleHeader}>
-              <View style={styles.ruleDot} />
+              {index === 1 ? (
+                <View style={styles.ruleEmblem}>
+                  <GlowOrb
+                    tier="glowing"
+                    size={16}
+                    testID="welcome-glow-emblem"
+                  />
+                </View>
+              ) : (
+                <View style={styles.ruleDot} />
+              )}
               <Text style={styles.ruleTitle}>{rule.title}</Text>
             </View>
             <Text style={styles.ruleBody}>{rule.body}</Text>
@@ -173,6 +184,12 @@ const styles = StyleSheet.create({
     height: 6,
     borderRadius: 3,
     backgroundColor: COLORS.accent,
+  },
+  ruleEmblem: {
+    width: 16,
+    height: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   ruleTitle: {
     color: COLORS.textPrimary,

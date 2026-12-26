@@ -168,20 +168,21 @@ test.each([
   },
 );
 
-test('shows the build version and reopens the manifesto with a back header', async () => {
+test('shows the build version and opens the Guide & FAQ screen with a back header', async () => {
   await withSettings({}, async root => {
     const footer = getTextContent(findByTestId(root, 'settings-footer'));
     expect(footer).toContain('نسخهٔ ۱.۳.۱');
     expect(footer).toContain('۱۰۰٪ آفلاین');
 
     await pressTestId(root, 'settings-rules-button');
-    expect(getTextContent(findByTestId(root, 'rules-title'))).toBe(
-      'روزنه در یک نگاه',
+    expect(getTextContent(findByTestId(root, 'guide-title'))).toBe(
+      'راهنما و پرسش‌ها',
     );
-    expect(findByTestId(root, 'welcome-rule-0')).toBeDefined();
+    expect(findByTestId(root, 'guide-rule-0')).toBeDefined();
+    expect(findByTestId(root, 'guide-glow-ladder')).toBeDefined();
     expect(queryByTestId(root, 'welcome-enter-button')).toBeNull();
     await pressTestId(root, 'screen-back-button');
-    expect(queryByTestId(root, 'rules-title')).toBeNull();
+    expect(queryByTestId(root, 'guide-title')).toBeNull();
     expect(findByTestId(root, 'settings-title')).toBeDefined();
   });
 });
