@@ -42,7 +42,7 @@ describe('Slice 05: Binary Daily Hour Completion', () => {
       ),
     ).toHaveLength(1);
     expect(getTextContent(findByTestId(renderer.root, 'completed-badge'))).toBe(
-      'روزنهٔ امروزت روشن شد',
+      'روزنه‌ی امروزت روشن شد',
     );
     expect(queryByTestId(renderer.root, 'primary-action-button')).toBeNull();
     expect(queryByTestId(renderer.root, 'reset-action-button')).toBeNull();
@@ -76,7 +76,7 @@ describe('Slice 05: Binary Daily Hour Completion', () => {
       ),
     ).toHaveLength(1);
     expect(getTextContent(findByTestId(renderer.root, 'completed-badge'))).toBe(
-      'روزنهٔ امروزت روشن شد',
+      'روزنه‌ی امروزت روشن شد',
     );
     expect(queryByTestId(renderer.root, 'primary-action-button')).toBeNull();
     expect(env2.completeTimerCount()).toBe(0);
@@ -121,7 +121,7 @@ describe('Slice 05: Binary Daily Hour Completion', () => {
       ),
     ).toHaveLength(1);
     expect(getTextContent(findByTestId(renderer.root, 'completed-badge'))).toBe(
-      'روزنهٔ امروزت روشن شد',
+      'روزنه‌ی امروزت روشن شد',
     );
     expect(testEnv.completeTimerCount()).toBe(1);
     expect(testEnv.stopTimerCount()).toBe(0);

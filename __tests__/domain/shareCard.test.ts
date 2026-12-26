@@ -24,7 +24,7 @@ describe('Share Card milestones and payload builder', () => {
     ).toEqual({
       kind: 'milestone',
       badge: '۷ روز روشن',
-      subtitle: 'پایان سنجش روند',
+      subtitle: 'پایان ۷ روز اول',
     });
 
     // 30-day milestone takes precedence even when Glow is radiant
@@ -59,7 +59,7 @@ describe('Share Card milestones and payload builder', () => {
       resolveShareCardHeader(3, { percentage: 22, tier: 'spark' }, today),
     ).toEqual({
       kind: 'default',
-      badge: 'یک ساعت برای خودت',
+      badge: 'یه ساعت برای خودت',
       subtitle: '۱۹ آذر ۱۴۰۴',
     });
   });
@@ -88,6 +88,6 @@ describe('Share Card milestones and payload builder', () => {
     expect(milestonePayload.weeksGrid[0]).toHaveLength(7);
     expect(milestonePayload.headerKind).toBe('milestone');
     expect(milestonePayload.headerBadge).toBe('۳۰ روز روشن');
-    expect(milestonePayload.footerText).toBe('روزنه · یک ساعت برای خودت');
+    expect(milestonePayload.footerText).toBe('روزنه · یه ساعت برای خودت');
   });
 });

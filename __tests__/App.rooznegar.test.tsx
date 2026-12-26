@@ -85,17 +85,17 @@ describe('Ticket 07: Dedicated Rooznegar Screen', () => {
         getTextContent(
           findByTestId(renderer.root, 'rooznegar-lifetime-subtitle'),
         ),
-      ).toBe('نخستین روزنه‌ات را امروز روشن کن');
+      ).toBe('اولین روزنه‌ات رو امروز روشن کن');
 
       expect(
         getTextContent(findByTestId(renderer.root, 'rooznegar-pace-value')),
-      ).toBe('سنجش روند (۰ از ۷ روز)');
+      ).toBe('در حال تخمین · ۰ از ۷ روز');
       expect(queryByTestId(renderer.root, 'rooznegar-pace-pill')).toBeNull();
       expect(
         getTextContent(
           findByTestId(renderer.root, 'rooznegar-pace-explanation'),
         ),
-      ).toContain('۷ روزِ نخست');
+      ).toContain('یه هفته');
 
       expect(
         getTextContent(findByTestId(renderer.root, 'heatmap-peek-date')),
@@ -110,7 +110,8 @@ describe('Ticket 07: Dedicated Rooznegar Screen', () => {
       const logicalDayNote = getTextContent(
         findByTestId(renderer.root, 'rooznegar-logical-day-note'),
       );
-      expect(logicalDayNote).toContain('۴ بامداد تا ۴ بامداد فرداست');
+      expect(logicalDayNote).toContain('۴ صبح تا ۴ صبح فرداست');
+      expect(logicalDayNote).toContain('بعد از ۱۲ شب');
       expect(logicalDayNote).not.toContain('ثبت');
     } finally {
       await ReactTestRenderer.act(async () => {
@@ -175,7 +176,7 @@ describe('Ticket 07: Dedicated Rooznegar Screen', () => {
         getTextContent(
           findByTestId(renderer.root, 'rooznegar-pace-explanation'),
         ),
-      ).toContain('بر پایهٔ ۳۰ روزِ گذشته');
+      ).toContain('بر پایه‌ی ۳۰ روز گذشته');
 
       // Separated Shamsi month blocks (Azar, Aban, Mehr, Shahrivar)
       expect(
@@ -295,7 +296,7 @@ describe('Ticket 07: Dedicated Rooznegar Screen', () => {
       await pressTestId(renderer.root, 'rooznegar-glow-info-button');
       const glowDialog = findByTestId(renderer.root, 'rooznegar-glow-dialog');
       expect(getTextContent(findByTestId(glowDialog, 'dialog-title'))).toBe(
-        'فروغ چیست؟',
+        'فروغ چیه؟',
       );
       expect(
         findByTestId(glowDialog, 'glow-dialog-tier-glowing').props
@@ -314,7 +315,7 @@ describe('Ticket 07: Dedicated Rooznegar Screen', () => {
       await pressTestId(renderer.root, 'rooznegar-pace-info-button');
       const paceDialog = findByTestId(renderer.root, 'rooznegar-pace-dialog');
       expect(getTextContent(findByTestId(paceDialog, 'dialog-title'))).toBe(
-        'سنجش روند و روند سالانه',
+        '۷ روز اول و روند سالانه',
       );
       await pressTestId(paceDialog, 'dialog-cancel-button');
 

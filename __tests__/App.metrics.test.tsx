@@ -27,7 +27,7 @@ describe('Home Glow', () => {
       'فروغ ۰٪',
     );
     expect(getTextContent(findByTestId(renderer.root, 'pace-value'))).toBe(
-      'سنجش روند (۰ از ۷)',
+      'در حال تخمین',
     );
 
     await ReactTestRenderer.act(async () => {
@@ -124,7 +124,7 @@ describe('Home Glow', () => {
     });
 
     expect(getTextContent(findByTestId(renderer.root, 'pace-value'))).toBe(
-      'سنجش روند (۰ از ۷)',
+      'در حال تخمین',
     );
 
     await pressTestId(renderer.root, 'primary-action-button');
@@ -133,7 +133,7 @@ describe('Home Glow', () => {
     });
 
     expect(getTextContent(findByTestId(renderer.root, 'pace-value'))).toBe(
-      'سنجش روند (۱ از ۷)',
+      'در حال تخمین',
     );
 
     await ReactTestRenderer.act(async () => {

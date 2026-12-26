@@ -76,8 +76,7 @@ data class WidgetSnapshot(
   fun dashboardSummary() = "${tierLabel()} · ${lifetime()}"
 
   fun paceLabel(): String = when (pace) {
-    is WidgetPace.Calibration ->
-      "${BuildConfig.WIDGET_CALIBRATION} (${pace.elapsedDays} ${BuildConfig.WIDGET_OF_SEVEN})".persianDigits()
+    is WidgetPace.Calibration -> BuildConfig.WIDGET_CALIBRATION
     is WidgetPace.Annualized ->
       "${pace.hoursPerYear} ${BuildConfig.WIDGET_HOURS_PER_YEAR}".persianDigits()
   }

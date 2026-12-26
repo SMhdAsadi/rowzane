@@ -31,10 +31,10 @@ describe('Slice 10: Notification Permission Pre-Prompt Flow', () => {
       queryByTestId(renderer.root, 'notification-preprompt-dialog'),
     ).not.toBeNull();
     expect(getTextContent(findByTestId(renderer.root, 'dialog-title'))).toBe(
-      'پایان یک ساعت را یادآوری کنیم؟',
+      'پایان یه ساعت رو یادت بیاریم؟',
     );
     expect(getTextContent(findByTestId(renderer.root, 'dialog-body'))).toBe(
-      'هنگامی که گوشی را کنار می‌گذاری، روزنه در پس‌زمینه می‌شمارد و پایان یک ساعت با زنگی آرام آگاهت می‌کند.',
+      'وقتی گوشی رو می‌ذاری کنار، روزنه تو پس‌زمینه می‌شماره و پایان یه ساعت با یه زنگ آروم یادت میاره.',
     );
 
     // Accept pre-prompt -> requests system permission, starts Sitting anyway
@@ -46,7 +46,7 @@ describe('Slice 10: Notification Permission Pre-Prompt Flow', () => {
     expect(loadPersistedState(storage).notificationPrePromptShown).toBe(true);
     expect(
       getTextContent(findByTestId(renderer.root, 'primary-action-button')),
-    ).toBe('درنگ');
+    ).toBe('وقفه');
 
     // Pause and resume -> never nags again
     await pressTestId(renderer.root, 'primary-action-button');
@@ -87,7 +87,7 @@ describe('Slice 10: Notification Permission Pre-Prompt Flow', () => {
     expect(loadPersistedState(storage).notificationPrePromptShown).toBe(true);
     expect(
       getTextContent(findByTestId(renderer.root, 'primary-action-button')),
-    ).toBe('درنگ');
+    ).toBe('وقفه');
 
     await ReactTestRenderer.act(async () => {
       renderer.unmount();
@@ -110,7 +110,7 @@ describe('Slice 10: Notification Permission Pre-Prompt Flow', () => {
     ).toBeNull();
     expect(
       getTextContent(findByTestId(renderer.root, 'primary-action-button')),
-    ).toBe('درنگ');
+    ).toBe('وقفه');
     await ReactTestRenderer.act(async () => {
       renderer.unmount();
     });
@@ -128,7 +128,7 @@ describe('Slice 10: Notification Permission Pre-Prompt Flow', () => {
     ).toBeNull();
     expect(
       getTextContent(findByTestId(renderer.root, 'primary-action-button')),
-    ).toBe('درنگ');
+    ).toBe('وقفه');
     await ReactTestRenderer.act(async () => {
       renderer.unmount();
     });

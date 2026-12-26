@@ -34,7 +34,7 @@ describe('Ticket 06: Home Dynamic Bottom Anchor (7-Day Strip to Cohesive 1-Month
         'فروغ ۰٪',
       );
       expect(getTextContent(findByTestId(renderer.root, 'pace-value'))).toBe(
-        'سنجش روند (۰ از ۷)',
+        'در حال تخمین',
       );
       expect(
         getTextContent(findByTestId(renderer.root, 'home-proof-link')),
@@ -83,7 +83,7 @@ describe('Ticket 06: Home Dynamic Bottom Anchor (7-Day Strip to Cohesive 1-Month
         'فروغ ۸٪',
       );
       expect(getTextContent(findByTestId(renderer.root, 'pace-value'))).toBe(
-        'سنجش روند (۱ از ۷)',
+        'در حال تخمین',
       );
     } finally {
       await ReactTestRenderer.act(async () => {

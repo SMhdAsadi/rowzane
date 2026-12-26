@@ -28,10 +28,10 @@ describe('Ticket 02: First-Launch Welcome Screen and 1.0.0 Upgrade Detection', (
       expect(findByTestId(root, 'welcome-amber-slit')).toBeDefined();
       expect(getTextContent(findByTestId(root, 'welcome-brand'))).toBe('روزنه');
       expect(getTextContent(findByTestId(root, 'welcome-headline'))).toBe(
-        'هر روز یک ساعت، فقط برای خودت.',
+        'هر روز یه ساعت؛ یه روزنه‌ی امید',
       );
       expect(getTextContent(findByTestId(root, 'welcome-subtitle'))).toContain(
-        'نه تایمر معمولی',
+        'روزنه‌ی امید',
       );
       const rule0 = getTextContent(findByTestId(root, 'welcome-rule-0'));
       expect(rule0).toContain('۶۰ دقیقه');
@@ -42,7 +42,10 @@ describe('Ticket 02: First-Launch Welcome Screen and 1.0.0 Upgrade Detection', (
       );
       expect(findByTestId(root, 'welcome-glow-emblem')).toBeDefined();
       expect(getTextContent(findByTestId(root, 'welcome-rule-2'))).toContain(
-        '۴ بامداد',
+        '۴ صبح',
+      );
+      expect(getTextContent(findByTestId(root, 'welcome-rule-2'))).toContain(
+        'بعد از ۱۲ شب',
       );
       const rule3 = getTextContent(findByTestId(root, 'welcome-rule-3'));
       expect(rule3).toContain('کاملاً آفلاین');
@@ -143,7 +146,7 @@ describe('Ticket 02: First-Launch Welcome Screen and 1.0.0 Upgrade Detection', (
       const root = renderer.root;
       expect(findByTestId(root, 'rules-screen')).toBeDefined();
       expect(getTextContent(findByTestId(root, 'rules-title'))).toBe(
-        'روزنه در یک نگاه',
+        'روزنه در یه نگاه',
       );
       expect(findByTestId(root, 'screen-back-button')).toBeDefined();
       expect(queryByTestId(root, 'welcome-enter-button')).toBeNull();

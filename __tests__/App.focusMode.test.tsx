@@ -176,7 +176,7 @@ describe('Slice 03: Focus Mode Dimming, Spoken Hints, and Glowing Amber Slit', (
     expect(isDimmed(renderer.root, 'focus-dim-bottom')).toBe(false);
     expect(isDimmed(renderer.root, 'spoken-hint')).toBe(false);
     expect(getHintText(renderer.root)).toBe(
-      'یک ساعت برای خودت؛ آرام بنشین و آغاز کن.',
+      'یه ساعت برای خودت؛ هر وقت آماده بودی شروع کن.',
     );
 
     // Start Sitting -> Focus Mode active, hint switches to running & dims
@@ -184,7 +184,7 @@ describe('Slice 03: Focus Mode Dimming, Spoken Hints, and Glowing Amber Slit', (
     expect(isDimmed(renderer.root, 'focus-dim-top')).toBe(true);
     expect(isDimmed(renderer.root, 'focus-dim-bottom')).toBe(true);
     expect(isDimmed(renderer.root, 'spoken-hint')).toBe(true);
-    expect(getHintText(renderer.root)).toBe('در آرامش روی کار خودت بمان.');
+    expect(getHintText(renderer.root)).toBe('حالا وقت توئه؛ آروم روی کارت پیش برو.');
 
     // Advance 30 minutes -> 50% slit
     await ReactTestRenderer.act(async () => {
@@ -205,7 +205,7 @@ describe('Slice 03: Focus Mode Dimming, Spoken Hints, and Glowing Amber Slit', (
     expect(isDimmed(renderer.root, 'focus-dim-top')).toBe(true);
     expect(isDimmed(renderer.root, 'focus-dim-bottom')).toBe(true);
     expect(isDimmed(renderer.root, 'spoken-hint')).toBe(true);
-    expect(getHintText(renderer.root)).toBe('در آرامش روی کار خودت بمان.');
+    expect(getHintText(renderer.root)).toBe('حالا وقت توئه؛ آروم روی کارت پیش برو.');
 
     // Complete -> Focus Mode lifts, hint switches to completed
     await ReactTestRenderer.act(async () => {
@@ -215,7 +215,7 @@ describe('Slice 03: Focus Mode Dimming, Spoken Hints, and Glowing Amber Slit', (
     expect(isDimmed(renderer.root, 'focus-dim-bottom')).toBe(false);
     expect(isDimmed(renderer.root, 'spoken-hint')).toBe(false);
     expect(getHintText(renderer.root)).toBe(
-      'کارت برای امروز تمام شد؛ با خیال آسوده استراحت کن.',
+      'کارت برای امروز تموم شد؛ با خیال راحت استراحت کن.',
     );
 
     await ReactTestRenderer.act(async () => {
@@ -245,7 +245,7 @@ describe('Slice 03: Focus Mode Dimming, Spoken Hints, and Glowing Amber Slit', (
     await pressTestId(renderer.root, 'reset-action-button');
     expect(isDimmed(renderer.root, 'spoken-hint')).toBe(false);
     expect(getHintText(renderer.root)).toBe(
-      'یک ساعت برای خودت؛ آرام بنشین و آغاز کن.',
+      'یه ساعت برای خودت؛ هر وقت آماده بودی شروع کن.',
     );
 
     await ReactTestRenderer.act(async () => {

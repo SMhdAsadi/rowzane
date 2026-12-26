@@ -29,7 +29,7 @@ describe('Slice 01: Quiet Shell, Shamsi Header, and Idle Daily Hour', () => {
       '۶۰:۰۰',
     );
     expect(getTextContent(findByTestId(root, 'primary-action-button'))).toBe(
-      'آغاز',
+      'شروع',
     );
     expect(queryByTestId(root, 'reset-action-button')).toBeNull();
 

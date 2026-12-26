@@ -53,7 +53,7 @@ describe('Slice 06: 04:00 Logical Day Rollover and Sitting Anchoring', () => {
     );
     expect(
       getTextContent(findByTestId(renderer.root, 'primary-action-button')),
-    ).toBe('آغاز');
+    ).toBe('شروع');
 
     await ReactTestRenderer.act(async () => {
       renderer.unmount();
@@ -87,7 +87,7 @@ describe('Slice 06: 04:00 Logical Day Rollover and Sitting Anchoring', () => {
     );
     expect(
       getTextContent(findByTestId(renderer.root, 'primary-action-button')),
-    ).toBe('آغاز');
+    ).toBe('شروع');
 
     await ReactTestRenderer.act(async () => {
       renderer.unmount();
@@ -116,7 +116,7 @@ describe('Slice 06: 04:00 Logical Day Rollover and Sitting Anchoring', () => {
       getTextContent(findByTestId(renderer.root, 'header-shamsi-date')),
     ).toBe('۱۸ آذر');
     expect(getTextContent(findByTestId(renderer.root, 'completed-badge'))).toBe(
-      'روزنهٔ امروزت روشن شد',
+      'روزنه‌ی امروزت روشن شد',
     );
 
     // Cross 04:00 -> automatic refresh without restart
@@ -132,7 +132,7 @@ describe('Slice 06: 04:00 Logical Day Rollover and Sitting Anchoring', () => {
     );
     expect(
       getTextContent(findByTestId(renderer.root, 'primary-action-button')),
-    ).toBe('آغاز');
+    ).toBe('شروع');
 
     await ReactTestRenderer.act(async () => {
       renderer.unmount();
@@ -169,7 +169,7 @@ describe('Slice 06: 04:00 Logical Day Rollover and Sitting Anchoring', () => {
     ).toBe('۱۹ آذر');
     expect(
       getTextContent(findByTestId(renderer.root, 'primary-action-button')),
-    ).toBe('درنگ');
+    ).toBe('وقفه');
     expect(loadPersistedState(storage).activeDay).toEqual({
       logicalDayKey: '2025-12-10',
       accumulatedSeconds: 0,
@@ -228,7 +228,7 @@ describe('Slice 06: 04:00 Logical Day Rollover and Sitting Anchoring', () => {
     ).toBe('۶۰:۰۰');
     expect(
       getTextContent(findByTestId(renderer.root, 'primary-action-button')),
-    ).toBe('آغاز');
+    ).toBe('شروع');
     expect(queryByTestId(renderer.root, 'reset-action-button')).toBeNull();
 
     await ReactTestRenderer.act(async () => {
@@ -269,7 +269,7 @@ describe('Slice 06: 04:00 Logical Day Rollover and Sitting Anchoring', () => {
     ).toBe('۶۰:۰۰');
     expect(
       getTextContent(findByTestId(renderer.root, 'primary-action-button')),
-    ).toBe('آغاز');
+    ).toBe('شروع');
     expect(queryByTestId(renderer.root, 'undo-today-button')).toBeNull();
     expect(queryByTestId(renderer.root, 'completed-badge')).toBeNull();
 

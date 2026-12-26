@@ -84,10 +84,10 @@ test('paused corrections stay silent on the service until a full hour clears the
   await app.advance(120_000);
   await app.press(primary);
   expect(findByTestId(renderer.root, add).props.accessibilityLabel).toBe(
-    'افزودن ۵ دقیقه',
+    'اضافه‌کردن ۵ دقیقه',
   );
   expect(findByTestId(renderer.root, subtract).props.accessibilityLabel).toBe(
-    'کاهش ۵ دقیقه',
+    'کم‌کردن ۵ دقیقه',
   );
   await app.press(subtract);
   await app.advance(60_000);
@@ -101,7 +101,7 @@ test('paused corrections stay silent on the service until a full hour clears the
   expect(app.countdown()).toBe('۵۸:۰۰');
   await app.press(add);
   expect(app.countdown()).toBe('۶۰:۰۰');
-  expect(getTextContent(findByTestId(renderer.root, primary))).toBe('آغاز');
+  expect(getTextContent(findByTestId(renderer.root, primary))).toBe('شروع');
   expect(app.hidden('reset-action-button')).toBe(true);
   expect(app.hidden(add)).toBe(true);
   expect(app.hidden(subtract)).toBe(true);

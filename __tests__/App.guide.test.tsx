@@ -16,7 +16,7 @@ import {
 
 // ADR-0006 & GLOSSARY.md banned/retired terms in Persian user copy.
 const BANNED_PERSIAN_TERMS =
-  /شروع|توقف|تداوم|ثبت|انصراف|لغو|رکورد|فعال|زمان|تقویم|پیوستگی|بهترین|کارت/;
+  /—|چانه|درنگ|بماند|نشست|نخست|آگاهت|بپرداز|سپری‌شده|سنجش روند|روز روزنه|روزِ روزنه|تداوم|ثبت|انصراف|لغو|رکورد|فعال|تقویم|پیوستگی|بهترین|کارت/;
 
 function collectStrings(value: unknown): string[] {
   if (typeof value === 'string') {
@@ -70,7 +70,7 @@ describe('Ticket 02: Guide / FAQ screen and ADR-0006 vocabulary', () => {
       ).toBe('گرم');
       expect(
         getTextContent(findByTestId(root, 'guide-glow-current-badge')),
-      ).toBe('سطح اکنونِ تو');
+      ).toBe('سطح الان تو');
       expect(
         findByTestId(root, 'guide-glow-tier-warm').props.accessibilityState
           .selected,

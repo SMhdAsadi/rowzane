@@ -4,7 +4,7 @@ describe('selectSpokenHint', () => {
   test('Day 0 keeps the first invitation on every Logical Day', () => {
     for (const day of ['2025-12-10', '2025-12-11', '2025-12-12']) {
       expect(selectSpokenHint('idle', 0, day)).toBe(
-        'یک ساعت برای خودت؛ آرام بنشین و آغاز کن.',
+        'یه ساعت برای خودت؛ هر وقت آماده بودی شروع کن.',
       );
     }
   });
@@ -16,24 +16,24 @@ describe('selectSpokenHint', () => {
           selectSpokenHint('idle', count, day),
         ),
       ).toEqual([
-        'با خیال آسوده به کار دلخواهت بپرداز.',
-        'هر وقت آماده بودی، آرام آغاز کن.',
-        'یک ساعت برای خودت؛ آرام بنشین و آغاز کن.',
-        'با خیال آسوده به کار دلخواهت بپرداز.',
+        'با خیال راحت برو سراغ کار دلخواهت.',
+        'وقتشه که از همین الان شروع کنی.',
+        'یه ساعت برای خودت؛ هر وقت آماده بودی شروع کن.',
+        'با خیال راحت برو سراغ کار دلخواهت.',
       ]);
     }
   });
 
   test('returns running hint during Focus Mode regardless of history', () => {
     expect(selectSpokenHint('running', 0, '2025-12-10')).toBe(
-      'در آرامش روی کار خودت بمان.',
+      'حالا وقت توئه؛ آروم روی کارت پیش برو.',
     );
     expect(selectSpokenHint('running', 10, '2025-12-10')).toBe(
-      'در آرامش روی کار خودت بمان.',
+      'حالا وقت توئه؛ آروم روی کارت پیش برو.',
     );
   });
 
-  test('returns paused hint during درنگ regardless of history', () => {
+  test('returns paused hint during وقفه regardless of history', () => {
     expect(selectSpokenHint('paused', 0, '2025-12-10')).toBe(
       'هر وقت آماده بودی، ادامه بده.',
     );
@@ -44,10 +44,10 @@ describe('selectSpokenHint', () => {
 
   test('returns completed hint on روز روشن regardless of history', () => {
     expect(selectSpokenHint('completed', 1, '2025-12-10')).toBe(
-      'کارت برای امروز تمام شد؛ با خیال آسوده استراحت کن.',
+      'کارت برای امروز تموم شد؛ با خیال راحت استراحت کن.',
     );
     expect(selectSpokenHint('completed', 45, '2025-12-10')).toBe(
-      'کارت برای امروز تمام شد؛ با خیال آسوده استراحت کن.',
+      'کارت برای امروز تموم شد؛ با خیال راحت استراحت کن.',
     );
   });
 });

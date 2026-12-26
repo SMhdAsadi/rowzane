@@ -70,7 +70,7 @@ object TimerNotifications {
 
     val ongoingChannel = NotificationChannel(
       ONGOING_CHANNEL_ID,
-      "روزنه روشن است",
+      "روزنه روشنه",
       NotificationManager.IMPORTANCE_LOW,
     ).apply {
       setShowBadge(false)
@@ -84,7 +84,7 @@ object TimerNotifications {
     if (manager.getNotificationChannel(COMPLETE_CHANNEL_ID) == null) {
       val completeChannel = NotificationChannel(
         COMPLETE_CHANNEL_ID,
-        "پایان یک ساعت",
+        "پایان یه ساعت",
         NotificationManager.IMPORTANCE_HIGH,
       ).apply {
         setSound(completionSoundUri(context), completionAudioAttributes())
@@ -129,8 +129,8 @@ object TimerNotifications {
     return NotificationCompat.Builder(context, ONGOING_CHANNEL_ID)
       .setSmallIcon(R.drawable.ic_timer_notification)
       .setColor(AMBER_ACCENT_COLOR)
-      .setContentTitle("روزنه روشن است")
-      .setContentText("یک ساعت برای خودت")
+      .setContentTitle("روزنه روشنه")
+      .setContentText("یه ساعت برای خودت")
       .setOngoing(true)
       .setOnlyAlertOnce(true)
       .setSilent(true)
@@ -142,7 +142,7 @@ object TimerNotifications {
       .setCategory(NotificationCompat.CATEGORY_PROGRESS)
       .setPriority(NotificationCompat.PRIORITY_LOW)
       .setContentIntent(createOpenAppIntent(context))
-      .addAction(0, "درنگ", createPauseActionIntent(context))
+      .addAction(0, "وقفه", createPauseActionIntent(context))
       .build()
   }
 
@@ -178,8 +178,8 @@ object TimerNotifications {
 
     val builder = NotificationCompat.Builder(context, COMPLETE_CHANNEL_ID)
       .setSmallIcon(R.drawable.ic_timer_notification)
-      .setContentTitle("یک ساعتت پر شد")
-      .setContentText("روزنهٔ امروزت روشن شد.")
+      .setContentTitle("یه ساعتت پر شد")
+      .setContentText("روزنه‌ی امروزت روشن شد.")
       .setAutoCancel(true)
       .setOnlyAlertOnce(true)
       .setPriority(NotificationCompat.PRIORITY_HIGH)

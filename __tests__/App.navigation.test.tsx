@@ -115,7 +115,7 @@ test.each([true, false])(
       await pressTestId(renderer.root, 'screen-back-button');
       expect(
         getTextContent(findByTestId(renderer.root, 'primary-action-button')),
-      ).toBe('آغاز');
+      ).toBe('شروع');
     } finally {
       await ReactTestRenderer.act(async () => {
         renderer.unmount();

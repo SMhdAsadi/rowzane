@@ -23,7 +23,7 @@ describe('Slice 02: Sitting Start, Pause, Resume, and Timestamp Persistence', ()
     const dailyHourProgress = () => {
       const { accessibilityLabel, accessibilityRole, accessibilityValue } =
         findByTestId(renderer.root, 'amber-slit').props;
-      expect(accessibilityLabel).toBe('پیشرفت یک ساعت امروز');
+      expect(accessibilityLabel).toBe('پیشرفت یه ساعت امروز');
       expect(accessibilityRole).toBe('progressbar');
       return accessibilityValue.now;
     };
@@ -36,7 +36,7 @@ describe('Slice 02: Sitting Start, Pause, Resume, and Timestamp Persistence', ()
     await pressTestId(renderer.root, 'primary-action-button');
     expect(
       getTextContent(findByTestId(renderer.root, 'primary-action-button')),
-    ).toBe('درنگ');
+    ).toBe('وقفه');
 
     // Advance 1 second -> 59:59
     await ReactTestRenderer.act(async () => {
@@ -76,7 +76,7 @@ describe('Slice 02: Sitting Start, Pause, Resume, and Timestamp Persistence', ()
     await pressTestId(renderer.root, 'primary-action-button');
     expect(
       getTextContent(findByTestId(renderer.root, 'primary-action-button')),
-    ).toBe('درنگ');
+    ).toBe('وقفه');
 
     // Reach half of the Daily Hour across two Sittings, then pause again.
     await ReactTestRenderer.act(async () => {
@@ -108,7 +108,7 @@ describe('Slice 02: Sitting Start, Pause, Resume, and Timestamp Persistence', ()
     );
     expect(
       getTextContent(findByTestId(renderer.root, 'primary-action-button')),
-    ).toBe('درنگ');
+    ).toBe('وقفه');
 
     // Simulate background time jump + foreground event (10 more minutes -> 15:00 remaining)
     await ReactTestRenderer.act(async () => {

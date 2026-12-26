@@ -93,10 +93,10 @@ test('silently leaves history alone when either picker is cancelled', async () =
 });
 
 test.each([
-  ['{broken', 'این فایل پشتیبانِ روزنه نیست.'],
+  ['{broken', 'این فایل پشتیبان روزنه نیست.'],
   [
     backupJson(['2025-12-09', '2025-12-09']),
-    'همهٔ روزهای این پشتیبان همین حالا در روزنگارت هست.',
+    'همه‌ی روزهای این پشتیبان همین الان توی روزنگارت هست.',
   ],
 ])(
   'explains why nothing changed after choosing %s',
@@ -125,7 +125,7 @@ test('merges only on confirmation, clears today’s paused Sitting, and refreshe
 
     await pressTestId(root, restoreButton);
     expect(dialogBody(root)).toBe(
-      '۲ روز روشن در این فایل است؛ ۲ روز تازه به روزنگارت افزوده می‌شود.',
+      '۲ روز روشن توی این فایل هست؛ ۲ روز تازه به روزنگارت اضافه میشه.',
     );
     expect(getTextContent(findByTestId(root, 'dialog-confirm-button'))).toBe(
       'بازیابی',
@@ -196,7 +196,7 @@ test('keeps today’s paused Sitting when restoring only older days', async () =
     const { activeDay } = loadPersistedState(storage);
     await pressTestId(root, restoreButton);
     expect(dialogBody(root)).toBe(
-      '۲ روز روشن در این فایل است؛ ۱ روز تازه به روزنگارت افزوده می‌شود.',
+      '۲ روز روشن توی این فایل هست؛ ۱ روز تازه به روزنگارت اضافه میشه.',
     );
     await pressTestId(root, 'dialog-confirm-button');
     expect(loadPersistedState(storage).activeDay).toEqual(activeDay);
@@ -214,10 +214,10 @@ test('shows file errors and lets the user retry', async () => {
     env.backup.pickAndReadJsonFile = fileError;
 
     await pressTestId(root, exportButton);
-    expect(dialogBody(root)).toBe('نتوانستیم فایل پشتیبان را ذخیره کنیم.');
+    expect(dialogBody(root)).toBe('نتونستیم فایل پشتیبان رو ذخیره کنیم.');
     await pressTestId(root, 'dialog-confirm-button');
     await pressTestId(root, restoreButton);
-    expect(dialogBody(root)).toBe('نتوانستیم فایل پشتیبان را بخوانیم.');
+    expect(dialogBody(root)).toBe('نتونستیم فایل پشتیبان رو بخونیم.');
     await pressTestId(root, 'dialog-confirm-button');
 
     env.backup.pickAndReadJsonFile = async () => {
@@ -226,7 +226,7 @@ test('shows file errors and lets the user retry', async () => {
       });
     };
     await pressTestId(root, restoreButton);
-    expect(dialogBody(root)).toBe('این فایل پشتیبانِ روزنه نیست.');
+    expect(dialogBody(root)).toBe('این فایل پشتیبان روزنه نیست.');
     await pressTestId(root, 'dialog-confirm-button');
 
     env.backup.exportJsonFile = async () => true;

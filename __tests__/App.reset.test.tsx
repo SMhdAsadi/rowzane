@@ -45,7 +45,7 @@ describe('Slice 04: Accidental-Start Reset and Confirmation Dialog', () => {
     );
     expect(
       getTextContent(findByTestId(renderer.root, 'primary-action-button')),
-    ).toBe('آغاز');
+    ).toBe('شروع');
     expect(queryByTestId(renderer.root, 'reset-action-button')).toBeNull();
 
     await ReactTestRenderer.act(async () => {
@@ -73,10 +73,10 @@ describe('Slice 04: Accidental-Start Reset and Confirmation Dialog', () => {
     await pressTestId(renderer.root, 'reset-action-button');
     expect(queryByTestId(renderer.root, 'reset-confirm-dialog')).not.toBeNull();
     expect(getTextContent(findByTestId(renderer.root, 'dialog-title'))).toBe(
-      'از نو آغاز کنیم؟',
+      'از نو شروع کنیم؟',
     );
     expect(getTextContent(findByTestId(renderer.root, 'dialog-body'))).toBe(
-      'بخشی که تا اینجا رفتی پاک می‌شود و دوباره از ۶۰ می‌شماریم.',
+      'روندت پاک میشه و دوباره از ۶۰ دقیقه شروع می‌کنیم.',
     );
 
     // Cancel with بماند -> paused state preserved
@@ -97,14 +97,14 @@ describe('Slice 04: Accidental-Start Reset and Confirmation Dialog', () => {
     );
     expect(
       getTextContent(findByTestId(renderer.root, 'primary-action-button')),
-    ).toBe('آغاز');
+    ).toBe('شروع');
 
     // A new start interrupts the retreat immediately
     await pressTestId(renderer.root, 'primary-action-button');
     expect(env1.hapticCalls.slice(hapticsBeforeReset)).toEqual(['start']);
     expect(
       getTextContent(findByTestId(renderer.root, 'primary-action-button')),
-    ).toBe('درنگ');
+    ).toBe('وقفه');
     await ReactTestRenderer.act(async () => {
       env1.advanceMs(1000);
     });
@@ -124,7 +124,7 @@ describe('Slice 04: Accidental-Start Reset and Confirmation Dialog', () => {
     );
     expect(
       getTextContent(findByTestId(renderer.root, 'primary-action-button')),
-    ).toBe('آغاز');
+    ).toBe('شروع');
 
     await ReactTestRenderer.act(async () => {
       renderer.unmount();

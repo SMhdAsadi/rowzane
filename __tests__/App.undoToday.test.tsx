@@ -54,7 +54,7 @@ describe('Ticket 04: Same-Day Undo on Completed Home Screen', () => {
       ),
     ).toHaveLength(1);
     expect(getTextContent(findByTestId(renderer.root, 'completed-badge'))).toBe(
-      'روزنهٔ امروزت روشن شد',
+      'روزنه‌ی امروزت روشن شد',
     );
     expect(
       getTextContent(findByTestId(renderer.root, 'undo-today-button')),
@@ -110,17 +110,17 @@ describe('Ticket 04: Same-Day Undo on Completed Home Screen', () => {
     await pressTestId(renderer.root, 'undo-today-button');
     expect(queryByTestId(renderer.root, 'undo-confirm-dialog')).not.toBeNull();
     expect(getTextContent(findByTestId(renderer.root, 'dialog-title'))).toBe(
-      'امروز را از نو بشماریم؟',
+      'امروز رو از نو بشماریم؟',
     );
     expect(getTextContent(findByTestId(renderer.root, 'dialog-body'))).toBe(
-      'روز روشنِ امروز پاک می‌شود و دوباره می‌توانی یک ساعتت را از ۶۰ دقیقه آغاز کنی.',
+      'روز روشنِ امروز پاک میشه و دوباره می‌تونی یه ساعتت رو از ۶۰ دقیقه شروع کنی.',
     );
     expect(
       getTextContent(findByTestId(renderer.root, 'dialog-confirm-button')),
     ).toBe('از نو بشمار');
     expect(
       getTextContent(findByTestId(renderer.root, 'dialog-cancel-button')),
-    ).toBe('بماند');
+    ).toBe('بستن');
 
     // Tap بماند -> closes dialog with zero state changes
     await pressTestId(renderer.root, 'dialog-cancel-button');
@@ -128,7 +128,7 @@ describe('Ticket 04: Same-Day Undo on Completed Home Screen', () => {
     expect(queryByTestId(renderer.root, 'countdown-display')).toBeNull();
     expect(queryByTestId(renderer.root, 'primary-action-button')).toBeNull();
     expect(getTextContent(findByTestId(renderer.root, 'completed-badge'))).toBe(
-      'روزنهٔ امروزت روشن شد',
+      'روزنه‌ی امروزت روشن شد',
     );
     expect(loadPersistedState(storage).completedDays).toContain('2025-12-10');
 
@@ -147,7 +147,7 @@ describe('Ticket 04: Same-Day Undo on Completed Home Screen', () => {
     ).toBe(0);
     expect(
       getTextContent(findByTestId(renderer.root, 'primary-action-button')),
-    ).toBe('آغاز');
+    ).toBe('شروع');
 
     // Metrics updated immediately
     expect(getTextContent(findByTestId(renderer.root, 'glow-value'))).toBe(
@@ -192,7 +192,7 @@ describe('Ticket 04: Same-Day Undo on Completed Home Screen', () => {
     );
     expect(
       getTextContent(findByTestId(renderer.root, 'primary-action-button')),
-    ).toBe('آغاز');
+    ).toBe('شروع');
 
     await ReactTestRenderer.act(async () => {
       renderer.unmount();

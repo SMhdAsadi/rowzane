@@ -270,7 +270,7 @@ describe('Slice 11: Native Timer Foreground Service Calls', () => {
     ).toBe('۶۰:۰۰');
     expect(
       getTextContent(findByTestId(renderer.root, 'primary-action-button')),
-    ).toBe('آغاز');
+    ).toBe('شروع');
 
     const persisted = JSON.parse(storage.snapshot()[PERSISTED_STATE_KEY]);
     expect(persisted.completedDays).toEqual([]);
