@@ -128,13 +128,14 @@ class TimerForegroundService : Service() {
 
   private val handler = Handler(Looper.getMainLooper())
   private var completionRunnable: Runnable? = null
+  private var progressRunnable: Runnable? = null
 
   override fun onBind(intent: Intent?): IBinder? = null
 
   override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
     when (intent?.action) {
       actionStop(this) -> {
-        cancelCompletionCallback()
+        cancelScheduledCallbacks()
         stopTimer(this)
         return START_NOT_STICKY
       }
@@ -163,14 +164,15 @@ class TimerForegroundService : Service() {
   }
 
   override fun onDestroy() {
-    cancelCompletionCallback()
+    cancelScheduledCallbacks()
     super.onDestroy()
   }
 
   private fun startTimerInternal(endTimestampMs: Long) {
     saveEndTimestamp(endTimestampMs)
 
-    val notification = TimerNotifications.buildOngoingNotification(this, endTimestampMs)
+    val nowMs = System.currentTimeMillis()
+    val notification = TimerNotifications.buildOngoingNotification(this, endTimestampMs, nowMs)
     try {
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
         startForeground(
@@ -185,9 +187,26 @@ class TimerForegroundService : Service() {
       // Degrade gracefully on Android 13+/14+ if FGS or notification permission is restricted.
     }
 
-    cancelCompletionCallback()
+    cancelScheduledCallbacks()
     scheduleBackupAlarm(this, endTimestampMs)
     scheduleCompletionCallback(endTimestampMs)
+    scheduleProgressCallback(endTimestampMs, nowMs)
+  }
+
+  private fun scheduleProgressCallback(
+    endTimestampMs: Long,
+    nowMs: Long = System.currentTimeMillis(),
+  ) {
+    val delayMs = TimerNotifications.nextProgressDelayMs(endTimestampMs, nowMs) ?: return
+    val runnable = Runnable {
+      if (getSavedEndTimestamp(this) != endTimestampMs) return@Runnable
+      val tickNowMs = System.currentTimeMillis()
+      if (endTimestampMs <= tickNowMs) return@Runnable
+      TimerNotifications.updateOngoingNotification(this, endTimestampMs, tickNowMs)
+      scheduleProgressCallback(endTimestampMs, tickNowMs)
+    }
+    progressRunnable = runnable
+    handler.postDelayed(runnable, delayMs)
   }
 
   private fun scheduleCompletionCallback(endTimestampMs: Long) {
@@ -202,9 +221,11 @@ class TimerForegroundService : Service() {
     handler.postDelayed(runnable, delayMs)
   }
 
-  private fun cancelCompletionCallback() {
+  private fun cancelScheduledCallbacks() {
     completionRunnable?.let { handler.removeCallbacks(it) }
     completionRunnable = null
+    progressRunnable?.let { handler.removeCallbacks(it) }
+    progressRunnable = null
   }
 
   private fun saveEndTimestamp(endTimestampMs: Long) {
