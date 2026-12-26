@@ -28,10 +28,13 @@ describe('Ticket 02: First-Launch Welcome Screen and 1.0.0 Upgrade Detection', (
       expect(findByTestId(root, 'welcome-amber-slit')).toBeDefined();
       expect(getTextContent(findByTestId(root, 'welcome-brand'))).toBe('روزنه');
       expect(getTextContent(findByTestId(root, 'welcome-headline'))).toBe(
-        'هر روز یه ساعت؛ یه روزنه‌ی امید',
+        'یه روزنه‌ی امید برای خودت',
       );
       expect(getTextContent(findByTestId(root, 'welcome-subtitle'))).toContain(
-        'روزنه‌ی امید',
+        'آرزوهات',
+      );
+      expect(getTextContent(findByTestId(root, 'welcome-subtitle'))).toContain(
+        'روزهای سخت',
       );
       const rule0 = getTextContent(findByTestId(root, 'welcome-rule-0'));
       expect(rule0).toContain('۶۰ دقیقه');
@@ -48,7 +51,8 @@ describe('Ticket 02: First-Launch Welcome Screen and 1.0.0 Upgrade Detection', (
         'بعد از ۱۲ شب',
       );
       const rule3 = getTextContent(findByTestId(root, 'welcome-rule-3'));
-      expect(rule3).toContain('کاملاً آفلاین');
+      expect(rule3).toContain('رایگان');
+      expect(rule3).toContain('بدون تبلیغ');
       expect(rule3).toContain('پشتیبان');
       expect(queryByTestId(root, 'welcome-rule-4')).toBeNull();
       expect(

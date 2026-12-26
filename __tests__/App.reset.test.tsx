@@ -76,7 +76,7 @@ describe('Slice 04: Accidental-Start Reset and Confirmation Dialog', () => {
       'از نو شروع کنیم؟',
     );
     expect(getTextContent(findByTestId(renderer.root, 'dialog-body'))).toBe(
-      'روندت پاک میشه و دوباره از ۶۰ دقیقه شروع می‌کنیم.',
+      'دقیقه‌هایی که تا اینجا رفتی پاک میشه و دوباره از ۶۰ دقیقه شروع می‌کنیم.',
     );
 
     // Cancel with بماند -> paused state preserved

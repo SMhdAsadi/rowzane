@@ -87,4 +87,4 @@ Test the exact `.aab` locally with Google's `bundletool` before uploading:
 4. **Device smoke test** — verify on a physical Android phone (ideally Xiaomi/MIUI or Samsung):
    - Side-by-side install alongside `ir.rowzane.app.debug` with isolated MMKV storage.
    - Frame-1 RTL on fresh install.
-   - Notification pre-prompt on first `آغاز`, ongoing countdown notification while backgrounded, and completion alert at `00:00`.
+   - Notification pre-prompt on first `شروع`, ongoing countdown notification while backgrounded, and completion alert at `00:00`.

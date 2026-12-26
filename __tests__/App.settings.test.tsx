@@ -34,7 +34,7 @@ test.each([false, true])(
     await withSettings(options, async root => {
       expect(status(root)).toBe('خاموش');
       expect(findByTestId(root, buttonTestID).props.accessibilityLabel).toBe(
-        'روشن ماندن صفحه',
+        'روشن موندن صفحه',
       );
       await pressTestId(root, buttonTestID);
       expect(status(root)).toBe('روشن');
@@ -171,7 +171,7 @@ test.each([
 test('shows the build version and opens the Guide & FAQ screen with a back header', async () => {
   await withSettings({}, async root => {
     const footer = getTextContent(findByTestId(root, 'settings-footer'));
-    expect(footer).toContain('نسخه‌ی ۱.۴.۰');
+    expect(footer).toContain('نسخه‌ی ۱.۴.۱');
     expect(footer).toContain('۱۰۰٪ آفلاین');
 
     await pressTestId(root, 'settings-rules-button');

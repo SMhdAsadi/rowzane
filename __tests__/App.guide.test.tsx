@@ -16,7 +16,7 @@ import {
 
 // ADR-0006 & GLOSSARY.md banned/retired terms in Persian user copy.
 const BANNED_PERSIAN_TERMS =
-  /—|چانه|درنگ|بماند|نشست|نخست|آگاهت|بپرداز|سپری‌شده|سنجش روند|روز روزنه|روزِ روزنه|تداوم|ثبت|انصراف|لغو|رکورد|فعال|تقویم|پیوستگی|بهترین|کارت/;
+  /—|چانه|درنگ|بماند|نشست|نخست|آگاهت|بپرداز|سپری‌شده|سنجش روند|روز روزنه|روزِ روزنه|تداوم|ثبت|انصراف|لغو|رکورد|فعال|تقویم|پیوستگی|بهترین|رویاهات|روزهای شلوغ|روزای|روشن ماندن|تایمر تمرکز|(?:^|\s)آیا(?:\s|$)/;
 
 function collectStrings(value: unknown): string[] {
   if (typeof value === 'string') {
@@ -144,12 +144,9 @@ describe('Ticket 02: Guide / FAQ screen and ADR-0006 vocabulary', () => {
     }
   });
 
-  test('Guide, Welcome, Rooznegar, and Share Card copy strictly follow ADR-0006 and GLOSSARY.md vocabulary', () => {
+  test('All app Persian copy strictly follows ADR-0006 and GLOSSARY.md vocabulary', () => {
     const allStrings = [
-      ...collectStrings(FA.welcome),
-      ...collectStrings(FA.guide),
-      ...collectStrings(FA.rooznegar),
-      ...collectStrings(FA.shareCard),
+      ...collectStrings(FA),
       FA.rooznegar.paceAnnualizedNote(30),
       FA.shareCard.milestoneDaysBadge(30),
       FA.shareCard.milestoneHoursBadge(100),

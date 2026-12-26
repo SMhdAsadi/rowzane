@@ -4,6 +4,12 @@ Rowzaneh is an offline-only Persian Android app that helps people with repetitiv
 
 ## Language
 
+### Brand & Identity
+
+**Brand Tagline** (`یه روزنه‌ی امید برای خودت`):
+The outward-facing promise used on marketing and introductory surfaces (store title, feature graphic, landing page hero, README opening, Welcome screen) — used at most once per surface so it stays heartfelt rather than sloganeering, while framing Rowzaneh around being completely free and ad-free (with offline-only as a supporting technical guarantee) and addressing tangible personal goals (`آرزوهات`, not `رویاهات`) during hard days (`روزهای سخت`).
+_Avoid_: `تایمر تمرکز ۶۰ دقیقه‌ای`, `رویاهات`, `روزهای شلوغ`
+
 ### Time & Daily Goal
 
 **Logical Day** (`توی روزنه روز ...`):
@@ -11,8 +17,8 @@ A 24-hour calendar window running from 04:00 to 03:59 local time the next mornin
 _Avoid_: Calendar day, date, day, `روز تقویمی`, `روز روزنه`
 
 **Daily Hour** (`یه ساعت برای خودت`):
-The fixed 60-minute focus goal for a Logical Day, strictly binary (either completed or incomplete) with no overtime or partial credit — long enough for deep focus, light enough to sustain daily, fixed to avoid decision fatigue, and round enough to track easily.
-_Avoid_: Target, session, goal, quota, `هدف روزانه`
+The fixed 60-minute focus goal for a Logical Day, strictly binary (either completed or incomplete) with no overtime or partial credit — long enough for deep focus, light enough to sustain daily, fixed to avoid decision fatigue, and round enough to track easily. Used on functional in-app surfaces (widget idle label, ongoing notification subtitle, Home hint, Share Card footer) instead of the Brand Tagline.
+_Avoid_: Target, session, goal, quota, `هدف روزانه`, `یک ساعت خودت`
 
 **Sitting** (no special Persian term — describe plainly as `وسط کار` / `هنگام کار` / `بخش`):
 A single uninterrupted start-to-pause or start-to-complete interval of the timer; a Daily Hour can span multiple intervals, an active or paused interval can be adjusted in 5-minute steps to stay honest to real focus time, and an active interval remains anchored to the Logical Day in which it began even if it crosses 04:00.

@@ -34,8 +34,11 @@ describe('Slice 10: Notification Permission Pre-Prompt Flow', () => {
       'پایان یه ساعت رو یادت بیاریم؟',
     );
     expect(getTextContent(findByTestId(renderer.root, 'dialog-body'))).toBe(
-      'وقتی گوشی رو می‌ذاری کنار، روزنه تو پس‌زمینه می‌شماره و پایان یه ساعت با یه زنگ آروم یادت میاره.',
+      'وقتی گوشی رو می‌ذاری کنار، روزنه توی پس‌زمینه می‌شماره و پایان یه ساعت با یه زنگ آروم یادت میاره.',
     );
+    expect(
+      getTextContent(findByTestId(renderer.root, 'dialog-cancel-button')),
+    ).toBe('فعلاً نه');
 
     // Accept pre-prompt -> requests system permission, starts Sitting anyway
     await pressTestId(renderer.root, 'dialog-confirm-button');
