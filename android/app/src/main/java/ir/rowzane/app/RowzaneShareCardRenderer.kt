@@ -82,24 +82,23 @@ object RowzaneShareCardRenderer {
     val h = dims.height.toFloat()
     val cx = w / 2f
     val isStory = spec.aspect == "9:16"
-    // Center the 1180px tall composition nicely inside both 1350 (4:5) and 1920 (9:16).
-    val topOffset = if (isStory) 220f else 72f
+    val topOffset = if (isStory) 220f else 54f
 
     // 1. Dark room base
     canvas.drawColor(COLOR_BG)
 
     // 2. Subtle tier-responsive ambient radial warmth behind hero Shamseh
-    val shamsehY = topOffset + 340f
+    val shamsehY = topOffset + if (isStory) 340f else 300f
     drawAmbientWash(canvas, cx, shamsehY, spec.glowTier)
 
     // 3. Top beveled Amber Slit + brand wordmark
-    drawAmberSlit(canvas, cx, topOffset + 22f, 148f)
+    drawAmberSlit(canvas, cx, topOffset + (if (isStory) 22f else 16f), 148f)
     val brandPaint = textPaint(boldFont, 32f, COLOR_ACCENT, Paint.Align.CENTER)
-    canvas.drawText(spec.appName, cx, topOffset + 78f, brandPaint)
+    canvas.drawText(spec.appName, cx, topOffset + (if (isStory) 78f else 68f), brandPaint)
 
     // 4. Header / Milestone badge + subtitle
     val isHighlightedHeader = spec.headerKind == "milestone" || spec.headerKind == "radiant"
-    val badgeCenterY = topOffset + 144f
+    val badgeCenterY = topOffset + if (isStory) 144f else 128f
     if (isHighlightedHeader) {
       val badgePaint = textPaint(boldFont, 32f, 0xFFFFD673.toInt(), Paint.Align.CENTER)
       val textW = badgePaint.measureText(spec.headerBadge)
@@ -126,29 +125,29 @@ object RowzaneShareCardRenderer {
       canvas.drawText(spec.headerBadge, cx, badgeCenterY + 10f, titlePaint)
     }
     val subPaint = textPaint(regularFont, 24f, COLOR_TEXT_MUTED, Paint.Align.CENTER)
-    canvas.drawText(spec.headerSubtitle, cx, topOffset + 208f, subPaint)
+    canvas.drawText(spec.headerSubtitle, cx, topOffset + (if (isStory) 208f else 184f), subPaint)
 
     // 5. Hero Shamseh + Glow percentage & tier summary
-    drawShamseh(canvas, cx, shamsehY, 212f, spec.glowTier)
-    val pctPaint = textPaint(boldFont, 84f, COLOR_TEXT_PRIMARY, Paint.Align.CENTER)
-    canvas.drawText(spec.glowPercentageLabel, cx, shamsehY + 188f, pctPaint)
-    val glowSummaryPaint = textPaint(semiBoldFont, 30f, COLOR_ACCENT, Paint.Align.CENTER)
-    canvas.drawText(spec.glowSummaryLabel, cx, shamsehY + 236f, glowSummaryPaint)
+    drawShamseh(canvas, cx, shamsehY, if (isStory) 212f else 192f, spec.glowTier)
+    val pctPaint = textPaint(boldFont, if (isStory) 84f else 80f, COLOR_TEXT_PRIMARY, Paint.Align.CENTER)
+    canvas.drawText(spec.glowPercentageLabel, cx, shamsehY + (if (isStory) 188f else 168f), pctPaint)
+    val glowSummaryPaint = textPaint(semiBoldFont, if (isStory) 30f else 28f, COLOR_ACCENT, Paint.Align.CENTER)
+    canvas.drawText(spec.glowSummaryLabel, cx, shamsehY + (if (isStory) 236f else 212f), glowSummaryPaint)
 
     // 6. Two-column proof metrics card (RTL: Lifetime on right, Pace on left)
     val cardMarginX = 76f
     val cardW = w - cardMarginX * 2f
-    val metricsTop = shamsehY + 286f
-    val metricsH = 196f
+    val metricsTop = shamsehY + if (isStory) 286f else 252f
+    val metricsH = if (isStory) 196f else 184f
     val metricsRect = RectF(cardMarginX, metricsTop, cardMarginX + cardW, metricsTop + metricsH)
     drawSurfaceCard(canvas, metricsRect, spec.glowTier, highlightBorder = true)
 
     // Divider line in center
     canvas.drawLine(
       cx,
-      metricsTop + 34f,
+      metricsTop + 32f,
       cx,
-      metricsTop + metricsH - 34f,
+      metricsTop + metricsH - 32f,
       Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = COLOR_BORDER
         strokeWidth = 2f
@@ -160,36 +159,40 @@ object RowzaneShareCardRenderer {
     val lifetimeValPaint = textPaint(boldFont, 44f, COLOR_ACCENT, Paint.Align.RIGHT)
     val paceValPaint = textPaint(boldFont, 36f, COLOR_TEXT_PRIMARY, Paint.Align.RIGHT)
 
+    val labelOffset = if (isStory) 54f else 50f
+    val valueOffset = if (isStory) 114f else 106f
+    val subOffset = if (isStory) 160f else 150f
+
     val rightColAnchor = metricsRect.right - 36f
-    canvas.drawText(spec.lifetimeLabel, rightColAnchor, metricsTop + 54f, labelRightPaint)
-    canvas.drawText(spec.lifetimeValue, rightColAnchor, metricsTop + 114f, lifetimeValPaint)
-    canvas.drawText(spec.lifetimeSubtitle, rightColAnchor, metricsTop + 160f, subRightPaint)
+    canvas.drawText(spec.lifetimeLabel, rightColAnchor, metricsTop + labelOffset, labelRightPaint)
+    canvas.drawText(spec.lifetimeValue, rightColAnchor, metricsTop + valueOffset, lifetimeValPaint)
+    canvas.drawText(spec.lifetimeSubtitle, rightColAnchor, metricsTop + subOffset, subRightPaint)
 
     val leftColAnchor = cx - 36f
-    canvas.drawText(spec.paceLabel, leftColAnchor, metricsTop + 54f, labelRightPaint)
-    canvas.drawText(spec.paceValue, leftColAnchor, metricsTop + 112f, paceValPaint)
-    canvas.drawText(spec.paceSubtitle, leftColAnchor, metricsTop + 160f, subRightPaint)
+    canvas.drawText(spec.paceLabel, leftColAnchor, metricsTop + labelOffset, labelRightPaint)
+    canvas.drawText(spec.paceValue, leftColAnchor, metricsTop + valueOffset - 2f, paceValPaint)
+    canvas.drawText(spec.paceSubtitle, leftColAnchor, metricsTop + subOffset, subRightPaint)
 
     // 7. Heatmap Proof Card
-    val heatmapTop = metricsTop + metricsH + 28f
-    val heatmapH = if (spec.heatmapMode == "week") 254f else 424f
+    val heatmapTop = metricsTop + metricsH + if (isStory) 28f else 24f
+    val heatmapH = if (spec.heatmapMode == "week") 254f else if (isStory) 424f else 400f
     val heatmapRect = RectF(cardMarginX, heatmapTop, cardMarginX + cardW, heatmapTop + heatmapH)
     drawSurfaceCard(canvas, heatmapRect, spec.glowTier, highlightBorder = false)
 
-    canvas.drawText(spec.heatmapLabel, heatmapRect.right - 36f, heatmapTop + 54f, labelRightPaint)
+    canvas.drawText(spec.heatmapLabel, heatmapRect.right - 36f, heatmapTop + (if (isStory) 54f else 48f), labelRightPaint)
     if (spec.heatmapMode == "week") {
       drawCalibrationWeekStrip(canvas, heatmapRect, spec, regularFont)
     } else {
-      drawTrailingWeeksGrid(canvas, heatmapRect, spec, regularFont)
+      drawTrailingWeeksGrid(canvas, heatmapRect, spec, regularFont, isStory)
     }
 
     // 8. Quiet Footer
-    val footerY = if (isStory) h - 140f else h - 54f
+    val footerY = if (isStory) h - 140f else h - 46f
     canvas.drawLine(
       cardMarginX + 120f,
-      footerY - 46f,
+      footerY - 42f,
       w - cardMarginX - 120f,
-      footerY - 46f,
+      footerY - 42f,
       Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = 0xFF1E222B.toInt()
         strokeWidth = 2f
@@ -303,18 +306,19 @@ object RowzaneShareCardRenderer {
     rect: RectF,
     spec: ShareCardSpec,
     regularFont: Typeface,
+    isStory: Boolean,
   ) {
     val weeksCount = spec.weeksGrid.size.coerceAtMost(12)
     if (weeksCount == 0) return
 
-    val tileSize = 36f
-    val gap = 10f
+    val tileSize = if (isStory) 36f else 34f
+    val gap = if (isStory) 10f else 9f
     val anchorWidth = 34f
     val gridW = weeksCount * tileSize + (weeksCount - 1) * gap
     val totalW = gridW + anchorWidth + 14f
     val anchorX = rect.centerX() + totalW / 2f - anchorWidth / 2f
     val newestColRight = anchorX - anchorWidth / 2f - 14f
-    val gridTop = rect.top + 82f
+    val gridTop = rect.top + if (isStory) 82f else 74f
 
     val anchorPaint = textPaint(regularFont, 20f, COLOR_TEXT_MUTED, Paint.Align.CENTER)
     val anchorRows = setOf(0, 2, 4, 6)

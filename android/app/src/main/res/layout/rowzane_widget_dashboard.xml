@@ -144,46 +144,46 @@
 
             <!-- Week 0 (current week, rightmost in RTL) -->
             <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="3dp" android:orientation="vertical">
-                <ImageView android:id="@+id/widget_grid_w0_d0" android:layout_width="7dp" android:layout_height="6dp" android:layout_marginBottom="2dp" android:src="@drawable/widget_tile_missed" />
-                <ImageView android:id="@+id/widget_grid_w0_d1" android:layout_width="7dp" android:layout_height="6dp" android:layout_marginBottom="2dp" android:src="@drawable/widget_tile_missed" />
-                <ImageView android:id="@+id/widget_grid_w0_d2" android:layout_width="7dp" android:layout_height="6dp" android:layout_marginBottom="2dp" android:src="@drawable/widget_tile_missed" />
-                <ImageView android:id="@+id/widget_grid_w0_d3" android:layout_width="7dp" android:layout_height="6dp" android:layout_marginBottom="2dp" android:src="@drawable/widget_tile_missed" />
-                <ImageView android:id="@+id/widget_grid_w0_d4" android:layout_width="7dp" android:layout_height="6dp" android:layout_marginBottom="2dp" android:src="@drawable/widget_tile_missed" />
-                <ImageView android:id="@+id/widget_grid_w0_d5" android:layout_width="7dp" android:layout_height="6dp" android:layout_marginBottom="2dp" android:src="@drawable/widget_tile_missed" />
-                <ImageView android:id="@+id/widget_grid_w0_d6" android:layout_width="7dp" android:layout_height="6dp" android:src="@drawable/widget_tile_missed" />
+                <ImageView android:id="@+id/widget_grid_w0_d0" android:layout_width="8dp" android:layout_height="8dp" android:layout_marginBottom="2.5dp" android:src="@drawable/widget_tile_missed" />
+                <ImageView android:id="@+id/widget_grid_w0_d1" android:layout_width="8dp" android:layout_height="8dp" android:layout_marginBottom="2.5dp" android:src="@drawable/widget_tile_missed" />
+                <ImageView android:id="@+id/widget_grid_w0_d2" android:layout_width="8dp" android:layout_height="8dp" android:layout_marginBottom="2.5dp" android:src="@drawable/widget_tile_missed" />
+                <ImageView android:id="@+id/widget_grid_w0_d3" android:layout_width="8dp" android:layout_height="8dp" android:layout_marginBottom="2.5dp" android:src="@drawable/widget_tile_missed" />
+                <ImageView android:id="@+id/widget_grid_w0_d4" android:layout_width="8dp" android:layout_height="8dp" android:layout_marginBottom="2.5dp" android:src="@drawable/widget_tile_missed" />
+                <ImageView android:id="@+id/widget_grid_w0_d5" android:layout_width="8dp" android:layout_height="8dp" android:layout_marginBottom="2.5dp" android:src="@drawable/widget_tile_missed" />
+                <ImageView android:id="@+id/widget_grid_w0_d6" android:layout_width="8dp" android:layout_height="8dp" android:src="@drawable/widget_tile_missed" />
             </LinearLayout>
 
             <!-- Week 1 -->
             <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="3dp" android:orientation="vertical">
-                <ImageView android:id="@+id/widget_grid_w1_d0" android:layout_width="7dp" android:layout_height="6dp" android:layout_marginBottom="2dp" android:src="@drawable/widget_tile_missed" />
-                <ImageView android:id="@+id/widget_grid_w1_d1" android:layout_width="7dp" android:layout_height="6dp" android:layout_marginBottom="2dp" android:src="@drawable/widget_tile_missed" />
-                <ImageView android:id="@+id/widget_grid_w1_d2" android:layout_width="7dp" android:layout_height="6dp" android:layout_marginBottom="2dp" android:src="@drawable/widget_tile_missed" />
-                <ImageView android:id="@+id/widget_grid_w1_d3" android:layout_width="7dp" android:layout_height="6dp" android:layout_marginBottom="2dp" android:src="@drawable/widget_tile_missed" />
-                <ImageView android:id="@+id/widget_grid_w1_d4" android:layout_width="7dp" android:layout_height="6dp" android:layout_marginBottom="2dp" android:src="@drawable/widget_tile_missed" />
-                <ImageView android:id="@+id/widget_grid_w1_d5" android:layout_width="7dp" android:layout_height="6dp" android:layout_marginBottom="2dp" android:src="@drawable/widget_tile_missed" />
-                <ImageView android:id="@+id/widget_grid_w1_d6" android:layout_width="7dp" android:layout_height="6dp" android:src="@drawable/widget_tile_missed" />
+                <ImageView android:id="@+id/widget_grid_w1_d0" android:layout_width="8dp" android:layout_height="8dp" android:layout_marginBottom="2.5dp" android:src="@drawable/widget_tile_missed" />
+                <ImageView android:id="@+id/widget_grid_w1_d1" android:layout_width="8dp" android:layout_height="8dp" android:layout_marginBottom="2.5dp" android:src="@drawable/widget_tile_missed" />
+                <ImageView android:id="@+id/widget_grid_w1_d2" android:layout_width="8dp" android:layout_height="8dp" android:layout_marginBottom="2.5dp" android:src="@drawable/widget_tile_missed" />
+                <ImageView android:id="@+id/widget_grid_w1_d3" android:layout_width="8dp" android:layout_height="8dp" android:layout_marginBottom="2.5dp" android:src="@drawable/widget_tile_missed" />
+                <ImageView android:id="@+id/widget_grid_w1_d4" android:layout_width="8dp" android:layout_height="8dp" android:layout_marginBottom="2.5dp" android:src="@drawable/widget_tile_missed" />
+                <ImageView android:id="@+id/widget_grid_w1_d5" android:layout_width="8dp" android:layout_height="8dp" android:layout_marginBottom="2.5dp" android:src="@drawable/widget_tile_missed" />
+                <ImageView android:id="@+id/widget_grid_w1_d6" android:layout_width="8dp" android:layout_height="8dp" android:src="@drawable/widget_tile_missed" />
             </LinearLayout>
 
             <!-- Week 2 -->
             <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="3dp" android:orientation="vertical">
-                <ImageView android:id="@+id/widget_grid_w2_d0" android:layout_width="7dp" android:layout_height="6dp" android:layout_marginBottom="2dp" android:src="@drawable/widget_tile_missed" />
-                <ImageView android:id="@+id/widget_grid_w2_d1" android:layout_width="7dp" android:layout_height="6dp" android:layout_marginBottom="2dp" android:src="@drawable/widget_tile_missed" />
-                <ImageView android:id="@+id/widget_grid_w2_d2" android:layout_width="7dp" android:layout_height="6dp" android:layout_marginBottom="2dp" android:src="@drawable/widget_tile_missed" />
-                <ImageView android:id="@+id/widget_grid_w2_d3" android:layout_width="7dp" android:layout_height="6dp" android:layout_marginBottom="2dp" android:src="@drawable/widget_tile_missed" />
-                <ImageView android:id="@+id/widget_grid_w2_d4" android:layout_width="7dp" android:layout_height="6dp" android:layout_marginBottom="2dp" android:src="@drawable/widget_tile_missed" />
-                <ImageView android:id="@+id/widget_grid_w2_d5" android:layout_width="7dp" android:layout_height="6dp" android:layout_marginBottom="2dp" android:src="@drawable/widget_tile_missed" />
-                <ImageView android:id="@+id/widget_grid_w2_d6" android:layout_width="7dp" android:layout_height="6dp" android:src="@drawable/widget_tile_missed" />
+                <ImageView android:id="@+id/widget_grid_w2_d0" android:layout_width="8dp" android:layout_height="8dp" android:layout_marginBottom="2.5dp" android:src="@drawable/widget_tile_missed" />
+                <ImageView android:id="@+id/widget_grid_w2_d1" android:layout_width="8dp" android:layout_height="8dp" android:layout_marginBottom="2.5dp" android:src="@drawable/widget_tile_missed" />
+                <ImageView android:id="@+id/widget_grid_w2_d2" android:layout_width="8dp" android:layout_height="8dp" android:layout_marginBottom="2.5dp" android:src="@drawable/widget_tile_missed" />
+                <ImageView android:id="@+id/widget_grid_w2_d3" android:layout_width="8dp" android:layout_height="8dp" android:layout_marginBottom="2.5dp" android:src="@drawable/widget_tile_missed" />
+                <ImageView android:id="@+id/widget_grid_w2_d4" android:layout_width="8dp" android:layout_height="8dp" android:layout_marginBottom="2.5dp" android:src="@drawable/widget_tile_missed" />
+                <ImageView android:id="@+id/widget_grid_w2_d5" android:layout_width="8dp" android:layout_height="8dp" android:layout_marginBottom="2.5dp" android:src="@drawable/widget_tile_missed" />
+                <ImageView android:id="@+id/widget_grid_w2_d6" android:layout_width="8dp" android:layout_height="8dp" android:src="@drawable/widget_tile_missed" />
             </LinearLayout>
 
             <!-- Week 3 (oldest week, leftmost in RTL) -->
             <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical">
-                <ImageView android:id="@+id/widget_grid_w3_d0" android:layout_width="7dp" android:layout_height="6dp" android:layout_marginBottom="2dp" android:src="@drawable/widget_tile_missed" />
-                <ImageView android:id="@+id/widget_grid_w3_d1" android:layout_width="7dp" android:layout_height="6dp" android:layout_marginBottom="2dp" android:src="@drawable/widget_tile_missed" />
-                <ImageView android:id="@+id/widget_grid_w3_d2" android:layout_width="7dp" android:layout_height="6dp" android:layout_marginBottom="2dp" android:src="@drawable/widget_tile_missed" />
-                <ImageView android:id="@+id/widget_grid_w3_d3" android:layout_width="7dp" android:layout_height="6dp" android:layout_marginBottom="2dp" android:src="@drawable/widget_tile_missed" />
-                <ImageView android:id="@+id/widget_grid_w3_d4" android:layout_width="7dp" android:layout_height="6dp" android:layout_marginBottom="2dp" android:src="@drawable/widget_tile_missed" />
-                <ImageView android:id="@+id/widget_grid_w3_d5" android:layout_width="7dp" android:layout_height="6dp" android:layout_marginBottom="2dp" android:src="@drawable/widget_tile_missed" />
-                <ImageView android:id="@+id/widget_grid_w3_d6" android:layout_width="7dp" android:layout_height="6dp" android:src="@drawable/widget_tile_missed" />
+                <ImageView android:id="@+id/widget_grid_w3_d0" android:layout_width="8dp" android:layout_height="8dp" android:layout_marginBottom="2.5dp" android:src="@drawable/widget_tile_missed" />
+                <ImageView android:id="@+id/widget_grid_w3_d1" android:layout_width="8dp" android:layout_height="8dp" android:layout_marginBottom="2.5dp" android:src="@drawable/widget_tile_missed" />
+                <ImageView android:id="@+id/widget_grid_w3_d2" android:layout_width="8dp" android:layout_height="8dp" android:layout_marginBottom="2.5dp" android:src="@drawable/widget_tile_missed" />
+                <ImageView android:id="@+id/widget_grid_w3_d3" android:layout_width="8dp" android:layout_height="8dp" android:layout_marginBottom="2.5dp" android:src="@drawable/widget_tile_missed" />
+                <ImageView android:id="@+id/widget_grid_w3_d4" android:layout_width="8dp" android:layout_height="8dp" android:layout_marginBottom="2.5dp" android:src="@drawable/widget_tile_missed" />
+                <ImageView android:id="@+id/widget_grid_w3_d5" android:layout_width="8dp" android:layout_height="8dp" android:layout_marginBottom="2.5dp" android:src="@drawable/widget_tile_missed" />
+                <ImageView android:id="@+id/widget_grid_w3_d6" android:layout_width="8dp" android:layout_height="8dp" android:src="@drawable/widget_tile_missed" />
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>
