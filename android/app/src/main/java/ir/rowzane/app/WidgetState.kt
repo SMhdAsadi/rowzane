@@ -14,13 +14,25 @@ data class WidgetState(
   }
 
   fun snapshot(today: String): WidgetSnapshot {
-    val glow = widgetGlow(completedDays, if (deadline != null) requireNotNull(anchor) else today)
+    val activeToday = if (deadline != null) requireNotNull(anchor) else today
+    val glow = widgetGlow(completedDays, activeToday)
+    val pace = widgetPace(completedDays, activeToday)
+    val fourWeeks = widgetFourWeekGrid(completedDays, activeToday)
     val phase = when {
       deadline != null -> WidgetPhase.RUNNING
       today in completedDays -> WidgetPhase.COMPLETED
       anchor == today -> WidgetPhase.PAUSED
       else -> WidgetPhase.IDLE
     }
-    return WidgetSnapshot(phase, deadline, glow.percentage, glow.tier, completedDays.size)
+    return WidgetSnapshot(
+      phase = phase,
+      endTimestampMs = deadline,
+      glowPercentage = glow.percentage,
+      glowTier = glow.tier,
+      totalHours = completedDays.size,
+      pace = pace,
+      currentWeekTiles = fourWeeks[0],
+      fourWeekGrid = fourWeeks,
+    )
   }
 }

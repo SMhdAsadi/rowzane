@@ -1,0 +1,190 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_surface"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:layoutDirection="rtl"
+    android:background="@drawable/widget_surface"
+    android:paddingStart="14dp"
+    android:paddingEnd="14dp"
+    android:paddingTop="9dp"
+    android:paddingBottom="9dp"
+    android:orientation="vertical">
+
+    <!-- Top zone: opens Home -->
+    <LinearLayout
+        android:id="@+id/widget_status_zone"
+        android:layout_width="match_parent"
+        android:layout_height="22dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:id="@+id/widget_slit"
+            android:layout_width="7dp"
+            android:layout_height="20dp"
+            android:layout_marginEnd="8dp"
+            android:src="@drawable/widget_slit_idle" />
+
+        <TextView
+            android:id="@+id/widget_status"
+            style="@style/WidgetTitle.Large"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="match_parent"
+            android:text="@string/widget_idle" />
+    </LinearLayout>
+
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="5dp"
+        android:layout_marginBottom="5dp"
+        android:background="#252A34" />
+
+    <!-- Bottom zone: opens Rooznegar -->
+    <LinearLayout
+        android:id="@+id/widget_stats_zone"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <!-- Start (Right) stats column -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="10dp"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="24dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:id="@+id/widget_orb"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:layout_marginEnd="5dp"
+                    android:src="@drawable/widget_orb_unlit" />
+
+                <TextView
+                    android:id="@+id/widget_metrics"
+                    style="@style/WidgetTitle.Large"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="match_parent"
+                    android:text="@string/widget_empty_glow" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/widget_lifetime"
+                style="@style/WidgetDetail.Large"
+                android:layout_width="match_parent"
+                android:layout_height="18dp"
+                android:layout_marginTop="2dp" />
+
+            <TextView
+                android:id="@+id/widget_pace"
+                style="@style/WidgetDetail"
+                android:layout_width="match_parent"
+                android:layout_height="16dp"
+                android:layout_marginTop="1dp" />
+        </LinearLayout>
+
+        <!-- End (Left) mini Rooznegar: Calibration 7-day strip -->
+        <LinearLayout
+            android:id="@+id/widget_calibration_strip"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="4dp" android:gravity="center_horizontal" android:orientation="vertical">
+                <TextView style="@style/WidgetDetail" android:layout_width="14dp" android:layout_height="12dp" android:gravity="center" android:text="ش" />
+                <ImageView android:id="@+id/widget_week_tile_0" android:layout_width="14dp" android:layout_height="14dp" android:layout_marginTop="3dp" android:src="@drawable/widget_tile_missed" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="4dp" android:gravity="center_horizontal" android:orientation="vertical">
+                <TextView style="@style/WidgetDetail" android:layout_width="14dp" android:layout_height="12dp" android:gravity="center" android:text="ی" />
+                <ImageView android:id="@+id/widget_week_tile_1" android:layout_width="14dp" android:layout_height="14dp" android:layout_marginTop="3dp" android:src="@drawable/widget_tile_missed" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="4dp" android:gravity="center_horizontal" android:orientation="vertical">
+                <TextView style="@style/WidgetDetail" android:layout_width="14dp" android:layout_height="12dp" android:gravity="center" android:text="د" />
+                <ImageView android:id="@+id/widget_week_tile_2" android:layout_width="14dp" android:layout_height="14dp" android:layout_marginTop="3dp" android:src="@drawable/widget_tile_missed" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="4dp" android:gravity="center_horizontal" android:orientation="vertical">
+                <TextView style="@style/WidgetDetail" android:layout_width="14dp" android:layout_height="12dp" android:gravity="center" android:text="س" />
+                <ImageView android:id="@+id/widget_week_tile_3" android:layout_width="14dp" android:layout_height="14dp" android:layout_marginTop="3dp" android:src="@drawable/widget_tile_missed" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="4dp" android:gravity="center_horizontal" android:orientation="vertical">
+                <TextView style="@style/WidgetDetail" android:layout_width="14dp" android:layout_height="12dp" android:gravity="center" android:text="چ" />
+                <ImageView android:id="@+id/widget_week_tile_4" android:layout_width="14dp" android:layout_height="14dp" android:layout_marginTop="3dp" android:src="@drawable/widget_tile_missed" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="4dp" android:gravity="center_horizontal" android:orientation="vertical">
+                <TextView style="@style/WidgetDetail" android:layout_width="14dp" android:layout_height="12dp" android:gravity="center" android:text="پ" />
+                <ImageView android:id="@+id/widget_week_tile_5" android:layout_width="14dp" android:layout_height="14dp" android:layout_marginTop="3dp" android:src="@drawable/widget_tile_missed" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center_horizontal" android:orientation="vertical">
+                <TextView style="@style/WidgetDetail" android:layout_width="14dp" android:layout_height="12dp" android:gravity="center" android:text="ج" />
+                <ImageView android:id="@+id/widget_week_tile_6" android:layout_width="14dp" android:layout_height="14dp" android:layout_marginTop="3dp" android:src="@drawable/widget_tile_missed" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- End (Left) mini Rooznegar: Trailing 4x7 Shamsi grid (w0 = current week on right) -->
+        <LinearLayout
+            android:id="@+id/widget_four_week_grid"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <!-- Week 0 (current week, rightmost in RTL) -->
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="3dp" android:orientation="vertical">
+                <ImageView android:id="@+id/widget_grid_w0_d0" android:layout_width="7dp" android:layout_height="6dp" android:layout_marginBottom="2dp" android:src="@drawable/widget_tile_missed" />
+                <ImageView android:id="@+id/widget_grid_w0_d1" android:layout_width="7dp" android:layout_height="6dp" android:layout_marginBottom="2dp" android:src="@drawable/widget_tile_missed" />
+                <ImageView android:id="@+id/widget_grid_w0_d2" android:layout_width="7dp" android:layout_height="6dp" android:layout_marginBottom="2dp" android:src="@drawable/widget_tile_missed" />
+                <ImageView android:id="@+id/widget_grid_w0_d3" android:layout_width="7dp" android:layout_height="6dp" android:layout_marginBottom="2dp" android:src="@drawable/widget_tile_missed" />
+                <ImageView android:id="@+id/widget_grid_w0_d4" android:layout_width="7dp" android:layout_height="6dp" android:layout_marginBottom="2dp" android:src="@drawable/widget_tile_missed" />
+                <ImageView android:id="@+id/widget_grid_w0_d5" android:layout_width="7dp" android:layout_height="6dp" android:layout_marginBottom="2dp" android:src="@drawable/widget_tile_missed" />
+                <ImageView android:id="@+id/widget_grid_w0_d6" android:layout_width="7dp" android:layout_height="6dp" android:src="@drawable/widget_tile_missed" />
+            </LinearLayout>
+
+            <!-- Week 1 -->
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="3dp" android:orientation="vertical">
+                <ImageView android:id="@+id/widget_grid_w1_d0" android:layout_width="7dp" android:layout_height="6dp" android:layout_marginBottom="2dp" android:src="@drawable/widget_tile_missed" />
+                <ImageView android:id="@+id/widget_grid_w1_d1" android:layout_width="7dp" android:layout_height="6dp" android:layout_marginBottom="2dp" android:src="@drawable/widget_tile_missed" />
+                <ImageView android:id="@+id/widget_grid_w1_d2" android:layout_width="7dp" android:layout_height="6dp" android:layout_marginBottom="2dp" android:src="@drawable/widget_tile_missed" />
+                <ImageView android:id="@+id/widget_grid_w1_d3" android:layout_width="7dp" android:layout_height="6dp" android:layout_marginBottom="2dp" android:src="@drawable/widget_tile_missed" />
+                <ImageView android:id="@+id/widget_grid_w1_d4" android:layout_width="7dp" android:layout_height="6dp" android:layout_marginBottom="2dp" android:src="@drawable/widget_tile_missed" />
+                <ImageView android:id="@+id/widget_grid_w1_d5" android:layout_width="7dp" android:layout_height="6dp" android:layout_marginBottom="2dp" android:src="@drawable/widget_tile_missed" />
+                <ImageView android:id="@+id/widget_grid_w1_d6" android:layout_width="7dp" android:layout_height="6dp" android:src="@drawable/widget_tile_missed" />
+            </LinearLayout>
+
+            <!-- Week 2 -->
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="3dp" android:orientation="vertical">
+                <ImageView android:id="@+id/widget_grid_w2_d0" android:layout_width="7dp" android:layout_height="6dp" android:layout_marginBottom="2dp" android:src="@drawable/widget_tile_missed" />
+                <ImageView android:id="@+id/widget_grid_w2_d1" android:layout_width="7dp" android:layout_height="6dp" android:layout_marginBottom="2dp" android:src="@drawable/widget_tile_missed" />
+                <ImageView android:id="@+id/widget_grid_w2_d2" android:layout_width="7dp" android:layout_height="6dp" android:layout_marginBottom="2dp" android:src="@drawable/widget_tile_missed" />
+                <ImageView android:id="@+id/widget_grid_w2_d3" android:layout_width="7dp" android:layout_height="6dp" android:layout_marginBottom="2dp" android:src="@drawable/widget_tile_missed" />
+                <ImageView android:id="@+id/widget_grid_w2_d4" android:layout_width="7dp" android:layout_height="6dp" android:layout_marginBottom="2dp" android:src="@drawable/widget_tile_missed" />
+                <ImageView android:id="@+id/widget_grid_w2_d5" android:layout_width="7dp" android:layout_height="6dp" android:layout_marginBottom="2dp" android:src="@drawable/widget_tile_missed" />
+                <ImageView android:id="@+id/widget_grid_w2_d6" android:layout_width="7dp" android:layout_height="6dp" android:src="@drawable/widget_tile_missed" />
+            </LinearLayout>
+
+            <!-- Week 3 (oldest week, leftmost in RTL) -->
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical">
+                <ImageView android:id="@+id/widget_grid_w3_d0" android:layout_width="7dp" android:layout_height="6dp" android:layout_marginBottom="2dp" android:src="@drawable/widget_tile_missed" />
+                <ImageView android:id="@+id/widget_grid_w3_d1" android:layout_width="7dp" android:layout_height="6dp" android:layout_marginBottom="2dp" android:src="@drawable/widget_tile_missed" />
+                <ImageView android:id="@+id/widget_grid_w3_d2" android:layout_width="7dp" android:layout_height="6dp" android:layout_marginBottom="2dp" android:src="@drawable/widget_tile_missed" />
+                <ImageView android:id="@+id/widget_grid_w3_d3" android:layout_width="7dp" android:layout_height="6dp" android:layout_marginBottom="2dp" android:src="@drawable/widget_tile_missed" />
+                <ImageView android:id="@+id/widget_grid_w3_d4" android:layout_width="7dp" android:layout_height="6dp" android:layout_marginBottom="2dp" android:src="@drawable/widget_tile_missed" />
+                <ImageView android:id="@+id/widget_grid_w3_d5" android:layout_width="7dp" android:layout_height="6dp" android:layout_marginBottom="2dp" android:src="@drawable/widget_tile_missed" />
+                <ImageView android:id="@+id/widget_grid_w3_d6" android:layout_width="7dp" android:layout_height="6dp" android:src="@drawable/widget_tile_missed" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

@@ -12,12 +12,13 @@ export interface WidgetSnapshot {
 export interface WidgetAdapter {
   syncSnapshot(snapshot: WidgetSnapshot): void;
   subscribeOpenHome(callback: () => void): () => void;
+  subscribeOpenRooznegar(callback: () => void): () => void;
 }
 
-export function subscribeOpenHome(callback: () => void) {
+function subscribeDeepLink(targetUrl: string, callback: () => void) {
   let active = true;
   const handleUrl = (url?: string | null) => {
-    if (active && url === 'rowzane://home') callback();
+    if (active && url === targetUrl) callback();
   };
   const subscription = Linking.addEventListener('url', ({ url }) =>
     handleUrl(url),
@@ -29,4 +30,12 @@ export function subscribeOpenHome(callback: () => void) {
     active = false;
     subscription.remove();
   };
+}
+
+export function subscribeOpenHome(callback: () => void) {
+  return subscribeDeepLink('rowzane://home', callback);
+}
+
+export function subscribeOpenRooznegar(callback: () => void) {
+  return subscribeDeepLink('rowzane://rooznegar', callback);
 }

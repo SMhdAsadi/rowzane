@@ -97,3 +97,17 @@ test('opening Home from the widget dismisses Settings without starting a Sitting
   expect(queryByTestId(renderer.root, primary)).not.toBeNull();
   expect(app.startTimerCalls).toEqual([]);
 });
+
+test('tapping the widget stats zone opens Rooznegar with Home beneath it so Back returns to Home', async () => {
+  const app = await mount();
+  await app.press('header-settings-button');
+  expect(queryByTestId(renderer.root, 'settings-title')).not.toBeNull();
+
+  await act(async () => app.tapWidgetRooznegar());
+  expect(queryByTestId(renderer.root, 'rooznegar-screen')).not.toBeNull();
+  expect(queryByTestId(renderer.root, 'settings-title')).toBeNull();
+
+  await app.press('screen-back-button');
+  expect(queryByTestId(renderer.root, 'rooznegar-screen')).toBeNull();
+  expect(queryByTestId(renderer.root, primary)).not.toBeNull();
+});

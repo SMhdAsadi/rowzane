@@ -7,7 +7,11 @@ import {
   createNativeTimerAdapter,
   getRowzaneNativeModule,
 } from './timerModule';
-import { subscribeOpenHome, WidgetAdapter } from './widget';
+import {
+  subscribeOpenHome,
+  subscribeOpenRooznegar,
+  WidgetAdapter,
+} from './widget';
 
 export interface ClockAdapter {
   nowMs(): number;
@@ -71,6 +75,7 @@ export function createProductionPlatformEnv(): PlatformEnv {
     nativeTimer: createNativeTimerAdapter(),
     widget: {
       subscribeOpenHome,
+      subscribeOpenRooznegar,
       syncSnapshot: snapshot =>
         getRowzaneNativeModule()?.syncWidgetSnapshot?.(JSON.stringify(snapshot)),
     },

@@ -6,5 +6,13 @@
   "paused": "در انتظار ادامه",
   "completed": "روزنهٔ امروزت روشن شد",
   "glow": "فروغ",
-  "hours": "ساعت"
+  "hours": "ساعت",
+  "hours_per_year": "ساعت در سال",
+  "calibration": "سنجش روند",
+  "of_seven": "از ۷",
+  "tier_unlit": "خاموش",
+  "tier_spark": "سوسو",
+  "tier_warm": "گرم",
+  "tier_glowing": "فروزان",
+  "tier_radiant": "تابان"
 }

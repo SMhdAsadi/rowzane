@@ -35,6 +35,7 @@ export interface TestEnvControls {
   env: PlatformEnv;
   widgetSnapshots: WidgetSnapshot[];
   tapWidget: () => void;
+  tapWidgetRooznegar: () => void;
   storage: InMemoryStorage;
   setNowMs: (ms: number) => void;
   advanceMs: (deltaMs: number) => void;
@@ -106,12 +107,17 @@ export function createTestEnv(
 
   const widgetSnapshots: WidgetSnapshot[] = [];
   const widgetListeners = new Set<() => void>();
+  const widgetRooznegarListeners = new Set<() => void>();
   const env: PlatformEnv = {
     widget: {
       syncSnapshot: snapshot => widgetSnapshots.push(snapshot),
       subscribeOpenHome: cb => {
         widgetListeners.add(cb);
         return () => widgetListeners.delete(cb);
+      },
+      subscribeOpenRooznegar: cb => {
+        widgetRooznegarListeners.add(cb);
+        return () => widgetRooznegarListeners.delete(cb);
       },
     },
     appVersion: '1.3.1',
@@ -181,6 +187,7 @@ export function createTestEnv(
     env,
     widgetSnapshots,
     tapWidget: () => widgetListeners.forEach(cb => cb()),
+    tapWidgetRooznegar: () => widgetRooznegarListeners.forEach(cb => cb()),
     storage,
     setNowMs: ms => {
       currentNowMs = ms;
